@@ -3,13 +3,19 @@
 | 지역 | PNG 시안 | 역 좌표·연결 | 범위 | 공식 기준 |
 | --- | --- | --- | --- | --- |
 | 수도권 | [PNG](capital-osm.png) | [JSON](capital-stations.json) | 24개 노선 · 607역 · 707연결 | [서울교통공사](https://www.seoulmetro.co.kr/kr/cyberStation.do) |
+| 서울특별시 | [PNG](seoul-city-osm.png) | [JSON](seoul-city-stations.json) | 시 경계 안 19개 노선 · 308역 · 384연결 | [서울교통공사](https://www.seoulmetro.co.kr/kr/cyberStation.do) |
 | 부산권 | [PNG](busan-osm.png) | [JSON](busan-stations.json) | 부산 1~4호선, 부산김해경전철, 동해선 부전~태화강 · 147역 · 152연결 | [부산교통공사](https://data.humetro.busan.kr/homepage/cyberstation/map.do) |
+| 부산광역시 | [PNG](busan-city-osm.png) | [JSON](busan-city-stations.json) | 시 경계 안 6개 노선 · 124역 · 129연결 | [부산교통공사](https://data.humetro.busan.kr/homepage/cyberstation/map.do) |
 | 대구권 | [PNG](daegu-osm.png) | [JSON](daegu-stations.json) | 대구 1~3호선, 하양 연장 포함 · 91역 · 91연결 | [대구교통공사](https://www.data.go.kr/data/15119035/fileData.do) |
 | 인천 | [PNG](incheon-osm.png) | [JSON](incheon-stations.json) | 인천 1·2호선, 7호선 까치울~석남 · 68역 · 68연결 | [인천교통공사](https://www.ictr.or.kr/main/railway/guidance/map.jsp) |
 | 광주 | [PNG](gwangju-osm.png) | [JSON](gwangju-stations.json) | 1호선 평동~녹동 · 20역 · 19연결 | [광주교통공사](https://www.grtc.co.kr/cyber?timetable=19) |
 | 대전 | [PNG](daejeon-osm.png) | [JSON](daejeon-stations.json) | 1호선 판암~반석 · 22역 · 21연결 | [대전교통공사](https://www.djtc.kr/kor/stationInfo.do?stationCode=102) |
 
 부산권의 서면, 대구권의 반월당, 인천의 인천시청은 방어 목표 후보다. 단일 노선 맵인 광주와 대전에는 각각 화정과 정부청사를 임시 거점으로 표시했다.
+
+## 서울특별시와 부산광역시
+
+서울특별시는 종로3가, 부산광역시는 서면을 방어 목표 후보로 삼았다. 도시 시안에는 기존 광역 시안에서 역 대표 좌표가 행정구역 경계 안에 들어오는 역을 사용했다. 두 역 모두 시 안에 있는 연결을 그렸으며, 시 밖의 다음 역으로 이어지는 내부 역은 분홍색 테두리로 표시했다. 연결 데이터의 `boundary_entries`에는 해당 노선과 시 밖의 다음 역 이름이 들어 있다. 부산 PNG는 철도망을 중심으로 잡아 먼바다 행정구역 일부가 화면 밖에 있다. [서울특별시 경계](https://www.openstreetmap.org/relation/2297418) · [부산광역시 경계](https://www.openstreetmap.org/relation/2396450)
 
 ## 수도권
 
