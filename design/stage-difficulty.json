@@ -1,0 +1,3128 @@
+{
+  "distance_method": "sum_of_adjacent_station_great_circle_km",
+  "spawn_rule": "graph_leaf_or_city_boundary_entry",
+  "status": "draft",
+  "maps": {
+    "capital": {
+      "name": "수도권 광역",
+      "network": "capital-stations.json",
+      "spawn_candidate_count": 31,
+      "targets": [
+        {
+          "station_id": "0153",
+          "name": "종로3가",
+          "tier": "기본",
+          "reason": "도심 3개 노선이 만나고, 가장 가까운 유입점까지 13km 이상이다.",
+          "approach_directions": 5,
+          "arrivals": [
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 13.328,
+              "segments": 16,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 15.985,
+              "segments": 19,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "2711",
+              "spawn_station_name": "장암",
+              "distance_km": 18.009,
+              "segments": 16,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 18.323,
+              "segments": 17,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 19.987,
+              "segments": 21,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 20.283,
+              "segments": 11,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 20.396,
+              "segments": 12,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "4601",
+              "spawn_station_name": "발곡",
+              "distance_km": 21.192,
+              "segments": 18,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "1750",
+              "spawn_station_name": "광명",
+              "distance_km": 22.63,
+              "segments": 16,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "2566",
+              "spawn_station_name": "하남검단산",
+              "distance_km": 24.907,
+              "segments": 23,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "1958",
+              "spawn_station_name": "대화",
+              "distance_km": 26.636,
+              "segments": 14,
+              "last_station_id": "0318"
+            },
+            {
+              "spawn_station_id": "0405",
+              "spawn_station_name": "진접",
+              "distance_km": 29.418,
+              "segments": 18,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "4615",
+              "spawn_station_name": "탑석",
+              "distance_km": 29.816,
+              "segments": 30,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "3107",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 29.922,
+              "segments": 14,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "1910",
+              "spawn_station_name": "덕계",
+              "distance_km": 31.12,
+              "segments": 22,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "9000",
+              "spawn_station_name": "운정중앙",
+              "distance_km": 31.599,
+              "segments": 11,
+              "last_station_id": "0318"
+            },
+            {
+              "spawn_station_id": "3201",
+              "spawn_station_name": "검단오류",
+              "distance_km": 36.941,
+              "segments": 18,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "3227",
+              "spawn_station_name": "운연",
+              "distance_km": 37.649,
+              "segments": 33,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "4319",
+              "spawn_station_name": "광교",
+              "distance_km": 39.346,
+              "segments": 23,
+              "last_station_id": "0203"
+            },
+            {
+              "spawn_station_id": "4920",
+              "spawn_station_name": "양촌",
+              "distance_km": 40.124,
+              "segments": 19,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "1283",
+              "spawn_station_name": "파주",
+              "distance_km": 41.613,
+              "segments": 20,
+              "last_station_id": "0318"
+            },
+            {
+              "spawn_station_id": "1214",
+              "spawn_station_name": "국수",
+              "distance_km": 41.818,
+              "segments": 21,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "4815",
+              "spawn_station_name": "원시",
+              "distance_km": 42.339,
+              "segments": 29,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "0011",
+              "spawn_station_name": "동탄",
+              "distance_km": 45.522,
+              "segments": 22,
+              "last_station_id": "0203"
+            },
+            {
+              "spawn_station_id": "3139",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 45.99,
+              "segments": 42,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "1321",
+              "spawn_station_name": "청평",
+              "distance_km": 46.92,
+              "segments": 21,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "1749",
+              "spawn_station_name": "서동탄",
+              "distance_km": 49.557,
+              "segments": 28,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "1717",
+              "spawn_station_name": "세마",
+              "distance_km": 49.95,
+              "segments": 28,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "1507",
+              "spawn_station_name": "신둔도예촌",
+              "distance_km": 53.05,
+              "segments": 22,
+              "last_station_id": "0203"
+            },
+            {
+              "spawn_station_id": "4517",
+              "spawn_station_name": "전대·에버랜드",
+              "distance_km": 53.766,
+              "segments": 37,
+              "last_station_id": "0203"
+            },
+            {
+              "spawn_station_id": "4215",
+              "spawn_station_name": "인천공항2터미널",
+              "distance_km": 57.43,
+              "segments": 18,
+              "last_station_id": "0152"
+            }
+          ]
+        },
+        {
+          "station_id": "0150",
+          "name": "서울역",
+          "tier": "중급",
+          "reason": "대표 광역 거점이다. 거리 최단 경로 중에는 역 수가 적은 광역 구간도 있다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 12.976,
+              "segments": 15,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 15.977,
+              "segments": 19,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 17.666,
+              "segments": 6,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 17.779,
+              "segments": 7,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "1750",
+              "spawn_station_name": "광명",
+              "distance_km": 19.621,
+              "segments": 12,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 20.274,
+              "segments": 19,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "2711",
+              "spawn_station_name": "장암",
+              "distance_km": 20.657,
+              "segments": 19,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 21.937,
+              "segments": 23,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "4601",
+              "spawn_station_name": "발곡",
+              "distance_km": 23.841,
+              "segments": 21,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "1958",
+              "spawn_station_name": "대화",
+              "distance_km": 24.926,
+              "segments": 14,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "2566",
+              "spawn_station_name": "하남검단산",
+              "distance_km": 26.857,
+              "segments": 25,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "3107",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 27.306,
+              "segments": 9,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "9000",
+              "spawn_station_name": "운정중앙",
+              "distance_km": 29.89,
+              "segments": 11,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "0405",
+              "spawn_station_name": "진접",
+              "distance_km": 32.067,
+              "segments": 21,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "4615",
+              "spawn_station_name": "탑석",
+              "distance_km": 32.465,
+              "segments": 33,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "1910",
+              "spawn_station_name": "덕계",
+              "distance_km": 33.768,
+              "segments": 25,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "3201",
+              "spawn_station_name": "검단오류",
+              "distance_km": 34.325,
+              "segments": 13,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "3227",
+              "spawn_station_name": "운연",
+              "distance_km": 34.639,
+              "segments": 29,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "4920",
+              "spawn_station_name": "양촌",
+              "distance_km": 37.507,
+              "segments": 14,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "4815",
+              "spawn_station_name": "원시",
+              "distance_km": 39.33,
+              "segments": 25,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "1283",
+              "spawn_station_name": "파주",
+              "distance_km": 39.904,
+              "segments": 20,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "4319",
+              "spawn_station_name": "광교",
+              "distance_km": 39.988,
+              "segments": 21,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "3139",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 42.981,
+              "segments": 38,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "1214",
+              "spawn_station_name": "국수",
+              "distance_km": 44.467,
+              "segments": 24,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "0011",
+              "spawn_station_name": "동탄",
+              "distance_km": 46.164,
+              "segments": 20,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "1749",
+              "spawn_station_name": "서동탄",
+              "distance_km": 46.448,
+              "segments": 25,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "1717",
+              "spawn_station_name": "세마",
+              "distance_km": 46.841,
+              "segments": 25,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "1321",
+              "spawn_station_name": "청평",
+              "distance_km": 49.568,
+              "segments": 24,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "1507",
+              "spawn_station_name": "신둔도예촌",
+              "distance_km": 53.692,
+              "segments": 20,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "4517",
+              "spawn_station_name": "전대·에버랜드",
+              "distance_km": 54.408,
+              "segments": 35,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "4215",
+              "spawn_station_name": "인천공항2터미널",
+              "distance_km": 54.813,
+              "segments": 13,
+              "last_station_id": "1252"
+            }
+          ]
+        },
+        {
+          "station_id": "2530",
+          "name": "공덕",
+          "tier": "상급",
+          "reason": "4개 노선이 만나고 관악산 쪽에서 먼저 압박이 온다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 10.867,
+              "segments": 14,
+              "last_station_id": "2529"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 16.733,
+              "segments": 5,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 16.846,
+              "segments": 6,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "1750",
+              "spawn_station_name": "광명",
+              "distance_km": 17.512,
+              "segments": 11,
+              "last_station_id": "2529"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 18.086,
+              "segments": 20,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 22.026,
+              "segments": 22,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "2711",
+              "spawn_station_name": "장암",
+              "distance_km": 22.766,
+              "segments": 20,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 22.835,
+              "segments": 24,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "1958",
+              "spawn_station_name": "대화",
+              "distance_km": 23.993,
+              "segments": 13,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "4601",
+              "spawn_station_name": "발곡",
+              "distance_km": 25.949,
+              "segments": 22,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "3107",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 26.372,
+              "segments": 8,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "9000",
+              "spawn_station_name": "운정중앙",
+              "distance_km": 28.957,
+              "segments": 10,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "2566",
+              "spawn_station_name": "하남검단산",
+              "distance_km": 28.966,
+              "segments": 26,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "3227",
+              "spawn_station_name": "운연",
+              "distance_km": 32.531,
+              "segments": 28,
+              "last_station_id": "2529"
+            },
+            {
+              "spawn_station_id": "3201",
+              "spawn_station_name": "검단오류",
+              "distance_km": 33.391,
+              "segments": 12,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "0405",
+              "spawn_station_name": "진접",
+              "distance_km": 34.176,
+              "segments": 22,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "4615",
+              "spawn_station_name": "탑석",
+              "distance_km": 34.573,
+              "segments": 34,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "1910",
+              "spawn_station_name": "덕계",
+              "distance_km": 35.877,
+              "segments": 26,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "4920",
+              "spawn_station_name": "양촌",
+              "distance_km": 36.574,
+              "segments": 13,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "4815",
+              "spawn_station_name": "원시",
+              "distance_km": 37.221,
+              "segments": 24,
+              "last_station_id": "2529"
+            },
+            {
+              "spawn_station_id": "1283",
+              "spawn_station_name": "파주",
+              "distance_km": 38.97,
+              "segments": 19,
+              "last_station_id": "0239"
+            },
+            {
+              "spawn_station_id": "4319",
+              "spawn_station_name": "광교",
+              "distance_km": 39.385,
+              "segments": 21,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "3139",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 40.872,
+              "segments": 37,
+              "last_station_id": "2529"
+            },
+            {
+              "spawn_station_id": "0011",
+              "spawn_station_name": "동탄",
+              "distance_km": 45.561,
+              "segments": 20,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "1749",
+              "spawn_station_name": "서동탄",
+              "distance_km": 45.846,
+              "segments": 25,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "1717",
+              "spawn_station_name": "세마",
+              "distance_km": 46.238,
+              "segments": 25,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "1214",
+              "spawn_station_name": "국수",
+              "distance_km": 46.575,
+              "segments": 25,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "1321",
+              "spawn_station_name": "청평",
+              "distance_km": 51.677,
+              "segments": 25,
+              "last_station_id": "0150"
+            },
+            {
+              "spawn_station_id": "1507",
+              "spawn_station_name": "신둔도예촌",
+              "distance_km": 53.089,
+              "segments": 20,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "4517",
+              "spawn_station_name": "전대·에버랜드",
+              "distance_km": 53.805,
+              "segments": 35,
+              "last_station_id": "2628"
+            },
+            {
+              "spawn_station_id": "4215",
+              "spawn_station_name": "인천공항2터미널",
+              "distance_km": 53.88,
+              "segments": 12,
+              "last_station_id": "0239"
+            }
+          ]
+        },
+        {
+          "station_id": "1007",
+          "name": "신도림",
+          "tier": "하드 · 초반 압박",
+          "reason": "가까운 관악산과 광명 방향에서 초반 투자를 요구한다.",
+          "approach_directions": 5,
+          "arrivals": [
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 7.868,
+              "segments": 7,
+              "last_station_id": "0233"
+            },
+            {
+              "spawn_station_id": "1750",
+              "spawn_station_name": "광명",
+              "distance_km": 10.836,
+              "segments": 5,
+              "last_station_id": "1701"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 13.568,
+              "segments": 11,
+              "last_station_id": "0247"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 13.682,
+              "segments": 12,
+              "last_station_id": "0247"
+            },
+            {
+              "spawn_station_id": "3107",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 23.208,
+              "segments": 14,
+              "last_station_id": "0247"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 24.762,
+              "segments": 26,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 25.157,
+              "segments": 25,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "3227",
+              "spawn_station_name": "운연",
+              "distance_km": 25.854,
+              "segments": 22,
+              "last_station_id": "1701"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 25.966,
+              "segments": 27,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "1958",
+              "spawn_station_name": "대화",
+              "distance_km": 26.471,
+              "segments": 19,
+              "last_station_id": "0235"
+            },
+            {
+              "spawn_station_id": "2711",
+              "spawn_station_name": "장암",
+              "distance_km": 29.442,
+              "segments": 26,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "3201",
+              "spawn_station_name": "검단오류",
+              "distance_km": 30.227,
+              "segments": 18,
+              "last_station_id": "0247"
+            },
+            {
+              "spawn_station_id": "4815",
+              "spawn_station_name": "원시",
+              "distance_km": 30.545,
+              "segments": 18,
+              "last_station_id": "1701"
+            },
+            {
+              "spawn_station_id": "9000",
+              "spawn_station_name": "운정중앙",
+              "distance_km": 31.435,
+              "segments": 16,
+              "last_station_id": "0235"
+            },
+            {
+              "spawn_station_id": "4601",
+              "spawn_station_name": "발곡",
+              "distance_km": 32.625,
+              "segments": 28,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "4920",
+              "spawn_station_name": "양촌",
+              "distance_km": 33.41,
+              "segments": 19,
+              "last_station_id": "0247"
+            },
+            {
+              "spawn_station_id": "3139",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 34.196,
+              "segments": 31,
+              "last_station_id": "1701"
+            },
+            {
+              "spawn_station_id": "2566",
+              "spawn_station_name": "하남검단산",
+              "distance_km": 34.953,
+              "segments": 33,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "1749",
+              "spawn_station_name": "서동탄",
+              "distance_km": 39.575,
+              "segments": 18,
+              "last_station_id": "1701"
+            },
+            {
+              "spawn_station_id": "1717",
+              "spawn_station_name": "세마",
+              "distance_km": 39.968,
+              "segments": 18,
+              "last_station_id": "1701"
+            },
+            {
+              "spawn_station_id": "0405",
+              "spawn_station_name": "진접",
+              "distance_km": 40.852,
+              "segments": 28,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "4615",
+              "spawn_station_name": "탑석",
+              "distance_km": 41.249,
+              "segments": 40,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "1283",
+              "spawn_station_name": "파주",
+              "distance_km": 41.449,
+              "segments": 25,
+              "last_station_id": "0235"
+            },
+            {
+              "spawn_station_id": "4319",
+              "spawn_station_name": "광교",
+              "distance_km": 42.516,
+              "segments": 24,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "1910",
+              "spawn_station_name": "덕계",
+              "distance_km": 42.553,
+              "segments": 32,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "0011",
+              "spawn_station_name": "동탄",
+              "distance_km": 48.692,
+              "segments": 23,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "4215",
+              "spawn_station_name": "인천공항2터미널",
+              "distance_km": 50.716,
+              "segments": 18,
+              "last_station_id": "0247"
+            },
+            {
+              "spawn_station_id": "1214",
+              "spawn_station_name": "국수",
+              "distance_km": 53.252,
+              "segments": 31,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "1507",
+              "spawn_station_name": "신둔도예촌",
+              "distance_km": 56.22,
+              "segments": 23,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "4517",
+              "spawn_station_name": "전대·에버랜드",
+              "distance_km": 56.936,
+              "segments": 38,
+              "last_station_id": "1006"
+            },
+            {
+              "spawn_station_id": "1321",
+              "spawn_station_name": "청평",
+              "distance_km": 58.353,
+              "segments": 31,
+              "last_station_id": "1006"
+            }
+          ]
+        },
+        {
+          "station_id": "0208",
+          "name": "왕십리",
+          "tier": "하드 · 다방면 압박",
+          "reason": "가까운 여러 유입점의 압박이 목표역 인접 선로 6방향으로 나뉜다.",
+          "approach_directions": 6,
+          "arrivals": [
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 13.545,
+              "segments": 16,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 13.958,
+              "segments": 12,
+              "last_station_id": "2542"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 15.622,
+              "segments": 16,
+              "last_station_id": "0209"
+            },
+            {
+              "spawn_station_id": "2711",
+              "spawn_station_name": "장암",
+              "distance_km": 16.704,
+              "segments": 13,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 19.292,
+              "segments": 22,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "4601",
+              "spawn_station_name": "발곡",
+              "distance_km": 19.887,
+              "segments": 15,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "2566",
+              "spawn_station_name": "하남검단산",
+              "distance_km": 20.542,
+              "segments": 18,
+              "last_station_id": "2542"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 23.982,
+              "segments": 13,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 24.095,
+              "segments": 14,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "1750",
+              "spawn_station_name": "광명",
+              "distance_km": 25.937,
+              "segments": 19,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "0405",
+              "spawn_station_name": "진접",
+              "distance_km": 27.417,
+              "segments": 15,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "4615",
+              "spawn_station_name": "탑석",
+              "distance_km": 28.511,
+              "segments": 27,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "1910",
+              "spawn_station_name": "덕계",
+              "distance_km": 29.814,
+              "segments": 19,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "1958",
+              "spawn_station_name": "대화",
+              "distance_km": 31.001,
+              "segments": 19,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "3107",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 33.622,
+              "segments": 16,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "9000",
+              "spawn_station_name": "운정중앙",
+              "distance_km": 35.964,
+              "segments": 16,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "4319",
+              "spawn_station_name": "광교",
+              "distance_km": 37.708,
+              "segments": 19,
+              "last_station_id": "1847"
+            },
+            {
+              "spawn_station_id": "1214",
+              "spawn_station_name": "국수",
+              "distance_km": 38.966,
+              "segments": 16,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "3201",
+              "spawn_station_name": "검단오류",
+              "distance_km": 40.641,
+              "segments": 20,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "3227",
+              "spawn_station_name": "운연",
+              "distance_km": 40.955,
+              "segments": 36,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "4920",
+              "spawn_station_name": "양촌",
+              "distance_km": 43.823,
+              "segments": 21,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "0011",
+              "spawn_station_name": "동탄",
+              "distance_km": 43.884,
+              "segments": 18,
+              "last_station_id": "1847"
+            },
+            {
+              "spawn_station_id": "1321",
+              "spawn_station_name": "청평",
+              "distance_km": 44.068,
+              "segments": 16,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "4815",
+              "spawn_station_name": "원시",
+              "distance_km": 45.645,
+              "segments": 32,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "1283",
+              "spawn_station_name": "파주",
+              "distance_km": 45.978,
+              "segments": 25,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "3139",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 49.297,
+              "segments": 45,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "1749",
+              "spawn_station_name": "서동탄",
+              "distance_km": 50.082,
+              "segments": 28,
+              "last_station_id": "1012"
+            },
+            {
+              "spawn_station_id": "1507",
+              "spawn_station_name": "신둔도예촌",
+              "distance_km": 50.284,
+              "segments": 24,
+              "last_station_id": "0209"
+            },
+            {
+              "spawn_station_id": "1717",
+              "spawn_station_name": "세마",
+              "distance_km": 50.474,
+              "segments": 28,
+              "last_station_id": "1012"
+            },
+            {
+              "spawn_station_id": "4517",
+              "spawn_station_name": "전대·에버랜드",
+              "distance_km": 52.128,
+              "segments": 33,
+              "last_station_id": "1847"
+            },
+            {
+              "spawn_station_id": "4215",
+              "spawn_station_name": "인천공항2터미널",
+              "distance_km": 61.129,
+              "segments": 20,
+              "last_station_id": "0207"
+            }
+          ]
+        }
+      ]
+    },
+    "seoul-city": {
+      "name": "서울특별시",
+      "network": "seoul-city-stations.json",
+      "spawn_candidate_count": 24,
+      "targets": [
+        {
+          "station_id": "0205",
+          "name": "동대문역사문화공원",
+          "tier": "기본",
+          "reason": "도심 3개 노선 환승역이고 가장 가까운 유입점까지 10km 이상이다.",
+          "approach_directions": 5,
+          "arrivals": [
+            {
+              "spawn_station_id": "1204",
+              "spawn_station_name": "양원",
+              "distance_km": 10.269,
+              "segments": 10,
+              "last_station_id": "0155"
+            },
+            {
+              "spawn_station_id": "1311",
+              "spawn_station_name": "신내",
+              "distance_km": 10.494,
+              "segments": 10,
+              "last_station_id": "0155"
+            },
+            {
+              "spawn_station_id": "0311",
+              "spawn_station_name": "연신내",
+              "distance_km": 10.942,
+              "segments": 10,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "1267",
+              "spawn_station_name": "수색",
+              "distance_km": 11.28,
+              "segments": 8,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 12.311,
+              "segments": 15,
+              "last_station_id": "0155"
+            },
+            {
+              "spawn_station_id": "0310",
+              "spawn_station_name": "구파발",
+              "distance_km": 12.886,
+              "segments": 11,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "2810",
+              "spawn_station_name": "암사역사공원",
+              "distance_km": 13.747,
+              "segments": 12,
+              "last_station_id": "0206"
+            },
+            {
+              "spawn_station_id": "0434",
+              "spawn_station_name": "남태령",
+              "distance_km": 14.024,
+              "segments": 11,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "4310",
+              "spawn_station_name": "청계산입구",
+              "distance_km": 14.622,
+              "segments": 12,
+              "last_station_id": "2538"
+            },
+            {
+              "spawn_station_id": "0409",
+              "spawn_station_name": "불암산",
+              "distance_km": 15.197,
+              "segments": 14,
+              "last_station_id": "0155"
+            },
+            {
+              "spawn_station_id": "0339",
+              "spawn_station_name": "수서",
+              "distance_km": 15.348,
+              "segments": 14,
+              "last_station_id": "0206"
+            },
+            {
+              "spawn_station_id": "1903",
+              "spawn_station_name": "도봉산",
+              "distance_km": 15.587,
+              "segments": 14,
+              "last_station_id": "0155"
+            },
+            {
+              "spawn_station_id": "1702",
+              "spawn_station_name": "가산디지털단지",
+              "distance_km": 15.78,
+              "segments": 13,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 16.608,
+              "segments": 15,
+              "last_station_id": "0206"
+            },
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 16.642,
+              "segments": 19,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "1031",
+              "spawn_station_name": "복정",
+              "distance_km": 16.758,
+              "segments": 17,
+              "last_station_id": "0206"
+            },
+            {
+              "spawn_station_id": "2562",
+              "spawn_station_name": "강일",
+              "distance_km": 17.326,
+              "segments": 17,
+              "last_station_id": "0206"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 18.271,
+              "segments": 19,
+              "last_station_id": "0206"
+            },
+            {
+              "spawn_station_id": "1703",
+              "spawn_station_name": "금천구청",
+              "distance_km": 18.837,
+              "segments": 15,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "1821",
+              "spawn_station_name": "온수",
+              "distance_km": 18.985,
+              "segments": 16,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "2513",
+              "spawn_station_name": "김포공항",
+              "distance_km": 19.455,
+              "segments": 9,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "2751",
+              "spawn_station_name": "천왕",
+              "distance_km": 20.529,
+              "segments": 17,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 21.332,
+              "segments": 10,
+              "last_station_id": "0321"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 21.446,
+              "segments": 11,
+              "last_station_id": "0321"
+            }
+          ]
+        },
+        {
+          "station_id": "0153",
+          "name": "종로3가",
+          "tier": "중급",
+          "reason": "도심 안쪽에 있으며 서북쪽과 동쪽 경계에서 공격이 들어온다.",
+          "approach_directions": 5,
+          "arrivals": [
+            {
+              "spawn_station_id": "0311",
+              "spawn_station_name": "연신내",
+              "distance_km": 9.226,
+              "segments": 8,
+              "last_station_id": "0318"
+            },
+            {
+              "spawn_station_id": "1267",
+              "spawn_station_name": "수색",
+              "distance_km": 10.231,
+              "segments": 9,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "0310",
+              "spawn_station_name": "구파발",
+              "distance_km": 11.17,
+              "segments": 9,
+              "last_station_id": "0318"
+            },
+            {
+              "spawn_station_id": "1204",
+              "spawn_station_name": "양원",
+              "distance_km": 11.286,
+              "segments": 11,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "1311",
+              "spawn_station_name": "신내",
+              "distance_km": 11.512,
+              "segments": 11,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 13.328,
+              "segments": 16,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "0434",
+              "spawn_station_name": "남태령",
+              "distance_km": 13.466,
+              "segments": 10,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "1702",
+              "spawn_station_name": "가산디지털단지",
+              "distance_km": 15.123,
+              "segments": 13,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "2810",
+              "spawn_station_name": "암사역사공원",
+              "distance_km": 15.463,
+              "segments": 14,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 15.985,
+              "segments": 19,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "4310",
+              "spawn_station_name": "청계산입구",
+              "distance_km": 16.059,
+              "segments": 14,
+              "last_station_id": "0203"
+            },
+            {
+              "spawn_station_id": "0409",
+              "spawn_station_name": "불암산",
+              "distance_km": 16.215,
+              "segments": 15,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "1903",
+              "spawn_station_name": "도봉산",
+              "distance_km": 16.604,
+              "segments": 15,
+              "last_station_id": "0154"
+            },
+            {
+              "spawn_station_id": "0339",
+              "spawn_station_name": "수서",
+              "distance_km": 17.063,
+              "segments": 16,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "1703",
+              "spawn_station_name": "금천구청",
+              "distance_km": 18.18,
+              "segments": 15,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 18.323,
+              "segments": 17,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "1821",
+              "spawn_station_name": "온수",
+              "distance_km": 18.328,
+              "segments": 16,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "2513",
+              "spawn_station_name": "김포공항",
+              "distance_km": 18.406,
+              "segments": 10,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "1031",
+              "spawn_station_name": "복정",
+              "distance_km": 18.473,
+              "segments": 19,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "2562",
+              "spawn_station_name": "강일",
+              "distance_km": 19.042,
+              "segments": 19,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "2751",
+              "spawn_station_name": "천왕",
+              "distance_km": 19.873,
+              "segments": 17,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 19.987,
+              "segments": 21,
+              "last_station_id": "0204"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 20.283,
+              "segments": 11,
+              "last_station_id": "0152"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 20.396,
+              "segments": 12,
+              "last_station_id": "0152"
+            }
+          ]
+        },
+        {
+          "station_id": "0150",
+          "name": "서울역",
+          "tier": "상급",
+          "reason": "수색 방면은 4구간, 연신내 방면은 GTX-A 한 구간이지만 이동 거리는 두 경로가 비슷하다.",
+          "approach_directions": 5,
+          "arrivals": [
+            {
+              "spawn_station_id": "1267",
+              "spawn_station_name": "수색",
+              "distance_km": 7.614,
+              "segments": 4,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "0311",
+              "spawn_station_name": "연신내",
+              "distance_km": 8.715,
+              "segments": 1,
+              "last_station_id": "0311"
+            },
+            {
+              "spawn_station_id": "0434",
+              "spawn_station_name": "남태령",
+              "distance_km": 10.358,
+              "segments": 7,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "0310",
+              "spawn_station_name": "구파발",
+              "distance_km": 10.659,
+              "segments": 2,
+              "last_station_id": "0311"
+            },
+            {
+              "spawn_station_id": "1702",
+              "spawn_station_name": "가산디지털단지",
+              "distance_km": 12.113,
+              "segments": 9,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 12.976,
+              "segments": 15,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "1204",
+              "spawn_station_name": "양원",
+              "distance_km": 13.935,
+              "segments": 14,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "1311",
+              "spawn_station_name": "신내",
+              "distance_km": 14.16,
+              "segments": 14,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "1703",
+              "spawn_station_name": "금천구청",
+              "distance_km": 15.171,
+              "segments": 11,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "1821",
+              "spawn_station_name": "온수",
+              "distance_km": 15.319,
+              "segments": 12,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "2513",
+              "spawn_station_name": "김포공항",
+              "distance_km": 15.789,
+              "segments": 5,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 15.977,
+              "segments": 19,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "4310",
+              "spawn_station_name": "청계산입구",
+              "distance_km": 16.701,
+              "segments": 12,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "2751",
+              "spawn_station_name": "천왕",
+              "distance_km": 16.863,
+              "segments": 13,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "2810",
+              "spawn_station_name": "암사역사공원",
+              "distance_km": 17.414,
+              "segments": 16,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 17.666,
+              "segments": 6,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 17.779,
+              "segments": 7,
+              "last_station_id": "1252"
+            },
+            {
+              "spawn_station_id": "0339",
+              "spawn_station_name": "수서",
+              "distance_km": 18.652,
+              "segments": 18,
+              "last_station_id": "1002"
+            },
+            {
+              "spawn_station_id": "0409",
+              "spawn_station_name": "불암산",
+              "distance_km": 18.863,
+              "segments": 18,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "1903",
+              "spawn_station_name": "도봉산",
+              "distance_km": 19.253,
+              "segments": 18,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 20.274,
+              "segments": 19,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "1031",
+              "spawn_station_name": "복정",
+              "distance_km": 20.424,
+              "segments": 21,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "2562",
+              "spawn_station_name": "강일",
+              "distance_km": 20.993,
+              "segments": 21,
+              "last_station_id": "0425"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 21.937,
+              "segments": 23,
+              "last_station_id": "0425"
+            }
+          ]
+        },
+        {
+          "station_id": "0239",
+          "name": "홍대입구",
+          "tier": "하드 · 초반 압박",
+          "reason": "수색 유입점이 가까워 서쪽을 먼저 확보해야 한다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "1267",
+              "spawn_station_name": "수색",
+              "distance_km": 3.688,
+              "segments": 2,
+              "last_station_id": "2619"
+            },
+            {
+              "spawn_station_id": "0311",
+              "spawn_station_name": "연신내",
+              "distance_km": 8.14,
+              "segments": 6,
+              "last_station_id": "2619"
+            },
+            {
+              "spawn_station_id": "1702",
+              "spawn_station_name": "가산디지털단지",
+              "distance_km": 9.466,
+              "segments": 7,
+              "last_station_id": "0238"
+            },
+            {
+              "spawn_station_id": "0310",
+              "spawn_station_name": "구파발",
+              "distance_km": 10.084,
+              "segments": 7,
+              "last_station_id": "2619"
+            },
+            {
+              "spawn_station_id": "2513",
+              "spawn_station_name": "김포공항",
+              "distance_km": 11.863,
+              "segments": 3,
+              "last_station_id": "2619"
+            },
+            {
+              "spawn_station_id": "1703",
+              "spawn_station_name": "금천구청",
+              "distance_km": 12.523,
+              "segments": 9,
+              "last_station_id": "0238"
+            },
+            {
+              "spawn_station_id": "1821",
+              "spawn_station_name": "온수",
+              "distance_km": 12.672,
+              "segments": 10,
+              "last_station_id": "0238"
+            },
+            {
+              "spawn_station_id": "0434",
+              "spawn_station_name": "남태령",
+              "distance_km": 12.747,
+              "segments": 8,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 13.038,
+              "segments": 15,
+              "last_station_id": "0238"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 13.74,
+              "segments": 4,
+              "last_station_id": "2619"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 13.853,
+              "segments": 5,
+              "last_station_id": "2619"
+            },
+            {
+              "spawn_station_id": "2751",
+              "spawn_station_name": "천왕",
+              "distance_km": 14.216,
+              "segments": 11,
+              "last_station_id": "0238"
+            },
+            {
+              "spawn_station_id": "1204",
+              "spawn_station_name": "양원",
+              "distance_km": 17.829,
+              "segments": 18,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "1311",
+              "spawn_station_name": "신내",
+              "distance_km": 18.054,
+              "segments": 18,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "4310",
+              "spawn_station_name": "청계산입구",
+              "distance_km": 19.09,
+              "segments": 13,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 19.871,
+              "segments": 23,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "0339",
+              "spawn_station_name": "수서",
+              "distance_km": 21.042,
+              "segments": 19,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "2810",
+              "spawn_station_name": "암사역사공원",
+              "distance_km": 21.445,
+              "segments": 21,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "0409",
+              "spawn_station_name": "불암산",
+              "distance_km": 22.757,
+              "segments": 22,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "1903",
+              "spawn_station_name": "도봉산",
+              "distance_km": 23.147,
+              "segments": 22,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "1031",
+              "spawn_station_name": "복정",
+              "distance_km": 23.841,
+              "segments": 20,
+              "last_station_id": "2530"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 24.305,
+              "segments": 24,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "2562",
+              "spawn_station_name": "강일",
+              "distance_km": 25.024,
+              "segments": 26,
+              "last_station_id": "0240"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 25.828,
+              "segments": 25,
+              "last_station_id": "2530"
+            }
+          ]
+        },
+        {
+          "station_id": "0208",
+          "name": "왕십리",
+          "tier": "하드 · 다방면 압박",
+          "reason": "양원·신내와 암사역사공원 방면을 포함해 목표역 인접 선로 6방향을 방어한다.",
+          "approach_directions": 6,
+          "arrivals": [
+            {
+              "spawn_station_id": "1204",
+              "spawn_station_name": "양원",
+              "distance_km": 8.434,
+              "segments": 6,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "1311",
+              "spawn_station_name": "신내",
+              "distance_km": 8.66,
+              "segments": 6,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "2810",
+              "spawn_station_name": "암사역사공원",
+              "distance_km": 11.098,
+              "segments": 9,
+              "last_station_id": "2542"
+            },
+            {
+              "spawn_station_id": "0339",
+              "spawn_station_name": "수서",
+              "distance_km": 12.698,
+              "segments": 11,
+              "last_station_id": "1847"
+            },
+            {
+              "spawn_station_id": "4701",
+              "spawn_station_name": "북한산우이",
+              "distance_km": 13.545,
+              "segments": 16,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "0311",
+              "spawn_station_name": "연신내",
+              "distance_km": 13.591,
+              "segments": 13,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "1267",
+              "spawn_station_name": "수색",
+              "distance_km": 13.93,
+              "segments": 11,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "4138",
+              "spawn_station_name": "중앙보훈병원",
+              "distance_km": 13.958,
+              "segments": 12,
+              "last_station_id": "2542"
+            },
+            {
+              "spawn_station_id": "0434",
+              "spawn_station_name": "남태령",
+              "distance_km": 13.991,
+              "segments": 10,
+              "last_station_id": "1012"
+            },
+            {
+              "spawn_station_id": "1031",
+              "spawn_station_name": "복정",
+              "distance_km": 14.108,
+              "segments": 14,
+              "last_station_id": "0209"
+            },
+            {
+              "spawn_station_id": "0409",
+              "spawn_station_name": "불암산",
+              "distance_km": 14.214,
+              "segments": 12,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "4310",
+              "spawn_station_name": "청계산입구",
+              "distance_km": 14.42,
+              "segments": 10,
+              "last_station_id": "1847"
+            },
+            {
+              "spawn_station_id": "2562",
+              "spawn_station_name": "강일",
+              "distance_km": 14.677,
+              "segments": 14,
+              "last_station_id": "2542"
+            },
+            {
+              "spawn_station_id": "1903",
+              "spawn_station_name": "도봉산",
+              "distance_km": 15.299,
+              "segments": 12,
+              "last_station_id": "0158"
+            },
+            {
+              "spawn_station_id": "0310",
+              "spawn_station_name": "구파발",
+              "distance_km": 15.535,
+              "segments": 14,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "2561",
+              "spawn_station_name": "마천",
+              "distance_km": 15.622,
+              "segments": 16,
+              "last_station_id": "0209"
+            },
+            {
+              "spawn_station_id": "1702",
+              "spawn_station_name": "가산디지털단지",
+              "distance_km": 18.429,
+              "segments": 16,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "4411",
+              "spawn_station_name": "관악산",
+              "distance_km": 19.292,
+              "segments": 22,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "1703",
+              "spawn_station_name": "금천구청",
+              "distance_km": 21.486,
+              "segments": 18,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "1821",
+              "spawn_station_name": "온수",
+              "distance_km": 21.635,
+              "segments": 19,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "2513",
+              "spawn_station_name": "김포공항",
+              "distance_km": 22.105,
+              "segments": 12,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "2751",
+              "spawn_station_name": "천왕",
+              "distance_km": 23.179,
+              "segments": 20,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "4101",
+              "spawn_station_name": "개화",
+              "distance_km": 23.982,
+              "segments": 13,
+              "last_station_id": "0207"
+            },
+            {
+              "spawn_station_id": "2511",
+              "spawn_station_name": "방화",
+              "distance_km": 24.095,
+              "segments": 14,
+              "last_station_id": "0207"
+            }
+          ]
+        }
+      ]
+    },
+    "busan": {
+      "name": "부산권 광역",
+      "network": "busan-stations.json",
+      "spawn_candidate_count": 8,
+      "targets": [
+        {
+          "station_id": "서면",
+          "name": "서면",
+          "tier": "기본",
+          "reason": "이 목록에서 광역 유입점 평균 거리가 길어 방어선을 준비할 시간이 있다.",
+          "approach_directions": 3,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 7.435,
+              "segments": 7,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 13.999,
+              "segments": 15,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 14.958,
+              "segments": 15,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 16.359,
+              "segments": 18,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 22.755,
+              "segments": 24,
+              "last_station_id": "범내골"
+            },
+            {
+              "spawn_station_id": "양산",
+              "spawn_station_name": "양산",
+              "distance_km": 27.548,
+              "segments": 21,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "가야대",
+              "spawn_station_name": "가야대",
+              "distance_km": 28.831,
+              "segments": 28,
+              "last_station_id": "부암"
+            },
+            {
+              "spawn_station_id": "태화강",
+              "spawn_station_name": "태화강",
+              "distance_km": 60.116,
+              "segments": 24,
+              "last_station_id": "부전"
+            }
+          ]
+        },
+        {
+          "station_id": "덕천",
+          "name": "덕천",
+          "tier": "중급 · 서북 방향",
+          "reason": "양산과 가야대 쪽에서 길게 접근하고, 동해선 부전 쪽이 가장 먼저 닿는다.",
+          "approach_directions": 3,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 11.294,
+              "segments": 9,
+              "last_station_id": "숙등"
+            },
+            {
+              "spawn_station_id": "양산",
+              "spawn_station_name": "양산",
+              "distance_km": 14.802,
+              "segments": 10,
+              "last_station_id": "수정"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 15.785,
+              "segments": 14,
+              "last_station_id": "숙등"
+            },
+            {
+              "spawn_station_id": "가야대",
+              "spawn_station_name": "가야대",
+              "distance_km": 17.17,
+              "segments": 18,
+              "last_station_id": "구포"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 17.186,
+              "segments": 17,
+              "last_station_id": "숙등"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 18.61,
+              "segments": 16,
+              "last_station_id": "숙등"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 35.502,
+              "segments": 35,
+              "last_station_id": "숙등"
+            },
+            {
+              "spawn_station_id": "태화강",
+              "spawn_station_name": "태화강",
+              "distance_km": 64.728,
+              "segments": 25,
+              "last_station_id": "숙등"
+            }
+          ]
+        },
+        {
+          "station_id": "동래",
+          "name": "동래",
+          "tier": "상급",
+          "reason": "동해선 부전과 노포에 이어 4호선 안평 쪽 방어도 필요하다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 5.047,
+              "segments": 4,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 8.998,
+              "segments": 9,
+              "last_station_id": "명륜"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 10.399,
+              "segments": 12,
+              "last_station_id": "수안"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 11.824,
+              "segments": 11,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "양산",
+              "spawn_station_name": "양산",
+              "distance_km": 21.588,
+              "segments": 15,
+              "last_station_id": "미남"
+            },
+            {
+              "spawn_station_id": "가야대",
+              "spawn_station_name": "가야대",
+              "distance_km": 23.956,
+              "segments": 23,
+              "last_station_id": "미남"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 28.715,
+              "segments": 30,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "태화강",
+              "spawn_station_name": "태화강",
+              "distance_km": 57.941,
+              "segments": 20,
+              "last_station_id": "교대"
+            }
+          ]
+        },
+        {
+          "station_id": "거제",
+          "name": "거제",
+          "tier": "하드 · 초반 압박",
+          "reason": "동해선 부전에서 두 구간으로 들어와 첫 배치가 중요하다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 2.95,
+              "segments": 2,
+              "last_station_id": "거제해맞이"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 10.991,
+              "segments": 12,
+              "last_station_id": "연산"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 11.095,
+              "segments": 11,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 12.496,
+              "segments": 14,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "양산",
+              "spawn_station_name": "양산",
+              "distance_km": 23.146,
+              "segments": 17,
+              "last_station_id": "종합운동장"
+            },
+            {
+              "spawn_station_id": "가야대",
+              "spawn_station_name": "가야대",
+              "distance_km": 25.514,
+              "segments": 25,
+              "last_station_id": "종합운동장"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 27.24,
+              "segments": 29,
+              "last_station_id": "연산"
+            },
+            {
+              "spawn_station_id": "태화강",
+              "spawn_station_name": "태화강",
+              "distance_km": 57.108,
+              "segments": 21,
+              "last_station_id": "연산"
+            }
+          ]
+        },
+        {
+          "station_id": "교대",
+          "name": "교대",
+          "tier": "하드 · 다방면 압박",
+          "reason": "동해선 부전이 가깝고 노포·장산·안평 쪽에서도 후속 압박이 들어온다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 3.885,
+              "segments": 3,
+              "last_station_id": "거제"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 10.16,
+              "segments": 10,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 10.662,
+              "segments": 10,
+              "last_station_id": "동해선:동래"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 11.561,
+              "segments": 13,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "양산",
+              "spawn_station_name": "양산",
+              "distance_km": 22.75,
+              "segments": 16,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "가야대",
+              "spawn_station_name": "가야대",
+              "distance_km": 25.118,
+              "segments": 24,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 27.553,
+              "segments": 29,
+              "last_station_id": "연산"
+            },
+            {
+              "spawn_station_id": "태화강",
+              "spawn_station_name": "태화강",
+              "distance_km": 56.779,
+              "segments": 19,
+              "last_station_id": "동해선:동래"
+            }
+          ]
+        }
+      ]
+    },
+    "busan-city": {
+      "name": "부산광역시",
+      "network": "busan-city-stations.json",
+      "spawn_candidate_count": 8,
+      "targets": [
+        {
+          "station_id": "서면",
+          "name": "서면",
+          "tier": "기본",
+          "reason": "다음 후보들보다 첫 웨이브 준비 시간이 길다.",
+          "approach_directions": 3,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 7.435,
+              "segments": 7,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 13.999,
+              "segments": 15,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 14.958,
+              "segments": 15,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 16.359,
+              "segments": 18,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "대사",
+              "spawn_station_name": "대사",
+              "distance_km": 18.033,
+              "segments": 16,
+              "last_station_id": "부암"
+            },
+            {
+              "spawn_station_id": "금곡",
+              "spawn_station_name": "금곡",
+              "distance_km": 19.238,
+              "segments": 16,
+              "last_station_id": "부전"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 22.755,
+              "segments": 24,
+              "last_station_id": "범내골"
+            },
+            {
+              "spawn_station_id": "월내",
+              "spawn_station_name": "월내",
+              "distance_km": 34.074,
+              "segments": 18,
+              "last_station_id": "부전"
+            }
+          ]
+        },
+        {
+          "station_id": "동래",
+          "name": "동래",
+          "tier": "중급",
+          "reason": "동해선 부전·노포·안평 방면의 접근 거리가 차례대로 짧다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 5.047,
+              "segments": 4,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 8.998,
+              "segments": 9,
+              "last_station_id": "명륜"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 10.399,
+              "segments": 12,
+              "last_station_id": "수안"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 11.824,
+              "segments": 11,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "대사",
+              "spawn_station_name": "대사",
+              "distance_km": 13.159,
+              "segments": 11,
+              "last_station_id": "미남"
+            },
+            {
+              "spawn_station_id": "금곡",
+              "spawn_station_name": "금곡",
+              "distance_km": 13.278,
+              "segments": 10,
+              "last_station_id": "미남"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 28.715,
+              "segments": 30,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "월내",
+              "spawn_station_name": "월내",
+              "distance_km": 31.899,
+              "segments": 14,
+              "last_station_id": "교대"
+            }
+          ]
+        },
+        {
+          "station_id": "연산",
+          "name": "연산",
+          "tier": "상급",
+          "reason": "동해선 부전이 가장 가깝고 장산·노포가 뒤따른다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 3.688,
+              "segments": 3,
+              "last_station_id": "거제"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 10.253,
+              "segments": 11,
+              "last_station_id": "물만골"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 11.211,
+              "segments": 11,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 12.613,
+              "segments": 14,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "대사",
+              "spawn_station_name": "대사",
+              "distance_km": 15.372,
+              "segments": 13,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "금곡",
+              "spawn_station_name": "금곡",
+              "distance_km": 15.492,
+              "segments": 12,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 26.502,
+              "segments": 28,
+              "last_station_id": "시청"
+            },
+            {
+              "spawn_station_id": "월내",
+              "spawn_station_name": "월내",
+              "distance_km": 30.328,
+              "segments": 14,
+              "last_station_id": "물만골"
+            }
+          ]
+        },
+        {
+          "station_id": "거제",
+          "name": "거제",
+          "tier": "하드 · 초반 압박",
+          "reason": "동해선 부전에서 두 구간, 약 3km다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 2.95,
+              "segments": 2,
+              "last_station_id": "거제해맞이"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 10.991,
+              "segments": 12,
+              "last_station_id": "연산"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 11.095,
+              "segments": 11,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 12.496,
+              "segments": 14,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "대사",
+              "spawn_station_name": "대사",
+              "distance_km": 14.716,
+              "segments": 13,
+              "last_station_id": "종합운동장"
+            },
+            {
+              "spawn_station_id": "금곡",
+              "spawn_station_name": "금곡",
+              "distance_km": 14.836,
+              "segments": 12,
+              "last_station_id": "종합운동장"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 27.24,
+              "segments": 29,
+              "last_station_id": "연산"
+            },
+            {
+              "spawn_station_id": "월내",
+              "spawn_station_name": "월내",
+              "distance_km": 31.066,
+              "segments": 15,
+              "last_station_id": "연산"
+            }
+          ]
+        },
+        {
+          "station_id": "교대",
+          "name": "교대",
+          "tier": "하드 · 다방면 압박",
+          "reason": "동해선 부전이 먼저 닿고 서로 다른 최종 인접 선로 4방향을 관리한다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "동해선:부전",
+              "spawn_station_name": "부전",
+              "distance_km": 3.885,
+              "segments": 3,
+              "last_station_id": "거제"
+            },
+            {
+              "spawn_station_id": "노포",
+              "spawn_station_name": "노포",
+              "distance_km": 10.16,
+              "segments": 10,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "장산",
+              "spawn_station_name": "장산",
+              "distance_km": 10.662,
+              "segments": 10,
+              "last_station_id": "동해선:동래"
+            },
+            {
+              "spawn_station_id": "안평",
+              "spawn_station_name": "안평",
+              "distance_km": 11.561,
+              "segments": 13,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "대사",
+              "spawn_station_name": "대사",
+              "distance_km": 14.32,
+              "segments": 12,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "금곡",
+              "spawn_station_name": "금곡",
+              "distance_km": 14.44,
+              "segments": 11,
+              "last_station_id": "동래"
+            },
+            {
+              "spawn_station_id": "다대포해수욕장",
+              "spawn_station_name": "다대포해수욕장",
+              "distance_km": 27.553,
+              "segments": 29,
+              "last_station_id": "연산"
+            },
+            {
+              "spawn_station_id": "월내",
+              "spawn_station_name": "월내",
+              "distance_km": 30.737,
+              "segments": 13,
+              "last_station_id": "동해선:동래"
+            }
+          ]
+        }
+      ]
+    },
+    "daegu": {
+      "name": "대구권",
+      "network": "daegu-stations.json",
+      "spawn_candidate_count": 6,
+      "targets": [
+        {
+          "station_id": "반월당",
+          "name": "반월당",
+          "tier": "기본",
+          "reason": "도심 후보 가운데 첫 유입 거리가 길고 1·2호선이 만난다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "용지",
+              "spawn_station_name": "용지",
+              "distance_km": 9.043,
+              "segments": 11,
+              "last_station_id": "명덕"
+            },
+            {
+              "spawn_station_id": "설화명곡",
+              "spawn_station_name": "설화명곡",
+              "distance_km": 13.025,
+              "segments": 15,
+              "last_station_id": "명덕"
+            },
+            {
+              "spawn_station_id": "칠곡경대병원",
+              "spawn_station_name": "칠곡경대병원",
+              "distance_km": 13.837,
+              "segments": 18,
+              "last_station_id": "청라언덕"
+            },
+            {
+              "spawn_station_id": "문양",
+              "spawn_station_name": "문양",
+              "distance_km": 14.972,
+              "segments": 14,
+              "last_station_id": "청라언덕"
+            },
+            {
+              "spawn_station_id": "영남대",
+              "spawn_station_name": "영남대",
+              "distance_km": 15.217,
+              "segments": 14,
+              "last_station_id": "경대병원"
+            },
+            {
+              "spawn_station_id": "하양",
+              "spawn_station_name": "하양",
+              "distance_km": 23.658,
+              "segments": 19,
+              "last_station_id": "중앙로"
+            }
+          ]
+        },
+        {
+          "station_id": "청라언덕",
+          "name": "청라언덕",
+          "tier": "중급 · 접근 집중",
+          "reason": "첫 웨이브는 반월당보다 늦지만, 다음 세 유입점이 약 12.8~14.0km에 모인다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "용지",
+              "spawn_station_name": "용지",
+              "distance_km": 9.566,
+              "segments": 12,
+              "last_station_id": "남산"
+            },
+            {
+              "spawn_station_id": "칠곡경대병원",
+              "spawn_station_name": "칠곡경대병원",
+              "distance_km": 12.829,
+              "segments": 17,
+              "last_station_id": "서문시장"
+            },
+            {
+              "spawn_station_id": "설화명곡",
+              "spawn_station_name": "설화명곡",
+              "distance_km": 13.547,
+              "segments": 16,
+              "last_station_id": "남산"
+            },
+            {
+              "spawn_station_id": "문양",
+              "spawn_station_name": "문양",
+              "distance_km": 13.964,
+              "segments": 13,
+              "last_station_id": "반고개"
+            },
+            {
+              "spawn_station_id": "영남대",
+              "spawn_station_name": "영남대",
+              "distance_km": 16.225,
+              "segments": 15,
+              "last_station_id": "반월당"
+            },
+            {
+              "spawn_station_id": "하양",
+              "spawn_station_name": "하양",
+              "distance_km": 24.667,
+              "segments": 20,
+              "last_station_id": "반월당"
+            }
+          ]
+        },
+        {
+          "station_id": "명덕",
+          "name": "명덕",
+          "tier": "상급 · 초반 압박",
+          "reason": "용지 방면이 세 후보 중 가장 짧고 설화명곡 쪽이 뒤따른다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "용지",
+              "spawn_station_name": "용지",
+              "distance_km": 8.062,
+              "segments": 10,
+              "last_station_id": "건들바위"
+            },
+            {
+              "spawn_station_id": "설화명곡",
+              "spawn_station_name": "설화명곡",
+              "distance_km": 12.044,
+              "segments": 14,
+              "last_station_id": "교대"
+            },
+            {
+              "spawn_station_id": "칠곡경대병원",
+              "spawn_station_name": "칠곡경대병원",
+              "distance_km": 14.332,
+              "segments": 19,
+              "last_station_id": "남산"
+            },
+            {
+              "spawn_station_id": "문양",
+              "spawn_station_name": "문양",
+              "distance_km": 15.467,
+              "segments": 15,
+              "last_station_id": "남산"
+            },
+            {
+              "spawn_station_id": "영남대",
+              "spawn_station_name": "영남대",
+              "distance_km": 16.198,
+              "segments": 15,
+              "last_station_id": "반월당"
+            },
+            {
+              "spawn_station_id": "하양",
+              "spawn_station_name": "하양",
+              "distance_km": 24.639,
+              "segments": 20,
+              "last_station_id": "반월당"
+            }
+          ]
+        }
+      ]
+    },
+    "incheon": {
+      "name": "인천",
+      "network": "incheon-stations.json",
+      "spawn_candidate_count": 5,
+      "targets": [
+        {
+          "station_id": "석남",
+          "name": "석남",
+          "tier": "기본",
+          "reason": "세 환승역 후보 중 첫 유입 거리가 가장 길고 최종 접근 방향도 적다.",
+          "approach_directions": 3,
+          "arrivals": [
+            {
+              "spawn_station_id": "까치울",
+              "spawn_station_name": "까치울",
+              "distance_km": 12.006,
+              "segments": 10,
+              "last_station_id": "산곡"
+            },
+            {
+              "spawn_station_id": "운연",
+              "spawn_station_name": "운연",
+              "distance_km": 13.64,
+              "segments": 14,
+              "last_station_id": "서부여성회관"
+            },
+            {
+              "spawn_station_id": "검단오류",
+              "spawn_station_name": "검단오류",
+              "distance_km": 14.286,
+              "segments": 12,
+              "last_station_id": "가정중앙시장"
+            },
+            {
+              "spawn_station_id": "검단호수공원",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 18.011,
+              "segments": 13,
+              "last_station_id": "산곡"
+            },
+            {
+              "spawn_station_id": "송도달빛축제공원",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 22.054,
+              "segments": 23,
+              "last_station_id": "서부여성회관"
+            }
+          ]
+        },
+        {
+          "station_id": "부평구청",
+          "name": "부평구청",
+          "tier": "중급",
+          "reason": "까치울 쪽이 먼저 닿고 운연·검단호수공원 방면이 뒤따른다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "까치울",
+              "spawn_station_name": "까치울",
+              "distance_km": 8.079,
+              "segments": 8,
+              "last_station_id": "굴포천"
+            },
+            {
+              "spawn_station_id": "운연",
+              "spawn_station_name": "운연",
+              "distance_km": 12.308,
+              "segments": 12,
+              "last_station_id": "부평시장"
+            },
+            {
+              "spawn_station_id": "검단호수공원",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 14.083,
+              "segments": 11,
+              "last_station_id": "갈산"
+            },
+            {
+              "spawn_station_id": "검단오류",
+              "spawn_station_name": "검단오류",
+              "distance_km": 18.214,
+              "segments": 14,
+              "last_station_id": "산곡"
+            },
+            {
+              "spawn_station_id": "송도달빛축제공원",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 20.721,
+              "segments": 21,
+              "last_station_id": "부평시장"
+            }
+          ]
+        },
+        {
+          "station_id": "인천시청",
+          "name": "인천시청",
+          "tier": "상급 · 초반 압박",
+          "reason": "시청을 방어하며 운연 쪽 가까운 유입을 먼저 막아야 한다.",
+          "approach_directions": 4,
+          "arrivals": [
+            {
+              "spawn_station_id": "운연",
+              "spawn_station_name": "운연",
+              "distance_km": 6.048,
+              "segments": 6,
+              "last_station_id": "석천사거리"
+            },
+            {
+              "spawn_station_id": "까치울",
+              "spawn_station_name": "까치울",
+              "distance_km": 14.338,
+              "segments": 14,
+              "last_station_id": "간석오거리"
+            },
+            {
+              "spawn_station_id": "송도달빛축제공원",
+              "spawn_station_name": "송도달빛축제공원",
+              "distance_km": 14.462,
+              "segments": 15,
+              "last_station_id": "예술회관"
+            },
+            {
+              "spawn_station_id": "검단호수공원",
+              "spawn_station_name": "검단호수공원",
+              "distance_km": 20.342,
+              "segments": 17,
+              "last_station_id": "간석오거리"
+            },
+            {
+              "spawn_station_id": "검단오류",
+              "spawn_station_name": "검단오류",
+              "distance_km": 21.878,
+              "segments": 20,
+              "last_station_id": "석바위시장"
+            }
+          ]
+        }
+      ]
+    },
+    "gwangju": {
+      "name": "광주 단일 노선",
+      "network": "gwangju-stations.json",
+      "spawn_candidate_count": 2,
+      "targets": [
+        {
+          "station_id": "화정",
+          "name": "화정",
+          "tier": "기본 · 양방향",
+          "reason": "화정 생활권을 거점으로 삼는다. 평동과 녹동 양쪽 거리가 비교적 비슷하다.",
+          "approach_directions": 2,
+          "arrivals": [
+            {
+              "spawn_station_id": "녹동",
+              "spawn_station_name": "녹동",
+              "distance_km": 9.021,
+              "segments": 10,
+              "last_station_id": "농성"
+            },
+            {
+              "spawn_station_id": "평동",
+              "spawn_station_name": "평동",
+              "distance_km": 10.785,
+              "segments": 9,
+              "last_station_id": "쌍촌"
+            }
+          ]
+        },
+        {
+          "station_id": "농성",
+          "name": "농성",
+          "tier": "중급 · 녹동 방향",
+          "reason": "농성 생활권을 거점으로 삼는다. 녹동 쪽이 평동 쪽보다 약 3.1km 가깝다.",
+          "approach_directions": 2,
+          "arrivals": [
+            {
+              "spawn_station_id": "녹동",
+              "spawn_station_name": "녹동",
+              "distance_km": 8.344,
+              "segments": 9,
+              "last_station_id": "돌고개"
+            },
+            {
+              "spawn_station_id": "평동",
+              "spawn_station_name": "평동",
+              "distance_km": 11.462,
+              "segments": 10,
+              "last_station_id": "화정"
+            }
+          ]
+        },
+        {
+          "station_id": "상무",
+          "name": "상무",
+          "tier": "중급 · 평동 방향",
+          "reason": "상무지구와 광주교통공사 본사 인근 거점으로, 평동 쪽이 녹동 쪽보다 약 3.6km 가깝다.",
+          "approach_directions": 2,
+          "arrivals": [
+            {
+              "spawn_station_id": "평동",
+              "spawn_station_name": "평동",
+              "distance_km": 8.124,
+              "segments": 6,
+              "last_station_id": "김대중컨벤션센터"
+            },
+            {
+              "spawn_station_id": "녹동",
+              "spawn_station_name": "녹동",
+              "distance_km": 11.682,
+              "segments": 13,
+              "last_station_id": "운천"
+            }
+          ]
+        }
+      ]
+    },
+    "daejeon": {
+      "name": "대전 단일 노선",
+      "network": "daejeon-stations.json",
+      "spawn_candidate_count": 2,
+      "targets": [
+        {
+          "station_id": "시청",
+          "name": "시청",
+          "tier": "기본 · 판암 방향",
+          "reason": "대전시청을 거점으로 삼는다. 판암 쪽이 근소하게 가깝다.",
+          "approach_directions": 2,
+          "arrivals": [
+            {
+              "spawn_station_id": "판암",
+              "spawn_station_name": "판암",
+              "distance_km": 9.403,
+              "segments": 10,
+              "last_station_id": "탄방"
+            },
+            {
+              "spawn_station_id": "반석",
+              "spawn_station_name": "반석",
+              "distance_km": 10.197,
+              "segments": 11,
+              "last_station_id": "정부청사"
+            }
+          ]
+        },
+        {
+          "station_id": "정부청사",
+          "name": "정부청사",
+          "tier": "기본 · 반석 방향",
+          "reason": "정부대전청사를 거점으로 삼는다. 반석 쪽이 근소하게 가깝다.",
+          "approach_directions": 2,
+          "arrivals": [
+            {
+              "spawn_station_id": "반석",
+              "spawn_station_name": "반석",
+              "distance_km": 9.38,
+              "segments": 10,
+              "last_station_id": "갈마"
+            },
+            {
+              "spawn_station_id": "판암",
+              "spawn_station_name": "판암",
+              "distance_km": 10.221,
+              "segments": 11,
+              "last_station_id": "시청"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
