@@ -1,6 +1,17 @@
-# 최후의 환승역 수도권 지도 시안
+# 최후의 환승역 지역별 지도 시안
 
-[수도권 지도 PNG](capital-osm.png) · [역 좌표와 연결 데이터](capital-stations.json)
+| 지역 | PNG 시안 | 역 좌표·연결 | 범위 | 공식 기준 |
+| --- | --- | --- | --- | --- |
+| 수도권 | [PNG](capital-osm.png) | [JSON](capital-stations.json) | 24개 노선 · 607역 · 707연결 | [서울교통공사](https://www.seoulmetro.co.kr/kr/cyberStation.do) |
+| 부산권 | [PNG](busan-osm.png) | [JSON](busan-stations.json) | 부산 1~4호선, 부산김해경전철, 동해선 부전~태화강 · 147역 · 152연결 | [부산교통공사](https://data.humetro.busan.kr/homepage/cyberstation/map.do) |
+| 대구권 | [PNG](daegu-osm.png) | [JSON](daegu-stations.json) | 대구 1~3호선, 하양 연장 포함 · 91역 · 91연결 | [대구교통공사](https://www.data.go.kr/data/15119035/fileData.do) |
+| 인천 | [PNG](incheon-osm.png) | [JSON](incheon-stations.json) | 인천 1·2호선, 7호선 까치울~석남 · 68역 · 68연결 | [인천교통공사](https://www.ictr.or.kr/main/railway/guidance/map.jsp) |
+| 광주 | [PNG](gwangju-osm.png) | [JSON](gwangju-stations.json) | 1호선 평동~녹동 · 20역 · 19연결 | [광주교통공사](https://www.grtc.co.kr/cyber?timetable=19) |
+| 대전 | [PNG](daejeon-osm.png) | [JSON](daejeon-stations.json) | 1호선 판암~반석 · 22역 · 21연결 | [대전교통공사](https://www.djtc.kr/kor/stationInfo.do?stationCode=102) |
+
+부산권의 서면, 대구권의 반월당, 인천의 인천시청은 방어 목표 후보다. 단일 노선 맵인 광주와 대전에는 각각 화정과 정부청사를 임시 거점으로 표시했다.
+
+## 수도권
 
 서울교통공사 사이버스테이션의 역명, 역 식별자, 노선별 정차 순서를 기준으로 수도권 철도 24개 노선을 표시했다. 지도 화면에는 서울·인천·경기 주요 구간의 역 607개와 역간 연결 707개가 들어 있다. 연천, 신창, 춘천 등 화면 범위 밖으로 이어지는 구간은 지도 경계에서 잘린다. 서울역은 방어 목표 후보다. [서울교통공사 사이버스테이션](https://www.seoulmetro.co.kr/kr/cyberStation.do)
 
@@ -8,8 +19,9 @@
 
 ## 연결 데이터
 
-- `stations`의 키는 사이버스테이션 역 식별자다. `seoulmetro_ids`는 원본 식별자를, `osm_nodes`는 좌표 대응에 사용한 OpenStreetMap 노드를 담는다.
+- `stations`는 게임 맵의 역 목록이다. 수도권의 `seoulmetro_ids`와 지역별 파일의 `official_ids`는 공식 역 식별자를 담는다. `osm_nodes`는 좌표 대응에 사용한 OpenStreetMap 노드를 담는다.
 - `connections`는 화면 범위에 들어오는 두 역의 연결과 해당 노선을 기록한다. 같은 두 역을 여러 노선이 연결하면 한 항목에 함께 기록한다.
+- 대구교통공사 원본 표에서 중앙로와 방촌에 중복 기재된 역번호 140은 노선 순서에 맞춰 중앙로를 131로 정리했다. 부산 1호선과 동해선의 부전·동래·좌천은 서로 다른 위치의 역으로 표시했다.
 - 서울역은 사이버스테이션에서 나뉜 지도 식별자 두 개를 방어 게임용 역 하나에 연결했다. GTX-A의 두 운행 구간은 사이버스테이션 표기에 맞춰 각각 그렸다.
 
 지형 및 역 좌표 © OpenStreetMap contributors. OpenStreetMap 파생 위치 데이터는 ODbL 1.0으로 제공한다. 배경 벡터 타일은 OpenFreeMap과 OpenMapTiles를 사용했다. [OpenStreetMap 저작권 및 라이선스](https://www.openstreetmap.org/copyright) · [OpenFreeMap](https://openfreemap.org/) · [OpenMapTiles](https://openmaptiles.org/)
