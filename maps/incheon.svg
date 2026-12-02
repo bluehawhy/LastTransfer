@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 810" role="img" aria-labelledby="title desc">
+<title id="title">최후의 환승역 — 인천</title>
+<desc id="desc">인천 1·2호선 발췌. 노선 말단에서 좀비가 나타나며 시안 목표는 인천시청이다.</desc>
+<defs><pattern id="grid" width="43" height="45" patternUnits="userSpaceOnUse"><path d="M43 0H0V45" fill="none" stroke="#24354A" stroke-opacity=".52"/></pattern></defs>
+<rect width="1480" height="810" rx="24" fill="#0A1423"/>
+<rect x="36" y="158" width="1408" height="548" rx="14" fill="#101F32" stroke="#32465F"/>
+<rect x="37" y="159" width="1406" height="546" rx="14" fill="url(#grid)"/>
+<g font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif">
+<text x="48" y="49" fill="#85A4C2" font-size="20" font-weight="600" text-anchor="start">최후의 환승역</text>
+<text x="45" y="110" fill="#F3F8FF" font-size="50" font-weight="800" text-anchor="start">인천</text>
+<text x="48" y="138" fill="#A5BBD2" font-size="16" font-weight="600" text-anchor="start">인천 1·2호선 발췌</text>
+<text x="1430" y="70" fill="#FFC578" font-size="17" font-weight="700" text-anchor="end">방어 목표 후보</text>
+<text x="1430" y="112" fill="#F3F8FF" font-size="36" font-weight="800" text-anchor="end">인천시청</text>
+<path d="M227.0 260.0L399.0 305.0" fill="none" stroke="#79BCFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M399.0 305.0L657.0 305.0" fill="none" stroke="#79BCFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M657.0 305.0L743.0 350.0" fill="none" stroke="#79BCFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M743.0 350.0L829.0 440.0" fill="none" stroke="#79BCFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M829.0 440.0L829.0 530.0" fill="none" stroke="#79BCFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M829.0 530.0L915.0 620.0" fill="none" stroke="#79BCFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M915.0 620.0L1259.0 620.0" fill="none" stroke="#79BCFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M141.0 440.0L313.0 440.0" fill="none" stroke="#FFA45F" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M313.0 440.0L485.0 440.0" fill="none" stroke="#FFA45F" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M485.0 440.0L657.0 440.0" fill="none" stroke="#FFA45F" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M657.0 440.0L829.0 440.0" fill="none" stroke="#FFA45F" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M829.0 440.0L1001.0 440.0" fill="none" stroke="#FFA45F" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1001.0 440.0L1173.0 440.0" fill="none" stroke="#FFA45F" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1173.0 440.0L1345.0 485.0" fill="none" stroke="#FFA45F" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M227 249l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="227" y="242" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">검단호수공원</text>
+<circle cx="399" cy="305" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="399" y="287" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">계양</text>
+<circle cx="657" cy="305" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="657" y="287" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">부평구청</text>
+<circle cx="743" cy="350" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="743" y="332" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">부평</text>
+<circle cx="829" cy="440" r="19" fill="#101F32" stroke="#FFC578" stroke-width="3"/>
+<circle cx="829" cy="440" r="8" fill="#FFC578" stroke="#FFF0CA" stroke-width="2"/>
+<text x="829" y="422" fill="#FFC578" font-size="16" font-weight="750" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">인천시청</text>
+<circle cx="829" cy="530" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="829" y="512" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">인천터미널</text>
+<circle cx="915" cy="620" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="915" y="602" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">원인재</text>
+<path d="M1259 609l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="1259" y="602" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">송도달빛축제공원</text>
+<path d="M141 429l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="141" y="422" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">검단오류</text>
+<circle cx="313" cy="440" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="313" y="422" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">아시아드경기장</text>
+<circle cx="485" cy="440" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="485" y="422" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">석남</text>
+<circle cx="657" cy="440" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="657" y="422" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">주안</text>
+<circle cx="1001" cy="440" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="1001" y="422" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">모래내시장</text>
+<circle cx="1173" cy="440" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="1173" y="422" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">만수</text>
+<path d="M1345 474l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="1345" y="467" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">운연</text>
+<path d="M48 737h20" stroke="#79BCFF" stroke-width="5" stroke-linecap="round"/>
+<text x="76" y="743" fill="#DEE9F5" font-size="16" font-weight="600" text-anchor="start">인천 1호선</text>
+<path d="M205 737h20" stroke="#FFA45F" stroke-width="5" stroke-linecap="round"/>
+<text x="233" y="743" fill="#DEE9F5" font-size="16" font-weight="600" text-anchor="start">인천 2호선</text>
+<text x="1431" y="743" fill="#D7E5F5" font-size="17" font-weight="600" text-anchor="end">◆ 좀비 유입     ● 타워 슬롯     ◎ 환승역     ◉ 방어 목표</text>
+<text x="48" y="782" fill="#91A9C3" font-size="15" font-weight="600" text-anchor="start">게임 맵 시안 · 역 간격 단순화 · 일부 중간역 생략</text>
+</g>
+</svg>

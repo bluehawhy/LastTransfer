@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 810" role="img" aria-labelledby="title desc">
+<title id="title">최후의 환승역 — 수도권 광역</title>
+<desc id="desc">서울·인천·경기 주요 구간 발췌. 노선 말단에서 좀비가 나타나며 시안 목표는 서울역이다.</desc>
+<defs><pattern id="grid" width="43" height="45" patternUnits="userSpaceOnUse"><path d="M43 0H0V45" fill="none" stroke="#24354A" stroke-opacity=".52"/></pattern></defs>
+<rect width="1480" height="810" rx="24" fill="#0A1423"/>
+<rect x="36" y="158" width="1408" height="548" rx="14" fill="#101F32" stroke="#32465F"/>
+<rect x="37" y="159" width="1406" height="546" rx="14" fill="url(#grid)"/>
+<g font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans CJK KR, sans-serif">
+<text x="48" y="49" fill="#85A4C2" font-size="20" font-weight="600" text-anchor="start">최후의 환승역</text>
+<text x="45" y="110" fill="#F3F8FF" font-size="50" font-weight="800" text-anchor="start">수도권 광역</text>
+<text x="48" y="138" fill="#A5BBD2" font-size="16" font-weight="600" text-anchor="start">서울·인천·경기 주요 구간 발췌</text>
+<text x="1430" y="70" fill="#FFC578" font-size="17" font-weight="700" text-anchor="end">방어 목표 후보</text>
+<text x="1430" y="112" fill="#F3F8FF" font-size="36" font-weight="800" text-anchor="end">서울역</text>
+<path d="M141.0 395.0L313.0 395.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M313.0 395.0L485.0 395.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M485.0 395.0L657.0 395.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M657.0 395.0L829.0 395.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M829.0 395.0L1001.0 395.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1001.0 395.0L1173.0 395.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1173.0 395.0L1345.0 395.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M485.0 395.0L571.0 530.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M571.0 530.0L743.0 620.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M743.0 620.0L915.0 665.0" fill="none" stroke="#759BFF" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M141.0 575.0L399.0 575.0" fill="none" stroke="#61CFF8" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M399.0 575.0L657.0 530.0" fill="none" stroke="#61CFF8" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M657.0 530.0L829.0 395.0" fill="none" stroke="#61CFF8" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M829.0 395.0L1001.0 350.0" fill="none" stroke="#61CFF8" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1001.0 350.0L1173.0 260.0" fill="none" stroke="#61CFF8" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1173.0 260.0L1345.0 260.0" fill="none" stroke="#61CFF8" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M141.0 260.0L399.0 260.0" fill="none" stroke="#51DBD6" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M399.0 260.0L571.0 260.0" fill="none" stroke="#51DBD6" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M572.9 256.5L658.9 301.5" fill="none" stroke="#51DBD6" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M658.9 301.5L744.9 346.5" fill="none" stroke="#51DBD6" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M743.0 350.0L829.0 395.0" fill="none" stroke="#51DBD6" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M141.0 665.0L313.0 665.0" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M313.0 665.0L571.0 260.0" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M569.1 263.5L655.1 308.5" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M655.1 308.5L741.1 353.5" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M743.0 350.0L657.0 395.0" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M657.0 395.0L829.0 485.0" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M829.0 485.0L1001.0 485.0" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1001.0 485.0L1173.0 395.0" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M1173.0 395.0L1345.0 575.0" fill="none" stroke="#A7E7BA" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M141 384l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="141" y="377" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">인천</text>
+<circle cx="313" cy="395" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="313" y="377" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">부평</text>
+<circle cx="485" cy="395" r="10" fill="#101F32" stroke="#E8F2FF" stroke-width="3"/>
+<text x="485" y="377" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">구로</text>
+<circle cx="657" cy="395" r="10" fill="#101F32" stroke="#E8F2FF" stroke-width="3"/>
+<text x="657" y="426" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">용산</text>
+<circle cx="829" cy="395" r="19" fill="#101F32" stroke="#FFC578" stroke-width="3"/>
+<circle cx="829" cy="395" r="8" fill="#FFC578" stroke="#FFF0CA" stroke-width="2"/>
+<text x="829" y="377" fill="#FFC578" font-size="16" font-weight="750" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">서울역</text>
+<circle cx="1001" cy="395" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="1001" y="426" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">시청</text>
+<circle cx="1173" cy="395" r="10" fill="#101F32" stroke="#E8F2FF" stroke-width="3"/>
+<text x="1173" y="377" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">청량리</text>
+<path d="M1345 384l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="1345" y="377" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">의정부</text>
+<circle cx="571" cy="530" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="571" y="512" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">안양</text>
+<circle cx="743" cy="620" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="743" y="602" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">수원</text>
+<path d="M915 654l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="915" y="647" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">병점</text>
+<path d="M141 564l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="141" y="557" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">오이도</text>
+<circle cx="399" cy="575" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="399" y="606" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">금정</text>
+<circle cx="657" cy="530" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="657" y="512" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">사당</text>
+<circle cx="1001" cy="350" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="1001" y="381" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">충무로</text>
+<circle cx="1173" cy="260" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="1173" y="242" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">창동</text>
+<path d="M1345 249l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="1345" y="242" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">진접</text>
+<path d="M141 249l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="141" y="242" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">인천공항2터미널</text>
+<circle cx="399" cy="260" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="399" y="242" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">계양</text>
+<circle cx="571" cy="260" r="10" fill="#101F32" stroke="#E8F2FF" stroke-width="3"/>
+<text x="571" y="242" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">디지털미디어시티</text>
+<circle cx="657" cy="305" r="10" fill="#101F32" stroke="#E8F2FF" stroke-width="3"/>
+<text x="657" y="287" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">홍대입구</text>
+<circle cx="743" cy="350" r="10" fill="#101F32" stroke="#E8F2FF" stroke-width="3"/>
+<text x="743" y="381" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">공덕</text>
+<path d="M141 654l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="141" y="647" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">문산</text>
+<circle cx="313" cy="665" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="313" y="647" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">대곡</text>
+<circle cx="829" cy="485" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="829" y="467" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">이촌</text>
+<circle cx="1001" cy="485" r="5" fill="#14253A" stroke="#E8F2FF" stroke-width="2"/>
+<text x="1001" y="467" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">왕십리</text>
+<path d="M1345 564l11 11-11 11-11-11Z" fill="#FC6079" stroke="#FFB5C0" stroke-width="2"/>
+<text x="1345" y="557" fill="#EEF5FF" font-size="16" font-weight="600" text-anchor="middle" stroke="#101F32" stroke-width="6" paint-order="stroke" stroke-linejoin="round">용문</text>
+<path d="M48 737h20" stroke="#759BFF" stroke-width="5" stroke-linecap="round"/>
+<text x="76" y="743" fill="#DEE9F5" font-size="16" font-weight="600" text-anchor="start">1호선</text>
+<path d="M157 737h20" stroke="#759BFF" stroke-width="5" stroke-linecap="round"/>
+<text x="185" y="743" fill="#DEE9F5" font-size="16" font-weight="600" text-anchor="start">1호선 경부선</text>
+<path d="M330 737h20" stroke="#61CFF8" stroke-width="5" stroke-linecap="round"/>
+<text x="358" y="743" fill="#DEE9F5" font-size="16" font-weight="600" text-anchor="start">4호선</text>
+<path d="M439 737h20" stroke="#51DBD6" stroke-width="5" stroke-linecap="round"/>
+<text x="467" y="743" fill="#DEE9F5" font-size="16" font-weight="600" text-anchor="start">공항철도</text>
+<path d="M564 737h20" stroke="#A7E7BA" stroke-width="5" stroke-linecap="round"/>
+<text x="592" y="743" fill="#DEE9F5" font-size="16" font-weight="600" text-anchor="start">경의중앙선</text>
+<text x="1431" y="743" fill="#D7E5F5" font-size="17" font-weight="600" text-anchor="end">◆ 좀비 유입     ● 타워 슬롯     ◎ 환승역     ◉ 방어 목표</text>
+<text x="48" y="782" fill="#91A9C3" font-size="15" font-weight="600" text-anchor="start">게임 맵 시안 · 역 간격 단순화 · 일부 중간역 생략</text>
+</g>
+</svg>
