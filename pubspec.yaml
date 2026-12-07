@@ -8,6 +8,7 @@ dependencies:
   flutter:
     sdk: flutter
   flame: ^1.38.2
+  http: ^1.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -61,6 +61,10 @@
 
 Flutter SDK를 설치한 뒤 저장소에서 `flutter pub get`을 실행한다. 모바일 기기나 에뮬레이터에서 `flutter run`으로 실행하고, 웹 테스트는 `flutter run -d chrome` 또는 `flutter build web`으로 확인한다. 대구 지도의 역 선택, 선로 유형 필터, 타워 배치와 취소를 제공한다.
 
+## API와 데이터베이스
+
+[로컬 API 실행과 데이터 구조](server/README.md)에서 지도, 스테이지, 타워 목록과 도전권 API를 확인할 수 있다.
+
 ## 지역별 노선도 시안
 
 [대구 지도 프로토타입](prototype/README.md)에서 선로 유형을 확인하고 역별 타워 배치를 시험할 수 있다.
