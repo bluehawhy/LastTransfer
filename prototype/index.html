@@ -41,6 +41,7 @@ aside li button{padding:4px 7px;text-align:left;width:100%}
 <div class="layout">
 <section class="panel" aria-label="대구 선로 지도">
 <div class="toolbar" id="toolbar">
+  <button type="button" id="landmark-toggle" aria-pressed="true">랜드마크</button>
   <button type="button" data-filter="all" aria-pressed="true">전체</button>
   <button type="button" data-filter="underground" aria-pressed="false">지하</button>
   <button type="button" data-filter="surface" aria-pressed="false">지상</button>
@@ -49,7 +50,7 @@ aside li button{padding:4px 7px;text-align:left;width:100%}
   <div class="zoom"><button type="button" id="zoom-out" aria-label="축소">−</button><button type="button" id="zoom-in" aria-label="확대">+</button><button type="button" id="reset-view">지도 초기화</button></div>
 </div>
 <canvas id="board" tabindex="0" aria-label="대구 역과 선로. 역 선택 목록으로도 이동할 수 있습니다." ></canvas>
-<div class="map-footer"><span>점선은 선택하지 않은 선로 · 흰 점은 혼합 구간 전환</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · OpenFreeMap · © OpenMapTiles</a></div>
+<div class="map-footer"><span>점선은 선택하지 않은 선로 · 흰 점은 혼합 구간 전환 · 금색은 명소 · 파란색은 동 행정복지센터 · 확대 시 이름 표시</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · OpenFreeMap · © OpenMapTiles</a></div>
 </section>
 <aside class="panel" aria-label="역과 타워 배치">
  <div><h3>타워 배치 <span class="count" id="budget">0 / 12</span></h3><small>지도 배치 시안 · 역당 1기</small></div>
@@ -65,6 +66,7 @@ aside li button{padding:4px 7px;text-align:left;width:100%}
 </aside>
 </div>
 </main>
+<script src="landmarks.js"></script>
 <script src="map.js"></script>
 </body>
 </html>

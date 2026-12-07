@@ -37,6 +37,8 @@ function start(data) {
   const target = ids.find(id => stations[id].name === data.target_candidate);
   let selected = target ?? ids[0];
   let filter = 'all';
+  let showLandmarks = true;
+  const landmarks = window.DAEGU_LANDMARKS || [];
   let view = { scale: 1, x: 0, y: 0 };
   let pointer = null;
 
@@ -53,6 +55,11 @@ function start(data) {
       draw();
     });
   }
+  byId('landmark-toggle').addEventListener('click', event => {
+    showLandmarks = !showLandmarks;
+    event.currentTarget.setAttribute('aria-pressed', String(showLandmarks));
+    draw();
+  });
   for (const id of ids) stationSelect.add(new Option(stations[id].name, id));
   for (const tower of TOWERS) byId('tower').add(new Option(tower, tower));
   stationSelect.disabled = false;
@@ -130,6 +137,8 @@ function start(data) {
     ctx.setTransform(w / WIDTH, 0, 0, h / HEIGHT, 0, 0);
     ctx.fillStyle = '#202e36';
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.translate(70, 105);
+    ctx.transform(1, 0, -.16, .72, 0, 0);
     ctx.translate(view.x, view.y);
     ctx.scale(view.scale, view.scale);
     if (terrain.complete && terrain.naturalWidth) ctx.drawImage(terrain, 0, 0, WIDTH, HEIGHT);
@@ -146,6 +155,22 @@ function start(data) {
       stroke(half, b, parts[1].type, visible(parts[1]));
       if (visible(parts[0]) || visible(parts[1])) dot(...half, 2.6, '#f7f4ff', '#203039');
     }
+    if (showLandmarks) {
+      for (const landmark of landmarks) {
+        const [mx, my] = mercator(landmark.lon, landmark.lat);
+        const x = dx + (mx - left) * scale;
+        const y = dy + (my - top) * scale;
+        if (landmark.type === 'townhall' && view.scale < 1.6) continue;
+        ctx.fillStyle = landmark.type === 'townhall' ? '#9bd6ec' : '#ffcb82';
+        ctx.fillRect(x - 3, y - 3, 6, 6);
+        if (view.scale >= 1.6) {
+          ctx.font = '600 11px system-ui, sans-serif';
+          ctx.lineWidth = 4; ctx.strokeStyle = '#101f2a';
+          ctx.strokeText(landmark.name, x + 7, y - 4);
+          ctx.fillText(landmark.name, x + 7, y - 4);
+        }
+      }
+    }
     const labels = [];
     const order = [...ids].sort((a, b) => rank(b) - rank(a));
     function rank(id) {
@@ -158,7 +183,10 @@ function start(data) {
       const important = rank(id);
       const endpoint = stations[id].degree === 1;
       const fill = id === target ? '#ffcb82' : placed.has(id) ? '#65e8af' : endpoint ? '#ff91ab' : '#eef5fa';
-      dot(x, y, id === selected ? 7 : important >= 10 ? 5.2 : 2.7, fill, '#132537');
+      if (id === selected || id === target || placed.has(id)) {
+        dot(x, y, id === selected ? 12 : 9, 'rgba(255,203,130,.16)', '#ffcb82');
+      }
+      dot(x, y, id === selected ? 7 : important >= 10 ? 5.8 : 4, fill, '#132537');
       if (important < 10 && view.scale < 1.55) continue;
       const text = stations[id].name;
       const box = { x: x + 9, y: y - 14, w: ctx.measureText(text).width, h: 14 };
@@ -186,7 +214,9 @@ function start(data) {
   }
   function local(event) {
     const r = board.getBoundingClientRect();
-    return [(event.clientX - r.left) * WIDTH / r.width, (event.clientY - r.top) * HEIGHT / r.height];
+    const x = (event.clientX - r.left) * WIDTH / r.width;
+    const y = ((event.clientY - r.top) * HEIGHT / r.height - 105) / .72;
+    return [x - 70 + .16 * y, y];
   }
   board.addEventListener('pointerdown', event => {
     if (pointer) return;
