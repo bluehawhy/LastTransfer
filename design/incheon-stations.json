@@ -3,7 +3,12 @@
   "coordinate_source": "https://www.openstreetmap.org/copyright",
   "license": "ODbL-1.0",
   "city": "인천",
-  "bounds": "테크노파",
+  "bounds": [
+    126.57,
+    37.37,
+    126.84,
+    37.64
+  ],
   "target_candidate": "인천시청",
   "stations": {
     "검단호수공원": {
@@ -1041,7 +1046,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1052,
+          "station_snap_m": [
+            28,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1052,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1050,7 +1074,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1515,
+          "station_snap_m": [
+            28,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1515,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1059,7 +1102,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 875,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 875,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1068,7 +1130,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 2245,
+          "station_snap_m": [
+            8,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 2245,
+              "ways": [
+                436165298
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1077,7 +1158,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1191,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1191,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1086,7 +1186,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1202,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1202,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1095,7 +1214,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1394,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1394,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1104,7 +1242,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 962,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 962,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1113,7 +1270,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1516,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1516,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1122,7 +1298,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1076,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1076,
+              "ways": [
+                1054178843
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1131,7 +1326,50 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "mixed",
+          "matched_length_m": 1504,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 997,
+              "ways": [
+                1054178843
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 62,
+              "ways": [
+                1054178844
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 445,
+              "ways": [
+                1054178840
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "underground",
+              "fraction": 0.5
+            },
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1140,7 +1378,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "elevated",
+          "matched_length_m": 1442,
+          "station_snap_m": [
+            0,
+            12
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1442,
+              "ways": [
+                552479678
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1149,7 +1406,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 906,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 906,
+              "ways": [
+                1209034809
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1158,7 +1434,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "elevated",
+          "matched_length_m": 938,
+          "station_snap_m": [
+            0,
+            143
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 938,
+              "ways": [
+                436165297
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1167,7 +1462,43 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "mixed",
+          "matched_length_m": 1078,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 799,
+              "ways": [
+                436165297
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 279,
+              "ways": [
+                436165298
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1176,7 +1507,43 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "mixed",
+          "matched_length_m": 1795,
+          "station_snap_m": [
+            143,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 731,
+              "ways": [
+                436165297
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 1064,
+              "ways": [
+                436165295
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1185,7 +1552,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 891,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 891,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1194,7 +1580,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 902,
+          "station_snap_m": [
+            11,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 902,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1203,7 +1608,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1115,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1115,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1212,7 +1636,41 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "surface",
+          "matched_length_m": 940,
+          "station_snap_m": [
+            41,
+            8
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 221,
+              "ways": [
+                226083063
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 76,
+              "ways": [
+                226083059
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 643,
+              "ways": [
+                226083062,
+                885737106
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1221,7 +1679,44 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "mixed",
+          "matched_length_m": 4094,
+          "station_snap_m": [
+            41,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 646,
+              "ways": [
+                885737108,
+                226690507
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 3448,
+              "ways": [
+                1209034808
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "surface",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1230,7 +1725,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 798,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 798,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1239,7 +1753,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 879,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 879,
+              "ways": [
+                79500440
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1248,7 +1781,27 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 999,
+          "station_snap_m": [
+            0,
+            70
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 999,
+              "ways": [
+                780462274,
+                660655474
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1257,7 +1810,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 998,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 998,
+              "ways": [
+                780462274
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1266,7 +1838,43 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "mixed",
+          "matched_length_m": 1457,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 194,
+              "ways": [
+                885737107
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 1263,
+              "ways": [
+                1053328249
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "surface",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1275,7 +1883,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 1301,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1301,
+              "ways": [
+                780462274
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1284,7 +1911,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1259,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1259,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1293,7 +1939,43 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "mixed",
+          "matched_length_m": 1426,
+          "station_snap_m": [
+            0,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 759,
+              "ways": [
+                1054178848
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 667,
+              "ways": [
+                1054178850
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "underground",
+              "fraction": 0.5
+            },
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1302,7 +1984,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 822,
+          "station_snap_m": [
+            0,
+            31
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 822,
+              "ways": [
+                436165295
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1311,7 +2012,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 924,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 924,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1320,7 +2040,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1625,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1625,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1329,7 +2068,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 690,
+          "station_snap_m": [
+            0,
+            67
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 690,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1338,7 +2096,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1191,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1191,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1347,7 +2124,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1101,
+          "station_snap_m": [
+            9,
+            77
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1101,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1356,7 +2152,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 785,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 785,
+              "ways": [
+                1054178843
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1365,7 +2180,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1185,
+          "station_snap_m": [
+            0,
+            31
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1185,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1374,7 +2208,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 776,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 776,
+              "ways": [
+                436165298
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1383,7 +2236,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 869,
+          "station_snap_m": [
+            10,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 869,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1392,7 +2264,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 811,
+          "station_snap_m": [
+            10,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 811,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1401,7 +2292,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1105,
+          "station_snap_m": [
+            5,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1105,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1410,7 +2320,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 916,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 916,
+              "ways": [
+                780462274
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1419,7 +2348,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 1198,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1198,
+              "ways": [
+                780462274
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1428,7 +2376,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 934,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 934,
+              "ways": [
+                780462274
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1437,7 +2404,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 987,
+          "station_snap_m": [
+            70,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 987,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1446,7 +2432,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1096,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1096,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1455,7 +2460,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 1472,
+          "station_snap_m": [
+            83,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1472,
+              "ways": [
+                660655473
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1464,7 +2488,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 2545,
+          "station_snap_m": [
+            0,
+            40
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 2545,
+              "ways": [
+                660655473
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1473,7 +2516,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 990,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 990,
+              "ways": [
+                780462274
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1482,7 +2544,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 762,
+          "station_snap_m": [
+            81,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 762,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1491,7 +2572,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1107,
+          "station_snap_m": [
+            81,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1107,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1500,7 +2600,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 846,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 846,
+              "ways": [
+                436165298
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1509,7 +2628,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1057,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1057,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1518,7 +2656,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 806,
+          "station_snap_m": [
+            0,
+            131
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 806,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1527,7 +2684,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 751,
+          "station_snap_m": [
+            0,
+            118
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 751,
+              "ways": [
+                436165298
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1536,7 +2712,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1140,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1140,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1545,7 +2740,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 937,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 937,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1554,7 +2768,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 1054,
+          "station_snap_m": [
+            0,
+            105
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1054,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1563,7 +2796,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 2042,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 2042,
+              "ways": [
+                1209034810
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1572,7 +2824,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 817,
+          "station_snap_m": [
+            0,
+            77
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 817,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1581,7 +2852,26 @@
       ],
       "lines": [
         "7호선"
-      ]
+      ],
+      "track_profile": {
+        "7호선": {
+          "type": "underground",
+          "matched_length_m": 1015,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1015,
+              "ways": [
+                780462274
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1590,7 +2880,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 883,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 883,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1599,7 +2908,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 916,
+          "station_snap_m": [
+            6,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 916,
+              "ways": [
+                1053328249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1608,7 +2936,57 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "mixed",
+          "matched_length_m": 1298,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 64,
+              "ways": [
+                1054178855
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 314,
+              "ways": [
+                553214673
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 506,
+              "ways": [
+                553214672
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 414,
+              "ways": [
+                436165299
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "underground",
+              "fraction": 0.5
+            },
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1617,7 +2995,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1043,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1043,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1626,7 +3023,26 @@
       ],
       "lines": [
         "인천 2호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 2호선": {
+          "type": "underground",
+          "matched_length_m": 857,
+          "station_snap_m": [
+            107,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 857,
+              "ways": [
+                1054178848
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1635,7 +3051,26 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 1397,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1397,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -1644,7 +3079,32 @@
       ],
       "lines": [
         "인천 1호선"
-      ]
+      ],
+      "track_profile": {
+        "인천 1호선": {
+          "type": "underground",
+          "matched_length_m": 831,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 831,
+              "ways": [
+                321131945
+              ]
+            }
+          ]
+        }
+      }
     }
-  ]
+  ],
+  "track_elevation_reference": {
+    "source": "https://download.geofabrik.de/asia/south-korea.html",
+    "method": "osm_railway_topology",
+    "mixed_transition_fraction": 0.5,
+    "extract": "south-korea-261206.osm.pbf"
+  }
 }

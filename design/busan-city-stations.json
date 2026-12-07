@@ -3,7 +3,12 @@
   "coordinate_source": "https://www.openstreetmap.org/copyright",
   "license": "ODbL-1.0",
   "city": "부산광역시",
-  "bounds": "해운대",
+  "bounds": [
+    128.75,
+    34.96,
+    129.405,
+    35.401
+  ],
   "target_candidate": "서면",
   "admin_boundary_osm_relation": 2396450,
   "parent_design": "busan",
@@ -2044,7 +2049,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 988,
+          "station_snap_m": [
+            9,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 988,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2053,7 +2077,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 723,
+          "station_snap_m": [
+            9,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 723,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2062,7 +2105,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 958,
+          "station_snap_m": [
+            4,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 958,
+              "ways": [
+                1548519905
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2071,7 +2133,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1312,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1312,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2080,7 +2161,27 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "elevated",
+          "matched_length_m": 1560,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1560,
+              "ways": [
+                450736297,
+                165287999
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2089,7 +2190,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "elevated",
+          "matched_length_m": 1149,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1149,
+              "ways": [
+                450736297
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2098,7 +2218,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 776,
+          "station_snap_m": [
+            2,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 776,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2107,7 +2246,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1066,
+          "station_snap_m": [
+            2,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1066,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2116,7 +2274,26 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 932,
+          "station_snap_m": [
+            60,
+            39
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 932,
+              "ways": [
+                401200041
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2125,7 +2302,26 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 849,
+          "station_snap_m": [
+            60,
+            132
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 849,
+              "ways": [
+                401200041
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2134,7 +2330,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 740,
+          "station_snap_m": [
+            5,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 740,
+              "ways": [
+                1548519902
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2143,7 +2358,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 693,
+          "station_snap_m": [
+            5,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 693,
+              "ways": [
+                1548519902
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2152,7 +2386,47 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 2214,
+          "station_snap_m": [
+            39,
+            43
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1116,
+              "ways": [
+                400584059
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 931,
+              "ways": [
+                1586398016
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 56,
+              "ways": [
+                1586398012
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 112,
+              "ways": [
+                165736982
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2161,7 +2435,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 844,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 844,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2170,7 +2463,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 813,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 813,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2179,7 +2491,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "elevated",
+          "matched_length_m": 1058,
+          "station_snap_m": [
+            0,
+            10
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1058,
+              "ways": [
+                332402341
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2188,7 +2519,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "elevated",
+          "matched_length_m": 749,
+          "station_snap_m": [
+            0,
+            13
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 749,
+              "ways": [
+                332402341
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2197,7 +2547,33 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 1322,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 28,
+              "ways": [
+                165790437
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 1294,
+              "ways": [
+                165484195
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2206,7 +2582,33 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 908,
+          "station_snap_m": [
+            3,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 31,
+              "ways": [
+                165484196
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 876,
+              "ways": [
+                165790438
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2215,7 +2617,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 929,
+          "station_snap_m": [
+            6,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 929,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2224,7 +2645,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 845,
+          "station_snap_m": [
+            4,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 845,
+              "ways": [
+                1548519904
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2233,7 +2673,26 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 608,
+          "station_snap_m": [
+            0,
+            27
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 608,
+              "ways": [
+                131361235
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2242,7 +2701,26 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 2262,
+          "station_snap_m": [
+            0,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 2262,
+              "ways": [
+                131361235
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2251,7 +2729,27 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 742,
+          "station_snap_m": [
+            8,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 742,
+              "ways": [
+                165293617,
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2260,7 +2758,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 909,
+          "station_snap_m": [
+            8,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 909,
+              "ways": [
+                165293617
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2269,7 +2786,43 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "mixed",
+          "matched_length_m": 1167,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 228,
+              "ways": [
+                1381093794
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 939,
+              "ways": [
+                165279225
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "underground",
+              "fraction": 0.5
+            },
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2278,7 +2831,26 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 1020,
+          "station_snap_m": [
+            126,
+            69
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1020,
+              "ways": [
+                400584059
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2287,7 +2859,27 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1056,
+          "station_snap_m": [
+            0,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1056,
+              "ways": [
+                1381093794,
+                521948684
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2296,7 +2888,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 782,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 782,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2305,7 +2916,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1087,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1087,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2314,7 +2944,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1147,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1147,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2323,7 +2972,45 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "mixed",
+          "matched_length_m": 1058,
+          "station_snap_m": [
+            0,
+            2
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 752,
+              "ways": [
+                165280759,
+                165281317
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 307,
+              "ways": [
+                156157103,
+                1324738167
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2332,7 +3019,27 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "elevated",
+          "matched_length_m": 1136,
+          "station_snap_m": [
+            0,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1136,
+              "ways": [
+                165280759,
+                165280220
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2341,7 +3048,51 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "mixed",
+          "matched_length_m": 978,
+          "station_snap_m": [
+            0,
+            80
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 236,
+              "ways": [
+                165287999,
+                583559597
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 239,
+              "ways": [
+                165287220
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 503,
+              "ways": [
+                131381416
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "surface",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2350,7 +3101,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 738,
+          "station_snap_m": [
+            1,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 738,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2359,7 +3129,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 810,
+          "station_snap_m": [
+            1,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 810,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2368,7 +3157,43 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "mixed",
+          "matched_length_m": 1056,
+          "station_snap_m": [
+            4,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 366,
+              "ways": [
+                164633297
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 689,
+              "ways": [
+                164633289
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2377,7 +3202,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 908,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 908,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2386,7 +3230,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 815,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 815,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2395,7 +3258,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 786,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 786,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2404,7 +3286,48 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "surface",
+          "matched_length_m": 5463,
+          "station_snap_m": [
+            65,
+            77
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 3764,
+              "ways": [
+                456019452,
+                456016124
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 617,
+              "ways": [
+                456016121
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 646,
+              "ways": [
+                456016116
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 437,
+              "ways": [
+                452442233
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2413,7 +3336,59 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "surface",
+          "matched_length_m": 3128,
+          "station_snap_m": [
+            65,
+            70
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 293,
+              "ways": [
+                456019452
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 31,
+              "ways": [
+                456019458
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 2454,
+              "ways": [
+                154256858,
+                154256868,
+                979921318,
+                155231897
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 24,
+              "ways": [
+                979921323
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 326,
+              "ways": [
+                979921322,
+                816170133,
+                611273923
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2422,7 +3397,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 654,
+          "station_snap_m": [
+            5,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 654,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2431,7 +3425,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 712,
+          "station_snap_m": [
+            5,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 712,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2440,7 +3453,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 918,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 918,
+              "ways": [
+                165279227
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2449,7 +3481,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 882,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 882,
+              "ways": [
+                165279227
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2458,7 +3509,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 1150,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1150,
+              "ways": [
+                506007333
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2467,7 +3537,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 1032,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1032,
+              "ways": [
+                506007333
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2476,7 +3565,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 774,
+          "station_snap_m": [
+            6,
+            12
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 774,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2485,7 +3593,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 735,
+          "station_snap_m": [
+            6,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 735,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2494,7 +3621,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1215,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1215,
+              "ways": [
+                471355857
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2503,7 +3649,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1098,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1098,
+              "ways": [
+                471355857
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2512,7 +3677,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 846,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 846,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2521,7 +3705,51 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "mixed",
+          "matched_length_m": 1216,
+          "station_snap_m": [
+            0,
+            10
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 141,
+              "ways": [
+                973233226
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 436,
+              "ways": [
+                165297379
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 639,
+              "ways": [
+                1324738167
+              ]
+            }
+          ],
+          "midpoint_order": "majority_underground_half",
+          "game_sections": [
+            {
+              "type": "surface",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2530,7 +3758,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1450,
+          "station_snap_m": [
+            0,
+            10
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1450,
+              "ways": [
+                471355857
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2539,7 +3786,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 944,
+          "station_snap_m": [
+            7,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 944,
+              "ways": [
+                165293617
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2548,7 +3814,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 714,
+          "station_snap_m": [
+            0,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 714,
+              "ways": [
+                1249380598
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2557,7 +3842,26 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 1194,
+          "station_snap_m": [
+            0,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1194,
+              "ways": [
+                165484195
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2566,7 +3870,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 672,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 672,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2575,7 +3898,26 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 2061,
+          "station_snap_m": [
+            57,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 2061,
+              "ways": [
+                165484195
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2584,7 +3926,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "elevated",
+          "matched_length_m": 757,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 757,
+              "ways": [
+                450736297
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2593,7 +3954,26 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 902,
+          "station_snap_m": [
+            59,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 902,
+              "ways": [
+                131382152
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2602,7 +3982,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1395,
+          "station_snap_m": [
+            4,
+            1
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1395,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2611,7 +4010,26 @@
       ],
       "lines": [
         "부산김해경전철"
-      ]
+      ],
+      "track_profile": {
+        "부산김해경전철": {
+          "type": "elevated",
+          "matched_length_m": 1864,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1864,
+              "ways": [
+                165484195
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2620,7 +4038,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1521,
+          "station_snap_m": [
+            0,
+            3
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1521,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2629,7 +4066,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 710,
+          "station_snap_m": [
+            80,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 710,
+              "ways": [
+                506007333
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2638,7 +4094,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 737,
+          "station_snap_m": [
+            16,
+            3
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 737,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2647,7 +4122,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1329,
+          "station_snap_m": [
+            20,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1329,
+              "ways": [
+                1548519905
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2656,7 +4150,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 619,
+          "station_snap_m": [
+            0,
+            1
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 619,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2665,7 +4178,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1140,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1140,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2674,7 +4206,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "elevated",
+          "matched_length_m": 812,
+          "station_snap_m": [
+            49,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 812,
+              "ways": [
+                165280224
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2683,7 +4234,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 926,
+          "station_snap_m": [
+            157,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 926,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2692,7 +4262,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 633,
+          "station_snap_m": [
+            151,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 633,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2701,7 +4290,43 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "mixed",
+          "matched_length_m": 1668,
+          "station_snap_m": [
+            12,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1338,
+              "ways": [
+                1324738165
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 330,
+              "ways": [
+                359996937
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "underground",
+              "fraction": 0.5
+            },
+            {
+              "type": "surface",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2710,7 +4335,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1231,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1231,
+              "ways": [
+                471355857
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2719,7 +4363,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1228,
+          "station_snap_m": [
+            0,
+            26
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1228,
+              "ways": [
+                164776913
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2728,7 +4391,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1114,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1114,
+              "ways": [
+                164776913
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2737,7 +4419,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1436,
+          "station_snap_m": [
+            5,
+            1
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1436,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2746,7 +4447,26 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 710,
+          "station_snap_m": [
+            90,
+            73
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 710,
+              "ways": [
+                401200041
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2755,7 +4475,88 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "mixed",
+          "matched_length_m": 3311,
+          "station_snap_m": [
+            85,
+            84
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 194,
+              "ways": [
+                692104478
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 154,
+              "ways": [
+                692104481
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 67,
+              "ways": [
+                816170136
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 894,
+              "ways": [
+                816170137
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 707,
+              "ways": [
+                692104482
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 720,
+              "ways": [
+                692104485
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 45,
+              "ways": [
+                989297134
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 530,
+              "ways": [
+                989297133,
+                692104498,
+                816170157
+              ]
+            }
+          ],
+          "midpoint_order": "majority_underground_half",
+          "game_sections": [
+            {
+              "type": "surface",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2764,7 +4565,75 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "mixed",
+          "matched_length_m": 4992,
+          "station_snap_m": [
+            79,
+            85
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 610,
+              "ways": [
+                816170135
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 1096,
+              "ways": [
+                692104479
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 196,
+              "ways": [
+                816170122
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 2685,
+              "ways": [
+                816170123,
+                484022862
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 107,
+              "ways": [
+                484025878
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 299,
+              "ways": [
+                484025886,
+                816170127,
+                611273923
+              ]
+            }
+          ],
+          "midpoint_order": "majority_underground_half",
+          "game_sections": [
+            {
+              "type": "underground",
+              "fraction": 0.5
+            },
+            {
+              "type": "surface",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2773,7 +4642,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 3208,
+          "station_snap_m": [
+            0,
+            8
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 3208,
+              "ways": [
+                506007333
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2782,7 +4670,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 1092,
+          "station_snap_m": [
+            5,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1092,
+              "ways": [
+                1548519902
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2791,7 +4698,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 1065,
+          "station_snap_m": [
+            6,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1065,
+              "ways": [
+                506007333
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2800,7 +4726,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "elevated",
+          "matched_length_m": 1058,
+          "station_snap_m": [
+            55,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1058,
+              "ways": [
+                165279225
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2809,7 +4754,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 1043,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1043,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2818,7 +4782,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "underground",
+          "matched_length_m": 744,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 744,
+              "ways": [
+                233933407
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2827,7 +4810,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1030,
+          "station_snap_m": [
+            3,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1030,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2836,7 +4838,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1034,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1034,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2845,7 +4866,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 797,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 797,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2854,7 +4894,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 1053,
+          "station_snap_m": [
+            5,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1053,
+              "ways": [
+                1548519902
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2863,7 +4922,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 1119,
+          "station_snap_m": [
+            5,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1119,
+              "ways": [
+                1548519902
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2872,7 +4950,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 920,
+          "station_snap_m": [
+            8,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 920,
+              "ways": [
+                506007333
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2881,7 +4978,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1009,
+          "station_snap_m": [
+            13,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1009,
+              "ways": [
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2890,7 +5006,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 876,
+          "station_snap_m": [
+            16,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 876,
+              "ways": [
+                1548519904
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2899,7 +5034,44 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "mixed",
+          "matched_length_m": 1198,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 135,
+              "ways": [
+                233933407
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 1063,
+              "ways": [
+                603960441,
+                332402341
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "underground",
+              "fraction": 0.5
+            },
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2908,7 +5080,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 698,
+          "station_snap_m": [
+            0,
+            4
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 698,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2917,7 +5108,27 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1156,
+          "station_snap_m": [
+            0,
+            17
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1156,
+              "ways": [
+                798605249,
+                521948684
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2926,7 +5137,27 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 918,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 918,
+              "ways": [
+                1249380598,
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2935,7 +5166,77 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "surface",
+          "matched_length_m": 1691,
+          "station_snap_m": [
+            120,
+            45
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 44,
+              "ways": [
+                400788744
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 109,
+              "ways": [
+                400788745
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 269,
+              "ways": [
+                400788746
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 337,
+              "ways": [
+                400584058
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 62,
+              "ways": [
+                400584060
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 634,
+              "ways": [
+                400584074,
+                400584076,
+                400584081
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 44,
+              "ways": [
+                400584086
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 190,
+              "ways": [
+                400584090
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2944,7 +5245,27 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 823,
+          "station_snap_m": [
+            26,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 823,
+              "ways": [
+                164776913,
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2953,7 +5274,65 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "mixed",
+          "matched_length_m": 3918,
+          "station_snap_m": [
+            119,
+            37
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 25,
+              "ways": [
+                400788744
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 78,
+              "ways": [
+                400788742,
+                400788737
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 3603,
+              "ways": [
+                452086438
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 195,
+              "ways": [
+                452086442
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 17,
+              "ways": [
+                1411458388
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "surface",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2962,7 +5341,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "elevated",
+          "matched_length_m": 1039,
+          "station_snap_m": [
+            27,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1039,
+              "ways": [
+                165279225
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2971,7 +5369,27 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "elevated",
+          "matched_length_m": 950,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 950,
+              "ways": [
+                165280771,
+                165281321
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2980,7 +5398,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1365,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1365,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2989,7 +5426,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 681,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 681,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -2998,7 +5454,40 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 1190,
+          "station_snap_m": [
+            3,
+            85
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 79,
+              "ways": [
+                401200040
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 360,
+              "ways": [
+                401200042
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 752,
+              "ways": [
+                400584059
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3007,7 +5496,68 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "surface",
+          "matched_length_m": 889,
+          "station_snap_m": [
+            3,
+            86
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 105,
+              "ways": [
+                401200040
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 182,
+              "ways": [
+                401200036
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 25,
+              "ways": [
+                400788780
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 394,
+              "ways": [
+                400788778
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 24,
+              "ways": [
+                400788775
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 135,
+              "ways": [
+                400584108
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 25,
+              "ways": [
+                400584109
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3016,7 +5566,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 763,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 763,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3025,7 +5594,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1035,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1035,
+              "ways": [
+                798605249
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3034,7 +5622,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 782,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 782,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3043,7 +5650,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 639,
+          "station_snap_m": [
+            3,
+            17
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 639,
+              "ways": [
+                521948684
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3052,7 +5678,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 1398,
+          "station_snap_m": [
+            4,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1398,
+              "ways": [
+                1249380598
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3061,7 +5706,26 @@
       ],
       "lines": [
         "3호선"
-      ]
+      ],
+      "track_profile": {
+        "3호선": {
+          "type": "underground",
+          "matched_length_m": 882,
+          "station_snap_m": [
+            0,
+            6
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 882,
+              "ways": [
+                506007333
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3070,7 +5734,27 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1089,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1089,
+              "ways": [
+                164633289,
+                469471725
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3079,7 +5763,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "elevated",
+          "matched_length_m": 1359,
+          "station_snap_m": [
+            0,
+            7
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1359,
+              "ways": [
+                332402341
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3088,7 +5791,47 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 1022,
+          "station_snap_m": [
+            45,
+            84
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 343,
+              "ways": [
+                400584090
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 54,
+              "ways": [
+                400584098
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 49,
+              "ways": [
+                400584101
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 577,
+              "ways": [
+                400584080
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3097,7 +5840,71 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "mixed",
+          "matched_length_m": 2694,
+          "station_snap_m": [
+            87,
+            35
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 211,
+              "ways": [
+                168450874
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 510,
+              "ways": [
+                452442230
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 48,
+              "ways": [
+                452442231
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 1680,
+              "ways": [
+                215391461
+              ]
+            },
+            {
+              "type": "surface",
+              "length_m": 152,
+              "ways": [
+                956287330
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 93,
+              "ways": [
+                1411458389
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "elevated",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3106,7 +5913,33 @@
       ],
       "lines": [
         "동해선"
-      ]
+      ],
+      "track_profile": {
+        "동해선": {
+          "type": "elevated",
+          "matched_length_m": 983,
+          "station_snap_m": [
+            78,
+            54
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 299,
+              "ways": [
+                168450874
+              ]
+            },
+            {
+              "type": "elevated",
+              "length_m": 684,
+              "ways": [
+                168450322
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3115,7 +5948,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1412,
+          "station_snap_m": [
+            3,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1412,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3124,7 +5976,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 873,
+          "station_snap_m": [
+            0,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 873,
+              "ways": [
+                521948684
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3133,7 +6004,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 828,
+          "station_snap_m": [
+            0,
+            5
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 828,
+              "ways": [
+                521948684
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3142,7 +6032,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 817,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 817,
+              "ways": [
+                471355857
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3151,7 +6060,43 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "mixed",
+          "matched_length_m": 1610,
+          "station_snap_m": [
+            0,
+            8
+          ],
+          "osm_parts": [
+            {
+              "type": "surface",
+              "length_m": 314,
+              "ways": [
+                359996937
+              ]
+            },
+            {
+              "type": "underground",
+              "length_m": 1296,
+              "ways": [
+                165293617
+              ]
+            }
+          ],
+          "game_sections": [
+            {
+              "type": "surface",
+              "fraction": 0.5
+            },
+            {
+              "type": "underground",
+              "fraction": 0.5
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3160,7 +6105,26 @@
       ],
       "lines": [
         "4호선"
-      ]
+      ],
+      "track_profile": {
+        "4호선": {
+          "type": "elevated",
+          "matched_length_m": 1111,
+          "station_snap_m": [
+            7,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "elevated",
+              "length_m": 1111,
+              "ways": [
+                158670560
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3169,7 +6133,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 1261,
+          "station_snap_m": [
+            1,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 1261,
+              "ways": [
+                164633289
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3178,7 +6161,26 @@
       ],
       "lines": [
         "1호선"
-      ]
+      ],
+      "track_profile": {
+        "1호선": {
+          "type": "underground",
+          "matched_length_m": 935,
+          "station_snap_m": [
+            0,
+            9
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 935,
+              "ways": [
+                1249380598
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3187,7 +6189,26 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 837,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 837,
+              "ways": [
+                164776913
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "stations": [
@@ -3196,7 +6217,32 @@
       ],
       "lines": [
         "2호선"
-      ]
+      ],
+      "track_profile": {
+        "2호선": {
+          "type": "underground",
+          "matched_length_m": 906,
+          "station_snap_m": [
+            0,
+            0
+          ],
+          "osm_parts": [
+            {
+              "type": "underground",
+              "length_m": 906,
+              "ways": [
+                164776913
+              ]
+            }
+          ]
+        }
+      }
     }
-  ]
+  ],
+  "track_elevation_reference": {
+    "source": "https://download.geofabrik.de/asia/south-korea.html",
+    "method": "osm_railway_topology",
+    "mixed_transition_fraction": 0.5,
+    "extract": "south-korea-261206.osm.pbf"
+  }
 }

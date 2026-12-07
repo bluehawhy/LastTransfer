@@ -15,6 +15,25 @@
 
 [맵별 목표역과 난이도](stage-difficulty.md) · [유입점별 거리 및 목표역 데이터](stage-difficulty.json)
 
+## 지하·지상·고가 선로 시안
+
+| 지도 | 선로 유형 PNG | 지하 | 지상 | 고가·교량 | 혼합 | 미확인 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 수도권 광역 | [PNG](capital-track.png) | 445 | 113 | 70 | 77 | 23 |
+| 서울특별시 | [PNG](seoul-city-track.png) | 297 | 36 | 19 | 25 | 15 |
+| 부산권 | [PNG](busan-track.png) | 85 | 4 | 45 | 18 | 0 |
+| 부산광역시 | [PNG](busan-city-track.png) | 85 | 4 | 28 | 12 | 0 |
+| 대구권 | [PNG](daegu-track.png) | 58 | 1 | 29 | 3 | 0 |
+| 인천 | [PNG](incheon-track.png) | 58 | 1 | 2 | 7 | 0 |
+| 광주 | [PNG](gwangju-track.png) | 17 | 0 | 0 | 2 | 0 |
+| 대전 | [PNG](daejeon-track.png) | 21 | 0 | 0 | 0 | 0 |
+
+노선별 역간 연결을 집계했다. 같은 두 역을 여러 노선이 연결하면 노선마다 분류한다. PNG에는 역간 연결을 유형별로 색칠했다. 각 지도 JSON의 `track_profile`에는 노선별 유형과 근거가 된 OpenStreetMap 선로 ID를 기록했다.
+
+OpenStreetMap의 연결된 철도 선로를 역과 대조했다. 터널이나 지하 표기가 있는 부분은 **지하**, 교량 또는 고가로 표시된 부분은 **고가·교량**, 그 외 경로는 태그 기준 **지상**으로 분류했다. 터널을 포함하지 않는 지상·교량 연결은 길이 비중이 큰 쪽을 대표 유형으로 표시하고, 세부 구간은 `osm_parts`에 남겼다. 선로 일치 여부가 모호하면 **미확인**으로 표시했다. 교량에는 하천을 건너는 짧은 교량도 포함된다. [Geofabrik 한국 추출본](https://download.geofabrik.de/asia/south-korea.html) · [OSM 터널 태그](https://wiki.openstreetmap.org/wiki/Key:tunnel) · [OSM 교량 태그](https://wiki.openstreetmap.org/wiki/Key:bridge)
+
+**혼합 구간**은 지하와 지상 또는 고가가 한 역간 연결에 있는 경우다. 게임에서는 역간 이동 거리의 **50% 지점**에서 전환한다. `game_sections`의 두 유형은 `connections.stations`에 적힌 순서 기준이고, 역방향은 순서를 뒤집는다. 터널을 여러 차례 드나들면 지하 비중이 큰 쪽을 지하 절반으로 정했다. PNG의 색이 바뀌는 점은 게임 기준이며, 실제 태그 순서는 `osm_parts`에서 확인할 수 있다.
+
 ## 서울특별시와 부산광역시
 
 서울특별시는 종로3가, 부산광역시는 서면을 방어 목표 후보로 삼았다. 도시 시안에는 기존 광역 시안에서 역 대표 좌표가 행정구역 경계 안에 들어오는 역을 사용했다. 두 역 모두 시 안에 있는 연결을 그렸으며, 시 밖의 다음 역으로 이어지는 내부 역은 분홍색 테두리로 표시했다. 연결 데이터의 `boundary_entries`에는 해당 노선과 시 밖의 다음 역 이름이 들어 있다. 부산 PNG는 철도망을 중심으로 잡아 먼바다 행정구역 일부가 화면 밖에 있다. [서울특별시 경계](https://www.openstreetmap.org/relation/2297418) · [부산광역시 경계](https://www.openstreetmap.org/relation/2396450)
