@@ -238,7 +238,7 @@ class Battle {
       }
       shots.removeWhere((shot) => shot.remaining <= 0);
       if (elapsed >= _nextSpawn && _nextSpawn < duration) {
-        final spawnIndex = ((_nextSpawn - 1) ~/ 4);
+        final spawnIndex = ((_nextSpawn - 1) ~/ 3);
         final index = spawnIndex % origins.length;
         final path = pathFrom(origins[index]);
         if (path.last == '반월당') {
@@ -247,7 +247,7 @@ class Battle {
               : ZombieKind.commuter;
           zombies.add(Zombie(path, kind: kind));
         }
-        _nextSpawn += 4;
+        _nextSpawn += 3;
       }
       if (bossesSpawned < bossSpawnTimes.length &&
           elapsed >= bossSpawnTimes[bossesSpawned]) {
