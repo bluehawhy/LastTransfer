@@ -535,7 +535,7 @@ class _StageOperationCard extends StatelessWidget {
                                     height: 3,
                                     margin: const EdgeInsets.only(right: 3),
                                     decoration: BoxDecoration(
-                                      color: sectorStart + step < currentStage
+                                      color: sectorStart + step <= currentStage
                                           ? signal
                                           : line.withValues(alpha: .9),
                                       borderRadius: BorderRadius.circular(2),
