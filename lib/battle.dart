@@ -278,7 +278,8 @@ class Battle {
             final level = towerLevels[entry.value] ?? 1;
             zombie.hp -=
                 (1 + (level - 1) * .25) *
-                (1 + towerDamageBonus) *\n                (entry.key == '반월당' ? .3 : 1);
+                (1 + towerDamageBonus) *
+                (entry.key == '반월당' ? .3 : 1);
           }
         }
         final killed = zombies.where((z) => z.hp <= 0).toList();
