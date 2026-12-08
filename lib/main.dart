@@ -39,14 +39,18 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final progress = Progression();
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
-            shrinkWrap: true,
-            children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: progress.stage, darken: .3),
+        SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
+                shrinkWrap: true,
+                children: [
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -58,7 +62,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 38),
+              const SizedBox(height: 30),
               const Text(
                 '지상은 무너졌다.\n마지막 노선은 아직 살아 있다.',
                 style: TextStyle(color: mist, height: 1.6),
@@ -73,7 +77,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   letterSpacing: -3,
                 ),
               ),
-              const StationScene(height: 260),
+              const SizedBox(height: 205),
               const Eyebrow('SURVIVE THE LAST LINE'),
               const SizedBox(height: 10),
               const Text(
@@ -101,10 +105,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 11, color: mist),
               ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -138,12 +144,16 @@ class _MainMenuState extends State<MainMenu> {
         ),
       ],
     ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 780),
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: widget.progress.stage, darken: .48),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
+            child: ListView(
+              padding: const EdgeInsets.all(22),
+              children: [
             const Eyebrow('OPERATION / DAEGU'),
             const SizedBox(height: 10),
             const Text(
@@ -154,7 +164,34 @@ class _MainMenuState extends State<MainMenu> {
                 letterSpacing: -1,
               ),
             ),
-            const StationScene(height: 240),
+            SizedBox(
+              height: 220,
+              child: StageBackdrop(
+                stage: widget.progress.stage,
+                borderRadius: BorderRadius.circular(12),
+                darken: .12,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Eyebrow('LIVE ROUTE / ${stageEnvironment(widget.progress.stage).railType}'),
+                      const SizedBox(height: 8),
+                      const Text(
+                        '마지막 열차가\n방어선을 향해 들어온다',
+                        style: TextStyle(
+                          fontSize: 23,
+                          height: 1.15,
+                          fontWeight: FontWeight.w900,
+                          shadows: [Shadow(color: Colors.black87, blurRadius: 12)],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             GamePanel(
               accent: signal,
               child: Column(
@@ -242,9 +279,11 @@ class _MainMenuState extends State<MainMenu> {
                 ],
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -316,96 +355,27 @@ class _StageScreenState extends State<StageScreen> {
                     itemBuilder: (context, index) {
                       final number = first + index;
                       final available = number == progress.stage;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: GamePanel(
-                          accent: available ? signal : null,
-                          child: available
-                              ? Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Row(
-                                      children: [
-                                        Icon(Icons.location_on_outlined, color: signal),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          '대구 · 반월당',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 20,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 18),
-                                    const Text(
-                                      '01  역을 선택하고 타워를 건설하세요.\n02  노선 양 끝에서 오는 감염체를 저지하세요.\n03  30초 뒤 등장하는 보스를 처치하세요.',
-                                      style: TextStyle(color: mist, height: 2),
-                                    ),
-                                    const SizedBox(height: 18),
-                                    const Wrap(
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        ResourceChip(icon: Icons.toll, value: '건설 30'),
-                                        ResourceChip(icon: Icons.grid_view, value: '역당 1기'),
-                                        ResourceChip(icon: Icons.shield_outlined, value: '최대 12기'),
-                                      ],
-                                    ),
-                                    const Spacer(),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: FilledButton.icon(
-                                        onPressed: () async {
-                                          await Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder: (_) => MapScreen(progress: progress),
-                                            ),
-                                          );
-                                          if (mounted) setState(() {});
-                                        },
-                                        icon: const Icon(Icons.play_arrow_rounded),
-                                        label: const Text('방어선 진입'),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 10),
-                                    const Text(
-                                      '현재 모든 스테이지는 대구 시험 지도를 사용합니다.',
-                                      style: TextStyle(color: mist, fontSize: 11),
-                                    ),
-                                  ],
-                                )
-                              : Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        number < progress.stage
-                                            ? Icons.verified_outlined
-                                            : Icons.lock_outline_rounded,
-                                        size: 54,
-                                        color: mist,
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        number < progress.stage ? '작전 완료' : '잠긴 작전',
-                                        style: const TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        number < progress.stage
-                                            ? '이전 작전은 다시 도전할 수 없습니다.'
-                                            : '현재 작전을 클리어하면 열립니다.',
-                                        textAlign: TextAlign.center,
-                                        style: const TextStyle(color: mist),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                        ),
+                      return _StageOperationCard(
+                        stage: number,
+                        available: available,
+                        completed: number < progress.stage,
+                        onEnter: () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => MapScreen(progress: progress),
+                            ),
+                          );
+                          if (mounted) {
+                            setState(() {
+                              _visibleStage = progress.stage;
+                              if (_pageController.hasClients) {
+                                _pageController.jumpToPage(
+                                  (progress.stage - 1) % 40,
+                                );
+                              }
+                            });
+                          }
+                        },
                       );
                     },
                   ),
@@ -431,6 +401,170 @@ class _StageScreenState extends State<StageScreen> {
   }
 }
 
+class _StageOperationCard extends StatelessWidget {
+  const _StageOperationCard({
+    required this.stage,
+    required this.available,
+    required this.completed,
+    required this.onEnter,
+  });
+
+  final int stage;
+  final bool available;
+  final bool completed;
+  final VoidCallback onEnter;
+
+  @override
+  Widget build(BuildContext context) {
+    final environment = stageEnvironment(stage);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            StageBackdrop(
+              stage: stage,
+              darken: available ? .15 : .48,
+            ),
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: available ? signal.withValues(alpha: .75) : line,
+                  width: available ? 1.5 : 1,
+                ),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: available ? signal : mist,
+                          size: 19,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            '${environment.location}  ·  ${environment.railType}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: available
+                                ? signal.withValues(alpha: .16)
+                                : Colors.black45,
+                            border: Border.all(
+                              color: available ? signal : line,
+                            ),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            completed
+                                ? 'CLEAR'
+                                : available
+                                ? 'READY'
+                                : 'LOCKED',
+                            style: TextStyle(
+                              color: available ? signal : mist,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Eyebrow(
+                      'DAEGU  /  OPERATION ${stage.toString().padLeft(2, '0')}',
+                      color: available ? signal : mist,
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      environment.name,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        height: 1.05,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.2,
+                        shadows: [Shadow(color: Colors.black87, blurRadius: 14)],
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Text(
+                      environment.description,
+                      style: const TextStyle(
+                        color: Color(0xffd2dcdd),
+                        fontSize: 13,
+                        height: 1.5,
+                        shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      children: const [
+                        ResourceChip(icon: Icons.toll, value: '건설 30'),
+                        ResourceChip(icon: Icons.grid_view, value: '역당 1기'),
+                        ResourceChip(icon: Icons.shield_outlined, value: '최대 12기'),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: available ? onEnter : null,
+                        icon: Icon(
+                          available
+                              ? Icons.play_arrow_rounded
+                              : completed
+                              ? Icons.verified_rounded
+                              : Icons.lock_outline_rounded,
+                        ),
+                        label: Text(
+                          available
+                              ? '방어선 진입'
+                              : completed
+                              ? '작전 완료'
+                              : '현재 작전을 클리어하면 열립니다',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Text(
+                      '배경 시안 · 전투 경로는 현재 대구 시험 지도를 사용합니다.',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .72),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class UpgradeScreen extends StatefulWidget {
   const UpgradeScreen({super.key, required this.progress});
   final Progression progress;
@@ -448,12 +582,16 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         const SizedBox(width: 16),
       ],
     ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 780),
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: widget.progress.stage, darken: .88),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
+            child: ListView(
+              padding: const EdgeInsets.all(22),
+              children: [
             const Eyebrow('ARSENAL / DEFENSE SYSTEMS'),
             const SizedBox(height: 12),
             const Text(
@@ -558,9 +696,11 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                   },
                 ),
               ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -576,12 +716,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('설정')),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 780),
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: widget.progress.stage, darken: .9),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
+            child: ListView(
+              padding: const EdgeInsets.all(22),
+              children: [
             const Eyebrow('SYSTEM'),
             const SizedBox(height: 18),
             GamePanel(
@@ -607,9 +751,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
