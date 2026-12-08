@@ -13,6 +13,7 @@ import 'dart:typed_data';
 
 import 'package:flame/game.dart' hide Matrix4;
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 
 void main() => runApp(const LastTransferApp());
@@ -989,7 +990,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
 
   List<String> get towers => widget.progress.levels.keys.toList();
   Map<String, dynamic>? network;
-  ui.Image? terrain;
   Map<String, ui.Image> towerImages = {};
   Map<String, ui.Image> zombieImages = {};
   Object? error;
@@ -1014,17 +1014,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   Future<void> loadMap() async {
     final loadedTowerImages = <String, ui.Image>{};
     final loadedZombieImages = <String, ui.Image>{};
-    ui.Image? loadedTerrain;
     try {
       final raw = await rootBundle.loadString('design/daegu-stations.json');
-      final landmarks = jsonDecode(
-        await rootBundle.loadString('prototype/landmarks.json'),
-      ) as List;
-      final bytes = await rootBundle.load('prototype/daegu-terrain.png');
-      final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
-      final image = (await codec.getNextFrame()).image;
-      loadedTerrain = image;
-      codec.dispose();
       for (final name in towerNames) {
         final towerBytes = await rootBundle.load(towerAssetPath(name));
         final towerCodec = await ui.instantiateImageCodec(
@@ -1042,7 +1033,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         zombieCodec.dispose();
       }
       if (!mounted) {
-        loadedTerrain.dispose();
         for (final towerImage in loadedTowerImages.values) {
           towerImage.dispose();
         }
@@ -1059,13 +1049,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           towerLevels: widget.progress.levels,
           onCoinsChanged: (value) => widget.progress.coins = value,
         )..coins = widget.progress.coins;
-        terrain = image;
         towerImages = loadedTowerImages;
         zombieImages = loadedZombieImages;
         game = DaeguGame(
           data,
-          image,
-          landmarks,
           () => selected,
           battle!,
           towerImages,
@@ -1087,7 +1074,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         });
       });
     } catch (e) {
-      loadedTerrain?.dispose();
       for (final towerImage in loadedTowerImages.values) {
         towerImage.dispose();
       }
@@ -1104,7 +1090,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     ticker?.cancel();
     watch.stop();
     transform.dispose();
-    terrain?.dispose();
     for (final towerImage in towerImages.values) {
       towerImage.dispose();
     }
@@ -1554,25 +1539,44 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                   boundaryMargin: const EdgeInsets.all(80),
                                   child: Center(
                                     child: AspectRatio(
-                                      aspectRatio: 1200 / 820,
-                                      child: LayoutBuilder(
-                                        builder: (context, box) =>
-                                            GestureDetector(
+                                      aspectRatio: 1672 / 941,
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          Image.asset(
+                                            'assets/maps/daegu/background.png',
+                                            fit: BoxFit.fill,
+                                          ),
+                                          SvgPicture.asset(
+                                            'assets/maps/daegu/routes.svg',
+                                            fit: BoxFit.fill,
+                                            excludeFromSemantics: true,
+                                          ),
+                                          SvgPicture.asset(
+                                            'assets/maps/daegu/stations.svg',
+                                            fit: BoxFit.fill,
+                                            excludeFromSemantics: true,
+                                          ),
+                                          LayoutBuilder(
+                                            builder: (context, box) =>
+                                                GestureDetector(
                                               behavior: HitTestBehavior.opaque,
                                               onTapUp: paused || ended
                                                   ? null
                                                   : (event) => selectAt(
                                                       Offset(
                                                         event.localPosition.dx *
-                                                            1200 /
+                                                            DaeguGame.mapWidth /
                                                             box.maxWidth,
                                                         event.localPosition.dy *
-                                                            820 /
+                                                            DaeguGame.mapHeight /
                                                             box.maxHeight,
                                                       ),
                                                     ),
                                               child: GameWidget(game: game!),
                                             ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -1672,27 +1676,41 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
 class DaeguGame extends FlameGame {
   DaeguGame(
     this.network,
-    this.terrain,
-    this.landmarks,
     this.selected,
     this.battle,
     this.towerImages,
     this.zombieImages,
   );
+
+  static const mapWidth = 1672.0;
+  static const mapHeight = 941.0;
+
   final Map<String, dynamic> network;
-  final ui.Image terrain;
-  final List landmarks;
   final String Function() selected;
   Battle battle;
   final Map<String, ui.Image> towerImages;
   final Map<String, ui.Image> zombieImages;
   Map<String, String> get placements => battle.placements;
-  static const colors = {
-    'underground': Color(0xffb293ff),
-    'surface': Color(0xff65e8af),
-    'elevated': Color(0xffffbc67),
-    'unknown': Color(0xff8c9cae),
+
+  static const _schematicStationPoints = <String, Offset>{
+    '서부정류장': Offset(143, 843),
+    '명덕': Offset(709, 580),
+    '반월당': Offset(782, 451),
+    '청라언덕': Offset(532, 445),
+    '중앙로': Offset(936, 348),
+    '대구역': Offset(1107, 297),
+    '동대구역': Offset(1384, 189),
+    '문양': Offset(65, 378),
+    '범어': Offset(1155, 464),
+    '영남대': Offset(1582, 508),
+    '칠곡경대병원': Offset(247, 104),
+    '서문시장': Offset(477, 300),
+    '수성못': Offset(1201, 717),
+    '용지': Offset(1486, 837),
   };
+
+  @override
+  Color backgroundColor() => const Color(0x00000000);
 
   Offset project(double lon, double lat) {
     List<double> merc(double x, double y) => [
@@ -1710,24 +1728,24 @@ class DaeguGame extends FlameGame {
     final bottomRight = merc(bounds[2].toDouble(), bounds[1].toDouble());
     final point = merc(lon, lat);
     final scale = math.min(
-      1200 / (bottomRight[0] - topLeft[0]),
-      820 / (bottomRight[1] - topLeft[1]),
+      mapWidth / (bottomRight[0] - topLeft[0]),
+      mapHeight / (bottomRight[1] - topLeft[1]),
     );
-    final x =
-        (1200 - (bottomRight[0] - topLeft[0]) * scale) / 2 +
-        (point[0] - topLeft[0]) * scale;
-    final y =
-        (820 - (bottomRight[1] - topLeft[1]) * scale) / 2 +
-        (point[1] - topLeft[1]) * scale;
-    return Offset(70 + x - .16 * y, 105 + .72 * y);
+    final offsetX = (mapWidth - (bottomRight[0] - topLeft[0]) * scale) / 2;
+    final offsetY = (mapHeight - (bottomRight[1] - topLeft[1]) * scale) / 2;
+    return Offset(
+      offsetX + (point[0] - topLeft[0]) * scale,
+      offsetY + (point[1] - topLeft[1]) * scale,
+    );
   }
 
   late final Map<String, Offset> points = {
     for (final entry in (network['stations'] as Map<String, dynamic>).entries)
-      entry.key: project(
-        entry.value['lon'].toDouble(),
-        entry.value['lat'].toDouble(),
-      ),
+      entry.key: _schematicStationPoints[entry.key] ??
+          project(
+            entry.value['lon'].toDouble(),
+            entry.value['lat'].toDouble(),
+          ),
   };
 
   String? stationAt(Offset point) {
@@ -1747,106 +1765,8 @@ class DaeguGame extends FlameGame {
   void render(Canvas canvas) {
     super.render(canvas);
     canvas.save();
-    canvas.scale(size.x / 1200, size.y / 820);
-    canvas.drawColor(const Color(0xff1b2a2e), BlendMode.src);
-    for (var x = 0.0; x < 1200; x += 100) {
-      canvas.drawLine(
-        Offset(x, 0),
-        Offset(x, 820),
-        Paint()
-          ..color = const Color(0x263b5558)
-          ..strokeWidth = 1,
-      );
-    }
-    for (var y = 0.0; y < 820; y += 100) {
-      canvas.drawLine(
-        Offset(0, y),
-        Offset(1200, y),
-        Paint()
-          ..color = const Color(0x263b5558)
-          ..strokeWidth = 1,
-      );
-    }
-    canvas.save();
-    canvas.translate(70, 105);
-    canvas.transform(Matrix4.skewX(-math.atan(.16 / .72)).storage);
-    canvas.scale(1, .72);
-    canvas.drawImageRect(
-      terrain,
-      Rect.fromLTWH(0, 0, terrain.width.toDouble(), terrain.height.toDouble()),
-      const Rect.fromLTWH(0, 0, 1200, 820),
-      Paint()
-        ..colorFilter = const ColorFilter.mode(
-          Color(0xff52696a),
-          BlendMode.screen,
-        )
-        ..color = const Color(0xeaffffff),
-    );
-    canvas.restore();
-    for (final landmark in landmarks) {
-      if (landmark['type'] == 'townhall') continue;
-      final point = project(
-        landmark['lon'].toDouble(),
-        landmark['lat'].toDouble(),
-      );
-      canvas.drawRect(
-        Rect.fromCenter(center: point, width: 5, height: 5),
-        Paint()..color = const Color(0xffffcb82),
-      );
-    }
+    canvas.scale(size.x / mapWidth, size.y / mapHeight);
     final positions = points;
-    void drawLine(Offset a, Offset b, String type) {
-      final baseColor = colors[type] ?? colors['unknown']!;
-      final alpha = type == 'underground' ? .38 : type == 'unknown' ? .7 : 1.0;
-      final width = type == 'underground' ? 6.0 : 7.5;
-      canvas.drawLine(
-        a + const Offset(0, 4),
-        b + const Offset(0, 4),
-        Paint()
-          ..color = const Color(0xaa03090c)
-          ..strokeWidth = width + 10
-          ..strokeCap = StrokeCap.round,
-      );
-      canvas.drawLine(
-        a,
-        b,
-        Paint()
-          ..color = baseColor.withValues(alpha: alpha * .2)
-          ..strokeWidth = width + 12
-          ..strokeCap = StrokeCap.round,
-      );
-      canvas.drawLine(
-        a,
-        b,
-        Paint()
-          ..color = baseColor.withValues(alpha: alpha)
-          ..strokeWidth = width
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    for (final edge in network['connections'] as List) {
-      final pair = edge['stations'] as List;
-      final a = positions[pair[0]]!;
-      final b = positions[pair[1]]!;
-      for (final line in edge['lines'] as List) {
-        final profile = edge['track_profile'][line];
-        final type = profile['type'] as String;
-        if (type == 'mixed') {
-          final middle = Offset.lerp(a, b, .5)!;
-          final sections = profile['game_sections'] as List;
-          drawLine(a, middle, sections[0]['type'] as String);
-          drawLine(middle, b, sections[1]['type'] as String);
-          canvas.drawCircle(
-            middle,
-            4,
-            Paint()..color = Colors.white.withValues(alpha: .9),
-          );
-        } else {
-          drawLine(a, b, type);
-        }
-      }
-    }
     Offset zombiePoint(Zombie zombie) {
       final a = positions[zombie.path[zombie.edge]]!;
       final b = zombie.edge + 1 < zombie.path.length
