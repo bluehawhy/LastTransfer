@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DATABASE_URL = os.environ.get("DATABASE_URL")
 DB_PATH = Path(os.environ.get("LASTTRANSFER_DB", ROOT / "server" / "game.db"))
 MAPS = ("gwangju", "daejeon", "busan-city", "daegu", "incheon", "seoul-city", "busan", "capital")
 DIFFICULTIES = ("normal", "intermediate", "advanced", "hardcore")
@@ -18,7 +19,38 @@ TOWERS = ("경비 초소", "산탄 포대", "전자기 교란기", "신호 감�
 INTERVAL = 600
 
 
+class PostgresConnection:
+    def __init__(self):
+        import psycopg
+        from psycopg.rows import dict_row
+        self.connection = psycopg.connect(DATABASE_URL, autocommit=True, row_factory=dict_row)
+
+    def execute(self, sql, params=()):
+        if sql == "BEGIN IMMEDIATE":
+            sql = "BEGIN"
+        elif sql.startswith("SELECT * FROM players WHERE token_hash="):
+            sql += " FOR UPDATE"
+        return self.connection.execute(sql.replace("?", "%s"), params)
+
+    def executemany(self, sql, values):
+        with self.connection.cursor() as cursor:
+            cursor.executemany(sql.replace("?", "%s"), values)
+
+    def commit(self):
+        self.connection.execute("COMMIT")
+
+    def rollback(self):
+        self.connection.execute("ROLLBACK")
+
+    def close(self):
+        self.connection.close()
+
+
 def connect():
+    if DATABASE_URL:
+        return PostgresConnection()
+    if os.environ.get("LASTTRANSFER_REQUIRE_DATABASE") == "1":
+        raise RuntimeError("DATABASE_URL is required")
     db = sqlite3.connect(DB_PATH, timeout=10, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
@@ -27,6 +59,8 @@ def connect():
 
 
 def initialize():
+    if DATABASE_URL:
+        return
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with closing(connect()) as db:
         db.executescript("""
@@ -137,8 +171,9 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(*self.route(method))
         except ApiError as exc:
             self.respond(exc.status, {"error": exc.message})
-        except sqlite3.Error:
-            self.respond(500, {"error": "데이터베이스 오류가 발생했습니다."})
+        except Exception as exc:
+            print(f"API error: {type(exc).__name__}", flush=True)
+            self.respond(500, {"error": "서버 오류가 발생했습니다."})
 
     def route(self, method):
         path = self.path.split("?", 1)[0].rstrip("/") or "/"
@@ -174,7 +209,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 player = recharge(db, self.player(db), int(time.time()))
                 if method == "GET" and path == "/v1/me":
-                    unlocked = [r[0] for r in db.execute("SELECT tower_id FROM unlocked_towers WHERE player_id=? ORDER BY tower_id", (player["id"],))]
+                    unlocked = [r["tower_id"] for r in db.execute("SELECT tower_id FROM unlocked_towers WHERE player_id=? ORDER BY tower_id", (player["id"],))]
                     active = db.execute("SELECT id,stage FROM attempts WHERE player_id=? AND status='active'", (player["id"],)).fetchone()
                     payload = {"player_id": player["id"], "coins": player["coins"], "tower_coins": player["tower_coins"],
                                "next_recharge_at": player["recharge_at"] + INTERVAL, "stage": player["stage"],
@@ -213,4 +248,4 @@ if __name__ == "__main__":
     initialize()
     port = int(os.environ.get("LASTTRANSFER_PORT", "8000"))
     print(f"LastTransfer API listening on http://127.0.0.1:{port}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    ThreadingHTTPServer((os.environ.get("LASTTRANSFER_HOST", "127.0.0.1"), port), Handler).serve_forever()
