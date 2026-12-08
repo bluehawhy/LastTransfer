@@ -14,6 +14,8 @@ class Zombie {
 
 enum ZombieKind { commuter, crawler, boss }
 
+enum BossReward { coins, towerPower, repair }
+
 // Short-lived visual feedback emitted only when an attack actually lands.
 class BattleShot {
   BattleShot(this.station, this.target, this.tower);
@@ -28,7 +30,7 @@ class BattleShot {
 class Battle {
   Battle(
     this.network, {
-    this.duration = 30,
+    this.duration = 100,
     this.towerLevels = const {},
     this.onCoinsChanged,
   }) {
@@ -59,10 +61,44 @@ class Battle {
   double elapsed = 0;
   double _nextSpawn = 1;
   double _attackTimer = 0;
-  bool bossSpawned = false;
+  static const zombieLimit = 30;
+  static const bossTimeLimit = 25.0;
+  static const bossSpawnTimes = <double>[25, 50, 75, 100];
+  int bossesSpawned = 0;
+  int bossesDefeated = 0;
+  int pendingBossRewards = 0;
+  double? bossDeadline;
+  double towerDamageBonus = 0;
   int lives = 5;
+
+  bool get bossSpawned => bossDeadline != null;
+  int get activeZombieCount => zombies.where((zombie) => zombie.hp > 0).length;
+  double get bossTimeRemaining =>
+      math.max(0, (bossDeadline ?? elapsed) - elapsed);
+  double get nextBossIn => bossesSpawned >= bossSpawnTimes.length
+      ? 0
+      : math.max(0, bossSpawnTimes[bossesSpawned] - elapsed);
+
   String status = 'playing';
   String message = '역을 선택해 타워를 건설하세요.';
+
+  void claimBossReward(BossReward reward) {
+    if (pendingBossRewards <= 0 || status != 'playing') return;
+    pendingBossRewards--;
+    switch (reward) {
+      case BossReward.coins:
+        coins += 100;
+        onCoinsChanged?.call(coins);
+        message = '보상: 코인 100개';
+      case BossReward.towerPower:
+        towerDamageBonus += .25;
+        message = '보상: 모든 타워 공격력 25% 증가';
+      case BossReward.repair:
+        lives = math.min(5, lives + 1);
+        message = '보상: 목표역 내구도 회복';
+    }
+    _checkEndState();
+  }
 
   int towerRange(String name) => switch (name) {
     '경비 초소' || '산탄 포대' || '선로 차단기' => 1,
@@ -190,6 +226,13 @@ class Battle {
       final step = math.min(dt, .2);
       dt -= step;
       elapsed += step;
+      if (bossDeadline != null &&
+          elapsed >= bossDeadline! &&
+          zombies.any((zombie) => zombie.boss)) {
+        status = 'lost';
+        message = '제한 시간 안에 보스를 처치하지 못했습니다.';
+        break;
+      }
       for (final shot in shots) {
         shot.remaining -= step;
       }
@@ -206,13 +249,16 @@ class Battle {
         }
         _nextSpawn += 4;
       }
-      if (!bossSpawned && elapsed >= duration) {
-        final path = pathFrom(origins.first);
+      if (bossesSpawned < bossSpawnTimes.length &&
+          elapsed >= bossSpawnTimes[bossesSpawned]) {
+        final path = pathFrom(origins[bossesSpawned % origins.length]);
         if (path.last == '반월당') {
-          zombies.add(Zombie(path, kind: ZombieKind.boss));
+          final bossHp = 30 + bossesSpawned * 20;
+          zombies.add(Zombie(path, kind: ZombieKind.boss)..hp = bossHp.toDouble());
         }
-        bossSpawned = true;
-        message = '보스가 나타났습니다!';
+        bossesSpawned++;
+        bossDeadline = elapsed + bossTimeLimit;
+        message = '보스 $bossesSpawned/4 출현! 25초 안에 처치하세요.';
       }
       _attackTimer += step;
       if (_attackTimer >= 1) {
@@ -235,8 +281,15 @@ class Battle {
           }
         }
         final killed = zombies.where((z) => z.hp <= 0).toList();
-        coins += killed.fold<int>(0, (sum, z) => sum + (z.boss ? 100 : 15));
-        if (killed.isNotEmpty) onCoinsChanged?.call(coins);
+        final defeatedBosses = killed.where((zombie) => zombie.boss).length;
+        coins += killed.fold<int>(0, (sum, z) => sum + (z.boss ? 0 : 15));
+        if (defeatedBosses > 0) {
+          bossesDefeated += defeatedBosses;
+          pendingBossRewards += defeatedBosses;
+          bossDeadline = null;
+          message = '보스를 격파했습니다. 보상을 선택하세요.';
+        }
+        if (killed.any((zombie) => !zombie.boss)) onCoinsChanged?.call(coins);
         zombies.removeWhere((z) => z.hp <= 0);
       }
       for (final zombie in zombies) {
@@ -264,15 +317,28 @@ class Battle {
       if (arrived.any((z) => z.boss)) lives = 0;
       lives -= arrived.where((z) => !z.boss).length;
       zombies.removeWhere((z) => z.edge == z.path.length - 1);
-      if (lives <= 0) {
-        status = 'lost';
-        message = '반월당이 점령되었습니다.';
-      } else if (bossSpawned && zombies.isEmpty) {
-        status = 'won';
-        coins += 100;
-        onCoinsChanged?.call(coins);
-        message = '보스를 물리쳤습니다! 클리어 보상 100코인';
-      }
+      _checkEndState();
+    }
+  }
+
+  void _checkEndState() {
+    if (status != 'playing') return;
+    if (lives <= 0) {
+      status = 'lost';
+      message = '반월당이 점령되었습니다.';
+    } else if (activeZombieCount > zombieLimit) {
+      status = 'lost';
+      message = '감염체가 $zombieLimit마리를 넘어 작전이 실패했습니다.';
+    } else if (bossDeadline != null &&
+        elapsed >= bossDeadline! &&
+        zombies.any((zombie) => zombie.boss)) {
+      status = 'lost';
+      message = '제한 시간 안에 보스를 처치하지 못했습니다.';
+    } else if (bossesDefeated == bossSpawnTimes.length &&
+        pendingBossRewards == 0 &&
+        zombies.isEmpty) {
+      status = 'won';
+      message = '4회의 보스 공격을 모두 막아냈습니다.';
     }
   }
 }
