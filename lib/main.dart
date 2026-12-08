@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'progression.dart';
 import 'ui/game_style.dart';
+import 'ui/global_banner.dart';
 
 import 'battle.dart';
 
@@ -22,6 +23,8 @@ class LastTransferApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     title: '최후의 환승역',
     theme: gameTheme(),
+    builder: (context, child) =>
+        GameAppFrame(child: child ?? const SizedBox.shrink()),
     home: const WelcomeScreen(),
   );
 }
