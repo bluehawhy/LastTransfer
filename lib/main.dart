@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'progression.dart';
+import 'daegu_map_geometry.dart';
 import 'ui/game_style.dart';
 import 'ui/global_banner.dart';
 
@@ -13,7 +14,6 @@ import 'dart:typed_data';
 
 import 'package:flame/game.dart' hide Matrix4;
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 
 void main() => runApp(const LastTransferApp());
@@ -1000,6 +1000,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   int lastTick = 0;
   bool rewarded = false;
   Battle? battle;
+  DaeguMapGeometry? mapGeometry;
   Map<String, String> get placements => battle!.placements;
   final transform = TransformationController();
   DaeguGame? game;
@@ -1042,8 +1043,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         return;
       }
       final data = jsonDecode(raw) as Map<String, dynamic>;
+      final geometry = DaeguMapGeometry.fromNetwork(data);
       setState(() {
         network = data;
+        mapGeometry = geometry;
         battle = Battle(
           data,
           towerLevels: widget.progress.levels,
@@ -1053,7 +1056,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         zombieImages = loadedZombieImages;
         game = DaeguGame(
           data,
+          geometry,
           () => selected,
+          () => transform.value.getMaxScaleOnAxis(),
           battle!,
           towerImages,
           zombieImages,
@@ -1099,8 +1104,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  void selectAt(Offset point) {
-    final station = game?.stationAt(point);
+  void selectAt(Offset point, {required double hitRadius}) {
+    final station = game?.stationAt(point, radius: hitRadius);
     if (station == null || paused || battle?.status != 'playing') return;
     setState(() => selected = station);
     showStationSheet();
@@ -1547,16 +1552,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                             'assets/maps/daegu/background.png',
                                             fit: BoxFit.fill,
                                           ),
-                                          SvgPicture.asset(
-                                            'assets/maps/daegu/routes.svg',
-                                            fit: BoxFit.fill,
-                                            excludeFromSemantics: true,
-                                          ),
-                                          SvgPicture.asset(
-                                            'assets/maps/daegu/stations.svg',
-                                            fit: BoxFit.fill,
-                                            excludeFromSemantics: true,
-                                          ),
                                           LayoutBuilder(
                                             builder: (context, box) =>
                                                 GestureDetector(
@@ -1566,12 +1561,17 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                                   : (event) => selectAt(
                                                       Offset(
                                                         event.localPosition.dx *
-                                                            DaeguGame.mapWidth /
+                                                            DaeguMapGeometry.mapWidth /
                                                             box.maxWidth,
                                                         event.localPosition.dy *
-                                                            DaeguGame.mapHeight /
+                                                            DaeguMapGeometry.mapHeight /
                                                             box.maxHeight,
                                                       ),
+                                                      hitRadius:
+                                                          26 *
+                                                          DaeguMapGeometry.mapWidth /
+                                                          box.maxWidth /
+                                                          transform.value.getMaxScaleOnAxis(),
                                                     ),
                                               child: GameWidget(game: game!),
                                             ),
@@ -1676,113 +1676,77 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
 class DaeguGame extends FlameGame {
   DaeguGame(
     this.network,
+    this.geometry,
     this.selected,
+    this.zoomScale,
     this.battle,
     this.towerImages,
     this.zombieImages,
   );
 
-  static const mapWidth = 1672.0;
-  static const mapHeight = 941.0;
+  static const mapWidth = DaeguMapGeometry.mapWidth;
+  static const mapHeight = DaeguMapGeometry.mapHeight;
+
+  static const routeColors = <String, Color>{
+    '1호선': Color(0xffF04455),
+    '2호선': Color(0xff25D483),
+    '3호선': Color(0xffFFC545),
+  };
 
   final Map<String, dynamic> network;
+  final DaeguMapGeometry geometry;
   final String Function() selected;
+  final double Function() zoomScale;
   Battle battle;
   final Map<String, ui.Image> towerImages;
   final Map<String, ui.Image> zombieImages;
   Map<String, String> get placements => battle.placements;
-
-  static const _schematicStationPoints = <String, Offset>{
-    '서부정류장': Offset(143, 843),
-    '명덕': Offset(709, 580),
-    '반월당': Offset(782, 451),
-    '청라언덕': Offset(532, 445),
-    '중앙로': Offset(936, 348),
-    '대구역': Offset(1107, 297),
-    '동대구역': Offset(1384, 189),
-    '문양': Offset(65, 378),
-    '범어': Offset(1155, 464),
-    '영남대': Offset(1582, 508),
-    '칠곡경대병원': Offset(247, 104),
-    '서문시장': Offset(477, 300),
-    '수성못': Offset(1201, 717),
-    '용지': Offset(1486, 837),
-  };
+  Map<String, Offset> get points => geometry.stationPoints;
 
   @override
   Color backgroundColor() => const Color(0x00000000);
 
-  Offset project(double lon, double lat) {
-    List<double> merc(double x, double y) => [
-      (x + 180) / 360,
-      (1 -
-              math.log(
-                    math.tan(y * math.pi / 180) +
-                        1 / math.cos(y * math.pi / 180),
-                  ) /
-                  math.pi) /
-          2,
-    ];
-    final bounds = network['bounds'] as List;
-    final topLeft = merc(bounds[0].toDouble(), bounds[3].toDouble());
-    final bottomRight = merc(bounds[2].toDouble(), bounds[1].toDouble());
-    final point = merc(lon, lat);
-    final scale = math.min(
-      mapWidth / (bottomRight[0] - topLeft[0]),
-      mapHeight / (bottomRight[1] - topLeft[1]),
-    );
-    final offsetX = (mapWidth - (bottomRight[0] - topLeft[0]) * scale) / 2;
-    final offsetY = (mapHeight - (bottomRight[1] - topLeft[1]) * scale) / 2;
-    return Offset(
-      offsetX + (point[0] - topLeft[0]) * scale,
-      offsetY + (point[1] - topLeft[1]) * scale,
-    );
-  }
-
-  late final Map<String, Offset> points = {
-    for (final entry in (network['stations'] as Map<String, dynamic>).entries)
-      entry.key: _schematicStationPoints[entry.key] ??
-          project(
-            entry.value['lon'].toDouble(),
-            entry.value['lat'].toDouble(),
-          ),
-  };
-
-  String? stationAt(Offset point) {
-    String? best;
-    var distance = 22.0;
-    for (final entry in points.entries) {
-      final d = (entry.value - point).distance;
-      if (d < distance) {
-        best = entry.key;
-        distance = d;
-      }
-    }
-    return best;
-  }
+  String? stationAt(Offset point, {required double radius}) =>
+      geometry.nearestStation(point, radius: radius);
 
   @override
   void render(Canvas canvas) {
     super.render(canvas);
     canvas.save();
     canvas.scale(size.x / mapWidth, size.y / mapHeight);
+    for (final entry in geometry.routePaths.entries) {
+      final color = routeColors[entry.key]!;
+      canvas.drawPath(
+        entry.value,
+        Paint()
+          ..color = color.withValues(alpha: .22)
+          ..strokeWidth = 18
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke,
+      );
+      canvas.drawPath(
+        entry.value,
+        Paint()
+          ..color = color
+          ..strokeWidth = 7
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..style = PaintingStyle.stroke,
+      );
+    }
     final positions = points;
     Offset zombiePoint(Zombie zombie) {
-      final a = positions[zombie.path[zombie.edge]]!;
-      final b = zombie.edge + 1 < zombie.path.length
-          ? positions[zombie.path[zombie.edge + 1]]!
-          : a;
-      final length = zombie.edge + 1 < zombie.path.length
-          ? battle.distance(
-              zombie.path[zombie.edge],
-              zombie.path[zombie.edge + 1],
-            )
-          : 1.0;
-      return Offset.lerp(
-        a,
-        b,
-        length <= 0 ? 0 : (zombie.progress / length).clamp(0, 1),
-      )!;
+      if (zombie.edge >= zombie.path.length - 1) {
+        return positions[zombie.path.last]!;
+      }
+      final from = zombie.path[zombie.edge];
+      final to = zombie.path[zombie.edge + 1];
+      final length = battle.distance(from, to);
+      final progress = length <= 0
+          ? 0.0
+          : (zombie.progress / length).clamp(0.0, 1.0);
+      return geometry.pointAlongConnection(from, to, progress);
     }
 
     for (final origin in battle.origins) {
@@ -2019,10 +1983,31 @@ class DaeguGame extends FlameGame {
       }
     }
     final usedLabelRects = <Rect>[];
-    for (final entry in positions.entries) {
-      final station = network['stations'][entry.key];
-      final important = entry.key == selected() || entry.key == '반월당';
+    final stationEntries = positions.entries.toList()
+      ..sort((a, b) {
+        int priority(String name) {
+          final station = network['stations'][name] as Map<String, dynamic>;
+          if (name == selected()) return 0;
+          if (placements.containsKey(name)) return 1;
+          if ((station['lines'] as List).length > 1) return 2;
+          if (station['degree'] == 1) return 3;
+          return 4;
+        }
+        return priority(a.key).compareTo(priority(b.key));
+      });
+    for (final entry in stationEntries) {
+      final station = network['stations'][entry.key] as Map<String, dynamic>;
+      final placed = placements[entry.key];
+      final isSelected = entry.key == selected();
+      final important = isSelected || entry.key == '반월당';
       final p = entry.value;
+      final stationLines = (station['lines'] as List).cast<String>();
+      final stationColor = routeColors[stationLines.first] ?? mist;
+      final markerRadius = stationLines.length > 1
+          ? 7.0
+          : station['degree'] == 1
+          ? 6.0
+          : 4.5;
       if (entry.key == '반월당') {
         final pulse = 22 + math.sin(battle.elapsed * 3) * 3;
         canvas.drawCircle(
@@ -2039,26 +2024,29 @@ class DaeguGame extends FlameGame {
             ..strokeWidth = 1.5,
         );
       }
-      if (entry.key == selected()) {
+      if (isSelected) {
         canvas.drawCircle(
           p,
-          17,
+          markerRadius + 8,
           Paint()
             ..color = Colors.white
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2,
         );
       }
-      canvas.drawCircle(p, important ? 7 : 4.5, Paint()..color = ink);
       canvas.drawCircle(
         p,
-        important ? 7 : 4.5,
-        Paint()
-          ..color = important ? signal : mist
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
+        markerRadius,
+        Paint()..color = stationColor,
       );
-      final placed = placements[entry.key];
+      canvas.drawCircle(
+        p,
+        markerRadius,
+        Paint()
+          ..color = Colors.white.withValues(alpha: .95)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stationLines.length > 1 ? 2 : 1.5,
+      );
       if (placed != null) {
         canvas.drawOval(
           Rect.fromCenter(
@@ -2094,63 +2082,77 @@ class DaeguGame extends FlameGame {
           );
         }
       }
-      if (important ||
-          station['degree'] == 1 ||
-          placements.containsKey(entry.key)) {
-        final labelText = placements.containsKey(entry.key)
-            ? '${entry.key} · Lv.${battle.towerLevels[placements[entry.key]] ?? 1}'
+
+      final showName = geometry.shouldShowStationName(
+        entry.key,
+        zoom: zoomScale(),
+        selected: isSelected,
+        towerPlaced: placed != null,
+      );
+      if (showName) {
+        final labelText = placed != null
+            ? '${entry.key} · Lv.${battle.towerLevels[placed] ?? 1}'
             : entry.key;
         final painter = TextPainter(
           text: TextSpan(
             text: labelText,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 13,
-              shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              shadows: [Shadow(color: Colors.black, blurRadius: 5)],
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        final offsets = placed != null
+        final offsets = placed != null || isSelected
             ? [
-                const Offset(10, 10),
-                Offset(-painter.width - 10, 10),
-                const Offset(10, -22),
-                Offset(-painter.width - 10, -22),
+                const Offset(12, 12),
+                Offset(-painter.width - 12, 12),
+                const Offset(12, -30),
+                Offset(-painter.width - 12, -30),
               ]
             : [
-                const Offset(10, -22),
-                Offset(-painter.width - 10, -22),
-                const Offset(10, 10),
-                Offset(-painter.width - 10, 10),
+                const Offset(12, -30),
+                Offset(-painter.width - 12, -30),
+                const Offset(12, 12),
+                Offset(-painter.width - 12, 12),
               ];
-        var labelAt = entry.value + offsets.first;
+        Offset? labelAt;
+        Rect? labelRect;
         for (final offset in offsets) {
           final candidate = Rect.fromLTWH(
-            p.dx + offset.dx - 4,
-            p.dy + offset.dy - 2,
-            painter.width + 8,
-            painter.height + 4,
+            p.dx + offset.dx - 6,
+            p.dy + offset.dy - 4,
+            painter.width + 12,
+            painter.height + 8,
           );
           if (usedLabelRects.every((used) => !used.overlaps(candidate))) {
             labelAt = p + offset;
-            usedLabelRects.add(candidate);
+            labelRect = candidate;
             break;
           }
         }
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(
-              labelAt.dx - 4,
-              labelAt.dy - 2,
-              painter.width + 8,
-              painter.height + 4,
+        if (labelAt == null && (isSelected || placed != null)) {
+          labelAt = p + offsets.first;
+          labelRect = Rect.fromLTWH(
+            labelAt.dx - 6,
+            labelAt.dy - 4,
+            painter.width + 12,
+            painter.height + 8,
+          );
+        }
+        if (labelAt != null && labelRect != null) {
+          usedLabelRects.add(labelRect);
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              labelRect,
+              const Radius.circular(4),
             ),
-            const Radius.circular(3),
-          ),
-          Paint()..color = const Color(0xdd0b1116),
-        );
-        painter.paint(canvas, labelAt);
+            Paint()..color = const Color(0xe60b1116),
+          );
+          painter.paint(canvas, labelAt);
+        }
       }
     }
     canvas.restore();
