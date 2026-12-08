@@ -9,6 +9,14 @@ class Zombie {
   double hp;
 }
 
+// Short-lived visual feedback emitted only when an attack actually lands.
+class BattleShot {
+  BattleShot(this.station, this.target);
+  final String station;
+  final Zombie target;
+  double remaining = .22;
+}
+
 class Battle {
   Battle(
     this.network, {
@@ -34,6 +42,7 @@ class Battle {
   final Map<String, List<String>> graph = {};
   late final List<String> origins;
   final zombies = <Zombie>[];
+  final shots = <BattleShot>[];
   final placements = <String, String>{};
   int coins = 120;
   final double duration;
@@ -111,6 +120,10 @@ class Battle {
       final step = math.min(dt, .2);
       dt -= step;
       elapsed += step;
+      for (final shot in shots) {
+        shot.remaining -= step;
+      }
+      shots.removeWhere((shot) => shot.remaining <= 0);
       if (elapsed >= _nextSpawn && _nextSpawn < duration) {
         final index = ((_nextSpawn - 1) ~/ 4) % origins.length;
         final path = pathFrom(origins[index]);
@@ -138,6 +151,7 @@ class Battle {
               .toList();
           final count = entry.value == '산탄 포대' ? 3 : 1;
           for (final zombie in targets.take(count)) {
+            shots.add(BattleShot(entry.key, zombie));
             final level = towerLevels[entry.value] ?? 1;
             zombie.hp -=
                 (1 + (level - 1) * .25) * (entry.key == '반월당' ? .3 : 1);
