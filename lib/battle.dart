@@ -90,12 +90,15 @@ class Battle {
         coins += 100;
         onCoinsChanged?.call(coins);
         message = '보상: 코인 100개';
+        break;
       case BossReward.towerPower:
         towerDamageBonus += .25;
         message = '보상: 모든 타워 공격력 25% 증가';
+        break;
       case BossReward.repair:
         lives = math.min(5, lives + 1);
         message = '보상: 목표역 내구도 회복';
+        break;
     }
     _checkEndState();
   }
@@ -257,7 +260,7 @@ class Battle {
           zombies.add(Zombie(path, kind: ZombieKind.boss)..hp = bossHp.toDouble());
         }
         bossesSpawned++;
-        bossDeadline = elapsed + bossTimeLimit;
+        bossDeadline = bossSpawnTimes[bossesSpawned - 1] + bossTimeLimit;
         message = '보스 $bossesSpawned/4 출현! 25초 안에 처치하세요.';
       }
       _attackTimer += step;
