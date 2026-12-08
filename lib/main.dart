@@ -1,4 +1,7 @@
 import 'dart:convert';
+
+import 'battle.dart';
+
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -32,22 +35,15 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  static const towers = [
-    '경비 초소',
-    '산탄 포대',
-    '전자기 교란기',
-    '신호 감시탑',
-    '선로 차단기',
-    '관통 포대',
-    '조명탄 발사대',
-  ];
+  static const towers = ['경비 초소', '산탄 포대'];
   Map<String, dynamic>? network;
   ui.Image? terrain;
   Object? error;
   String selected = '반월당';
   String tower = towers.first;
   String filter = '전체';
-  final placements = <String, String>{};
+  Battle? battle;
+  Map<String, String> get placements => battle!.placements;
   final transform = TransformationController();
   DaeguGame? game;
 
@@ -74,6 +70,7 @@ class _MapScreenState extends State<MapScreen> {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       setState(() {
         network = data;
+        battle = Battle(data);
         terrain = image;
         game = DaeguGame(
           data,
@@ -81,7 +78,7 @@ class _MapScreenState extends State<MapScreen> {
           landmarks,
           () => selected,
           () => filter,
-          placements,
+          battle!,
         );
       });
     } catch (e) {
@@ -119,7 +116,9 @@ class _MapScreenState extends State<MapScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('최후의 환승역 · 대구'),
-        actions: [Center(child: Text('타워 ${placements.length} / 12  '))],
+        actions: [
+          Center(child: Text('코인 ${battle!.coins} · 방어 ${battle!.lives}  ')),
+        ],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -189,6 +188,27 @@ class _MapScreenState extends State<MapScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
+                  '턴 ${battle!.turn} · 타워 ${placements.length}/12',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(battle!.message),
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  onPressed: battle!.status == 'playing'
+                      ? () => setState(() => battle!.advance())
+                      : () => setState(() {
+                          battle = Battle(data);
+                          game!.battle = battle!;
+                        }),
+                  icon: Icon(
+                    battle!.status == 'playing'
+                        ? Icons.play_arrow
+                        : Icons.refresh,
+                  ),
+                  label: Text(battle!.status == 'playing' ? '다음 턴' : '다시 시작'),
+                ),
+                const SizedBox(height: 12),
+                Text(
                   selected,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
@@ -246,21 +266,17 @@ class _MapScreenState extends State<MapScreen> {
                 FilledButton(
                   onPressed:
                       placements.containsKey(selected) ||
-                          placements.length >= 12
+                          placements.length >= 12 ||
+                          battle!.coins < 30 ||
+                          battle!.status != 'playing'
                       ? null
-                      : () => setState(() => placements[selected] = tower),
+                      : () => setState(() => battle!.place(selected, tower)),
                   child: Text(
                     placements.containsKey(selected)
                         ? '${placements[selected]} 배치됨'
-                        : '이 역에 배치',
+                        : '이 역에 배치 · 30코인',
                   ),
                 ),
-                if (placements.containsKey(selected))
-                  TextButton(
-                    onPressed: () =>
-                        setState(() => placements.remove(selected)),
-                    child: const Text('배치 취소'),
-                  ),
               ],
             ),
           );
@@ -291,14 +307,15 @@ class DaeguGame extends FlameGame {
     this.landmarks,
     this.selected,
     this.filter,
-    this.placements,
+    this.battle,
   );
   final Map<String, dynamic> network;
   final ui.Image terrain;
   final List landmarks;
   final String Function() selected;
   final String Function() filter;
-  final Map<String, String> placements;
+  Battle battle;
+  Map<String, String> get placements => battle.placements;
   static const colors = {
     'underground': Color(0xffb293ff),
     'surface': Color(0xff65e8af),
@@ -434,6 +451,21 @@ class DaeguGame extends FlameGame {
           drawLine(a, b, type, active);
         }
       }
+    }
+    for (final zombie in battle.zombies) {
+      final a = positions[zombie.path[zombie.edge]]!;
+      final b = zombie.edge + 1 < zombie.path.length
+          ? positions[zombie.path[zombie.edge + 1]]!
+          : a;
+      final length = zombie.edge + 1 < zombie.path.length
+          ? battle.distance(
+              zombie.path[zombie.edge],
+              zombie.path[zombie.edge + 1],
+            )
+          : 1.0;
+      final point = Offset.lerp(a, b, (zombie.progress / length).clamp(0, 1))!;
+      canvas.drawCircle(point, 7, Paint()..color = const Color(0xffff617b));
+      canvas.drawCircle(point, 3, Paint()..color = Colors.white);
     }
     for (final entry in positions.entries) {
       final station = network['stations'][entry.key];

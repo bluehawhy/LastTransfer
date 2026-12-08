@@ -63,7 +63,7 @@
 
 ## Flutter 실행
 
-Flutter SDK를 설치한 뒤 저장소에서 `flutter pub get`을 실행한다. 모바일 기기나 에뮬레이터에서 `flutter run`으로 실행하고, 웹 테스트는 `flutter run -d chrome` 또는 `flutter build web`으로 확인한다. 대구 지도의 역 선택, 선로 유형 필터, 타워 배치와 취소를 제공한다.
+Flutter SDK를 설치한 뒤 저장소에서 `flutter pub get`을 실행한다. 모바일 기기나 에뮬레이터에서 `flutter run`으로 실행하고, 웹 테스트는 `flutter run -d chrome` 또는 `flutter build web`으로 확인한다. 대구 반월당 방어 시험 스테이지에서 역 선택, 선로 유형 필터, 타워 건설과 턴 진행을 제공한다. 노멀 전투를 확인하기 위한 임시 밸런스로 시작 코인 120, 타워 건설 30, 처치 보상 15를 사용한다. 경비 초소와 산탄 포대, 일반 좀비와 승패 판정을 지원한다. 캠페인과 API 저장, 타워 강화와 특수 좀비는 추후 구현한다.
 
 ## API와 데이터베이스
 
