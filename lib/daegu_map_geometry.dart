@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'dart:ui' show Offset;
 
 /// Shared screen-space geometry for the Daegu game map.
 ///
@@ -134,7 +135,7 @@ class DaeguMapGeometry {
     if (segment == null) {
       throw ArgumentError('No route connection between $from and $to');
     }
-    final t = progress.clamp(0.0, 1.0);
+    final t = progress.clamp(0.0, 1.0).toDouble();
     if (t == 0) return stationPoints[from]!;
     if (t == 1) return stationPoints[to]!;
     final directedT = from == segment.forwardFrom ? t : 1 - t;
