@@ -999,6 +999,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   final watch = Stopwatch();
   int lastTick = 0;
   bool rewarded = false;
+  bool rewardDialogOpen = false;
   Battle? battle;
   DaeguMapGeometry? mapGeometry;
   Map<String, String> get placements => battle!.placements;
@@ -1070,13 +1071,20 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         final now = watch.elapsedMilliseconds;
         final dt = (now - lastTick) / 1000;
         lastTick = now;
+        var openReward = false;
         setState(() {
           if (!paused) battle!.update(dt);
+          if (battle!.pendingBossRewards > 0 && !rewardDialogOpen) {
+            rewardDialogOpen = true;
+            paused = true;
+            openReward = true;
+          }
           if (battle!.status == 'won' && !rewarded) {
             rewarded = true;
             widget.progress.stage = math.min(160, widget.progress.stage + 1);
           }
         });
+        if (openReward) _showBossRewardDialog();
       });
     } catch (e) {
       for (final towerImage in loadedTowerImages.values) {
@@ -1102,6 +1110,81 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       zombieImage.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _showBossRewardDialog() async {
+    final b = battle!;
+    final reward = await showDialog<BossReward>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => SimpleDialog(
+        backgroundColor: panel,
+        title: const Text('보스 격파 보상 선택'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(BossReward.coins),
+            child: const Row(
+              children: [
+                Icon(Icons.toll_rounded, color: signal),
+                SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('코인 +100'),
+                    Text('타워 건설 자원 획득', style: TextStyle(color: mist, fontSize: 12)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(BossReward.towerPower),
+            child: const Row(
+              children: [
+                Icon(Icons.bolt_rounded, color: danger),
+                SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('타워 화력 +25%'),
+                    Text('이번 작전 동안 계속 적용', style: TextStyle(color: mist, fontSize: 12)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: b.lives < 5
+                ? () => Navigator.of(dialogContext).pop(BossReward.repair)
+                : null,
+            child: Row(
+              children: [
+                Icon(Icons.shield_rounded, color: b.lives < 5 ? signal : mist),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('목표역 내구도 +1'),
+                    Text(
+                      b.lives < 5 ? '목숨 회복' : '내구도가 이미 가득 참',
+                      style: const TextStyle(color: mist, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      if (reward != null) b.claimBossReward(reward);
+      rewardDialogOpen = false;
+      paused = false;
+    });
   }
 
   void selectAt(Offset point, {required double hitRadius}) {
@@ -1467,14 +1550,20 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Eyebrow(
-                            b.bossSpawned ? 'BOSS WAVE' : '보스 출현까지',
+                            b.bossSpawned
+                                ? 'BOSS ${b.bossesSpawned}/4 · 제한시간'
+                                : b.bossesSpawned >= Battle.bossSpawnTimes.length
+                                    ? '최종 감염체 정리'
+                                    : 'BOSS ${b.bossesSpawned + 1}/4 출현까지',
                             color: b.bossSpawned ? danger : mist,
                           ),
                           const SizedBox(height: 1),
                           Text(
                             b.bossSpawned
-                                ? '보스 저지'
-                                : '00:${math.max(0, (b.duration - b.elapsed).ceil()).toString().padLeft(2, '0')}',
+                                ? '00:${b.bossTimeRemaining.ceil().toString().padLeft(2, '0')}'
+                                : b.bossesSpawned >= Battle.bossSpawnTimes.length
+                                    ? '진압 중'
+                                    : '00:${b.nextBossIn.ceil().toString().padLeft(2, '0')}',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w900,
@@ -1489,9 +1578,17 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(2),
                     child: LinearProgressIndicator(
-                      value: (b.elapsed / b.duration).clamp(0, 1),
+                      value: b.bossSpawned
+                          ? (b.bossTimeRemaining / Battle.bossTimeLimit).clamp(0.0, 1.0)
+                          : b.bossesSpawned >= Battle.bossSpawnTimes.length
+                              ? 1.0
+                              : (1.0 - b.nextBossIn / 25).clamp(0.0, 1.0),
                       minHeight: 2,
-                      color: b.bossSpawned ? danger : signal,
+                      color: b.activeZombieCount >= Battle.zombieLimit * .8
+                          ? danger
+                          : b.bossSpawned
+                              ? danger
+                              : signal,
                       backgroundColor: line,
                     ),
                   ),
@@ -1511,10 +1608,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                '감염체 ${b.zombies.length}  ·  타워 ${placements.length}/12',
-                                style: const TextStyle(
+                                '감염체 ${b.activeZombieCount}/${Battle.zombieLimit}  ·  타워 ${placements.length}/12',
+                                style: TextStyle(
                                   fontSize: 10,
-                                  color: mist,
+                                  color: b.activeZombieCount >= Battle.zombieLimit * .8
+                                      ? danger
+                                      : mist,
                                 ),
                               ),
                             ),
