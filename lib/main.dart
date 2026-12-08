@@ -1745,7 +1745,7 @@ class DaeguGame extends FlameGame {
       final length = battle.distance(from, to);
       final progress = length <= 0
           ? 0.0
-          : (zombie.progress / length).clamp(0.0, 1.0);
+          : (zombie.progress / length).clamp(0.0, 1.0).toDouble();
       return geometry.pointAlongConnection(from, to, progress);
     }
 
@@ -2098,7 +2098,7 @@ class DaeguGame extends FlameGame {
             text: labelText,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 22,
+              fontSize: 44 / zoomScale(),
               fontWeight: FontWeight.w700,
               shadows: [Shadow(color: Colors.black, blurRadius: 5)],
             ),
