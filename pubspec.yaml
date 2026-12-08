@@ -19,3 +19,4 @@ flutter:
     - design/daegu-stations.json
     - prototype/daegu-terrain.png
     - prototype/landmarks.json
+    - assets/stages/

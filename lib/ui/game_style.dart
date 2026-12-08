@@ -9,6 +9,106 @@ const signal = Color(0xffd6f46b);
 const mist = Color(0xff95a9ad);
 const danger = Color(0xffff785e);
 
+class StageEnvironment {
+  const StageEnvironment({
+    required this.name,
+    required this.location,
+    required this.railType,
+    required this.description,
+    required this.image,
+  });
+
+  final String name;
+  final String location;
+  final String railType;
+  final String description;
+  final String image;
+}
+
+StageEnvironment stageEnvironment(int stage) {
+  final section = ((stage - 1) % 40) ~/ 10;
+  return switch (section) {
+    0 => const StageEnvironment(
+      name: '도시 진입선',
+      location: '반월당 · 도심 외곽',
+      railType: '지상 선로',
+      description: '폐허가 된 도심을 가로질러 반월당으로 이어지는 방어 구간.',
+      image: 'assets/stages/city_approach.webp',
+    ),
+    1 => const StageEnvironment(
+      name: '폐쇄된 지하 통로',
+      location: '중앙 환승구역',
+      railType: '지하 터널',
+      description: '정전된 환승 통로와 굽은 터널에서 감염체의 기습을 막아내세요.',
+      image: 'assets/stages/underground_tunnel.webp',
+    ),
+    2 => const StageEnvironment(
+      name: '부서진 고가교',
+      location: '도심 상부선',
+      railType: '고가 선로',
+      description: '끊어진 교각과 고가 선로를 따라 몰려오는 무리를 저지하세요.',
+      image: 'assets/stages/elevated_bridge.webp',
+    ),
+    _ => const StageEnvironment(
+      name: '마지막 차량기지',
+      location: '북부 정비구역',
+      railType: '입환 선로',
+      description: '갈라지는 정비 선로를 끝까지 지키고 최종 웨이브를 버티세요.',
+      image: 'assets/stages/rail_depot.webp',
+    ),
+  };
+}
+
+class StageBackdrop extends StatelessWidget {
+  const StageBackdrop({
+    super.key,
+    required this.stage,
+    this.child,
+    this.borderRadius = BorderRadius.zero,
+    this.darken = .18,
+  });
+
+  final int stage;
+  final Widget? child;
+  final BorderRadius borderRadius;
+  final double darken;
+
+  @override
+  Widget build(BuildContext context) {
+    final environment = stageEnvironment(stage);
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            environment.image,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            errorBuilder: (context, error, stackTrace) =>
+                const ColoredBox(color: panel),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  ink.withValues(alpha: darken),
+                  ink.withValues(alpha: darken + .04),
+                  ink.withValues(alpha: .92),
+                ],
+                stops: const [0, .42, 1],
+              ),
+            ),
+          ),
+          if (child != null) child!,
+        ],
+      ),
+    );
+  }
+}
+
 ThemeData gameTheme() => ThemeData(
   brightness: Brightness.dark,
   useMaterial3: true,

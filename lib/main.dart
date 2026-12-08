@@ -39,14 +39,18 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final progress = Progression();
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
-            shrinkWrap: true,
-            children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: progress.stage, darken: .3),
+        SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
+                shrinkWrap: true,
+                children: [
               const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -58,7 +62,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 38),
+              const SizedBox(height: 30),
               const Text(
                 '지상은 무너졌다.\n마지막 노선은 아직 살아 있다.',
                 style: TextStyle(color: mist, height: 1.6),
@@ -73,7 +77,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   letterSpacing: -3,
                 ),
               ),
-              const StationScene(height: 260),
+              const SizedBox(height: 205),
               const Eyebrow('SURVIVE THE LAST LINE'),
               const SizedBox(height: 10),
               const Text(
@@ -101,10 +105,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 11, color: mist),
               ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -138,12 +144,16 @@ class _MainMenuState extends State<MainMenu> {
         ),
       ],
     ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 780),
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: widget.progress.stage, darken: .48),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
+            child: ListView(
+              padding: const EdgeInsets.all(22),
+              children: [
             const Eyebrow('OPERATION / DAEGU'),
             const SizedBox(height: 10),
             const Text(
@@ -154,7 +164,34 @@ class _MainMenuState extends State<MainMenu> {
                 letterSpacing: -1,
               ),
             ),
-            const StationScene(height: 240),
+            SizedBox(
+              height: 220,
+              child: StageBackdrop(
+                stage: widget.progress.stage,
+                borderRadius: BorderRadius.circular(12),
+                darken: .12,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Eyebrow('LIVE ROUTE / ${stageEnvironment(widget.progress.stage).railType}'),
+                      const SizedBox(height: 8),
+                      const Text(
+                        '마지막 열차가\n방어선을 향해 들어온다',
+                        style: TextStyle(
+                          fontSize: 23,
+                          height: 1.15,
+                          fontWeight: FontWeight.w900,
+                          shadows: [Shadow(color: Colors.black87, blurRadius: 12)],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             GamePanel(
               accent: signal,
               child: Column(
@@ -242,9 +279,11 @@ class _MainMenuState extends State<MainMenu> {
                 ],
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -258,6 +297,17 @@ class StageScreen extends StatefulWidget {
 
 class _StageScreenState extends State<StageScreen> {
   Progression get progress => widget.progress;
+  late final PageController _pageController = PageController(
+    initialPage: (progress.stage - 1) % 40,
+  );
+  late int _visibleStage = progress.stage;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final tier = (progress.stage - 1) ~/ 40;
@@ -268,141 +318,247 @@ class _StageScreenState extends State<StageScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 780),
-          child: ListView(
-            padding: const EdgeInsets.all(22),
-            children: [
-              Eyebrow('CAMPAIGN / ${titles[tier]}'),
-              const SizedBox(height: 12),
-              Text(
-                '방어 작전 ${progress.stage.toString().padLeft(2, '0')}',
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 18),
-              GamePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Eyebrow('CAMPAIGN / ${titles[tier]}'),
+                const SizedBox(height: 12),
+                Row(
                   children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.location_on_outlined, color: signal),
-                        SizedBox(width: 8),
-                        Text(
-                          '대구 · 반월당',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 20,
-                          ),
+                    Expanded(
+                      child: Text(
+                        '방어 작전 ${_visibleStage.toString().padLeft(2, '0')}',
+                        style: const TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
                         ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      '01  역을 선택하고 타워를 건설하세요.\n02  노선 양 끝에서 오는 감염체를 저지하세요.\n03  30초 뒤 등장하는 보스를 처치하세요.',
-                      style: TextStyle(color: mist, height: 2),
+                    Text(
+                      '${(_visibleStage - first + 1).toString().padLeft(2, '0')} / 40',
+                      style: const TextStyle(
+                        color: mist,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                    const SizedBox(height: 18),
-                    const Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ResourceChip(icon: Icons.toll, value: '건설 30'),
-                        ResourceChip(icon: Icons.grid_view, value: '역당 1기'),
-                        ResourceChip(
-                          icon: Icons.shield_outlined,
-                          value: '최대 12기',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () async {
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: 40,
+                    onPageChanged: (index) =>
+                        setState(() => _visibleStage = first + index),
+                    itemBuilder: (context, index) {
+                      final number = first + index;
+                      final available = number == progress.stage;
+                      return _StageOperationCard(
+                        stage: number,
+                        available: available,
+                        completed: number < progress.stage,
+                        onEnter: () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => MapScreen(progress: progress),
                             ),
                           );
-                          if (mounted) setState(() {});
+                          if (mounted) {
+                            setState(() {
+                              _visibleStage = progress.stage;
+                              if (_pageController.hasClients) {
+                                _pageController.jumpToPage(
+                                  (progress.stage - 1) % 40,
+                                );
+                              }
+                            });
+                          }
                         },
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: const Text('방어선 진입'),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.swipe_rounded, size: 17, color: signal),
+                    SizedBox(width: 8),
+                    Text(
+                      '좌우로 밀어 작전을 이동하세요',
+                      style: TextStyle(color: mist, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StageOperationCard extends StatelessWidget {
+  const _StageOperationCard({
+    required this.stage,
+    required this.available,
+    required this.completed,
+    required this.onEnter,
+  });
+
+  final int stage;
+  final bool available;
+  final bool completed;
+  final VoidCallback onEnter;
+
+  @override
+  Widget build(BuildContext context) {
+    final environment = stageEnvironment(stage);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            StageBackdrop(
+              stage: stage,
+              darken: available ? .15 : .48,
+            ),
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: available ? signal.withValues(alpha: .75) : line,
+                  width: available ? 1.5 : 1,
+                ),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          color: available ? signal : mist,
+                          size: 19,
+                        ),
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Text(
+                            '${environment.location}  ·  ${environment.railType}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: available
+                                ? signal.withValues(alpha: .16)
+                                : Colors.black45,
+                            border: Border.all(
+                              color: available ? signal : line,
+                            ),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            completed
+                                ? 'CLEAR'
+                                : available
+                                ? 'READY'
+                                : 'LOCKED',
+                            style: TextStyle(
+                              color: available ? signal : mist,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    Eyebrow(
+                      'DAEGU  /  OPERATION ${stage.toString().padLeft(2, '0')}',
+                      color: available ? signal : mist,
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      environment.name,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        height: 1.05,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.2,
+                        shadows: [Shadow(color: Colors.black87, blurRadius: 14)],
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      '현재 모든 스테이지는 대구 시험 지도를 사용합니다.',
-                      style: TextStyle(color: mist, fontSize: 11),
+                    const SizedBox(height: 9),
+                    Text(
+                      environment.description,
+                      style: const TextStyle(
+                        color: Color(0xffd2dcdd),
+                        fontSize: 13,
+                        height: 1.5,
+                        shadows: [Shadow(color: Colors.black87, blurRadius: 10)],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      children: const [
+                        ResourceChip(icon: Icons.toll, value: '건설 30'),
+                        ResourceChip(icon: Icons.grid_view, value: '역당 1기'),
+                        ResourceChip(icon: Icons.shield_outlined, value: '최대 12기'),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: available ? onEnter : null,
+                        icon: Icon(
+                          available
+                              ? Icons.play_arrow_rounded
+                              : completed
+                              ? Icons.verified_rounded
+                              : Icons.lock_outline_rounded,
+                        ),
+                        label: Text(
+                          available
+                              ? '방어선 진입'
+                              : completed
+                              ? '작전 완료'
+                              : '현재 작전을 클리어하면 열립니다',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Text(
+                      '배경 시안 · 전투 경로는 현재 대구 시험 지도를 사용합니다.',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .72),
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 28),
-              const Eyebrow('작전 진행도'),
-              const SizedBox(height: 16),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 40,
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 90,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                ),
-                itemBuilder: (context, index) {
-                  final number = first + index;
-                  final current = number == progress.stage;
-                  final cleared = number < progress.stage;
-                  return Semantics(
-                    label:
-                        '스테이지 $number ${current
-                            ? '현재 작전'
-                            : cleared
-                            ? '완료'
-                            : '잠김'}',
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: current ? signal : panel,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: current ? signal : line),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            number.toString().padLeft(2, '0'),
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              color: current ? ink : mist,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Icon(
-                            current
-                                ? Icons.my_location
-                                : cleared
-                                ? Icons.check
-                                : Icons.lock_outline,
-                            size: 13,
-                            color: current ? ink : mist,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                '현재 작전만 도전할 수 있습니다.',
-                style: TextStyle(color: mist, fontSize: 12),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -426,12 +582,16 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
         const SizedBox(width: 16),
       ],
     ),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 780),
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: widget.progress.stage, darken: .88),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
+            child: ListView(
+              padding: const EdgeInsets.all(22),
+              children: [
             const Eyebrow('ARSENAL / DEFENSE SYSTEMS'),
             const SizedBox(height: 12),
             const Text(
@@ -536,9 +696,11 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                   },
                 ),
               ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -554,12 +716,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('설정')),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 780),
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        StageBackdrop(stage: widget.progress.stage, darken: .9),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 780),
+            child: ListView(
+              padding: const EdgeInsets.all(22),
+              children: [
             const Eyebrow('SYSTEM'),
             const SizedBox(height: 18),
             GamePanel(
@@ -585,9 +751,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -619,7 +787,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   final watch = Stopwatch();
   int lastTick = 0;
   bool rewarded = false;
-  String filter = '전체';
   Battle? battle;
   Map<String, String> get placements => battle!.placements;
   final transform = TransformationController();
@@ -660,7 +827,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           image,
           landmarks,
           () => selected,
-          () => filter,
           battle!,
         );
       });
@@ -701,21 +867,21 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   }
 
   Future<void> showStationSheet() async {
-    await showModalBottomSheet<void>(
+    final size = MediaQuery.sizeOf(context);
+    await showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: panel,
-      barrierColor: Colors.black.withValues(alpha: .58),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(color: line),
-      ),
+      barrierColor: Colors.black.withValues(alpha: .62),
       builder: (context) => StatefulBuilder(
-        builder: (context, modalSetState) => FractionallySizedBox(
-          heightFactor: .66,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        builder: (context, modalSetState) => Dialog(
+          backgroundColor: panel,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: line),
+          ),
+          child: SizedBox(
+            width: math.min(size.width - 48, 520),
+            height: math.min(size.height * .68, 560),
             child: stationControls(context, modalSetState),
           ),
         ),
@@ -927,7 +1093,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -1024,7 +1190,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
               decoration: const BoxDecoration(
                 border: Border(bottom: BorderSide(color: line)),
               ),
@@ -1037,15 +1203,15 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Eyebrow('목표역 내구도', color: mist),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 3),
                             Row(
                               children: [
                                 for (var i = 0; i < 5; i++)
                                   Padding(
-                                    padding: const EdgeInsets.only(right: 5),
+                                    padding: const EdgeInsets.only(right: 3),
                                     child: Icon(
                                       Icons.shield_rounded,
-                                      size: 19,
+                                      size: 16,
                                       color: i < b.lives ? signal : line,
                                     ),
                                   ),
@@ -1061,13 +1227,13 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                             b.bossSpawned ? 'BOSS WAVE' : '보스 출현까지',
                             color: b.bossSpawned ? danger : mist,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 1),
                           Text(
                             b.bossSpawned
                                 ? '보스 저지'
                                 : '00:${math.max(0, (b.duration - b.elapsed).ceil()).toString().padLeft(2, '0')}',
                             style: TextStyle(
-                              fontSize: 24,
+                              fontSize: 20,
                               fontWeight: FontWeight.w900,
                               color: b.bossSpawned ? danger : Colors.white,
                             ),
@@ -1076,12 +1242,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 5),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(2),
                     child: LinearProgressIndicator(
                       value: (b.elapsed / b.duration).clamp(0, 1),
-                      minHeight: 3,
+                      minHeight: 2,
                       color: b.bossSpawned ? danger : signal,
                       backgroundColor: line,
                     ),
@@ -1095,7 +1261,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   final map = Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 6, 0),
+                        padding: const EdgeInsets.fromLTRB(12, 2, 6, 0),
                         child: Row(
                           children: [
                             const Icon(Icons.sensors, size: 14, color: signal),
@@ -1104,13 +1270,14 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                               child: Text(
                                 '감염체 ${b.zombies.length}  ·  타워 ${placements.length}/12',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 10,
                                   color: mist,
                                 ),
                               ),
                             ),
                             IconButton(
-                              visualDensity: VisualDensity.compact,
+                              visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+                              constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                               onPressed: () =>
                                   transform.value = Matrix4.identity(),
                               tooltip: '지도 위치 초기화',
@@ -1229,38 +1396,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
-                      SizedBox(
-                        height: 38,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          children: [
-                            for (final type in [
-                              '전체',
-                              '지하',
-                              '지상',
-                              '고가',
-                              '혼합',
-                              '미확인',
-                            ])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: ChoiceChip(
-                                  visualDensity: VisualDensity.compact,
-                                  labelStyle: const TextStyle(fontSize: 10),
-                                  label: Text(type),
-                                  selected: filter == type,
-                                  onSelected: (_) =>
-                                      setState(() => filter = type),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 5),
                         child: Text(
-                          '두 손가락으로 확대 · 역을 눌러 배치  |  © OpenStreetMap contributors',
+                          '역을 눌러 선택 · 두 손가락으로 확대  |  © OpenStreetMap contributors',
                           style: TextStyle(fontSize: 9, color: mist),
                         ),
                       ),
@@ -1283,14 +1422,12 @@ class DaeguGame extends FlameGame {
     this.terrain,
     this.landmarks,
     this.selected,
-    this.filter,
     this.battle,
   );
   final Map<String, dynamic> network;
   final ui.Image terrain;
   final List landmarks;
   final String Function() selected;
-  final String Function() filter;
   Battle battle;
   Map<String, String> get placements => battle.placements;
   static const colors = {
@@ -1298,12 +1435,6 @@ class DaeguGame extends FlameGame {
     'surface': Color(0xff65e8af),
     'elevated': Color(0xffffbc67),
     'unknown': Color(0xff8c9cae),
-  };
-  static const names = {
-    '지하': 'underground',
-    '지상': 'surface',
-    '고가': 'elevated',
-    '미확인': 'unknown',
   };
 
   Offset project(double lon, double lat) {
@@ -1360,19 +1491,19 @@ class DaeguGame extends FlameGame {
     super.render(canvas);
     canvas.save();
     canvas.scale(size.x / 1200, size.y / 820);
-    canvas.drawColor(ink, BlendMode.src);
+    canvas.drawColor(const Color(0xff172329), BlendMode.src);
     for (var x = 0.0; x < 1200; x += 50) {
       canvas.drawLine(
         Offset(x, 0),
         Offset(x, 820),
-        Paint()..color = const Color(0xff13232a),
+        Paint()..color = const Color(0xff26373d),
       );
     }
     for (var y = 0.0; y < 820; y += 50) {
       canvas.drawLine(
         Offset(0, y),
         Offset(1200, y),
-        Paint()..color = const Color(0xff13232a),
+        Paint()..color = const Color(0xff26373d),
       );
     }
     canvas.save();
@@ -1385,10 +1516,10 @@ class DaeguGame extends FlameGame {
       const Rect.fromLTWH(0, 0, 1200, 820),
       Paint()
         ..colorFilter = const ColorFilter.mode(
-          Color(0xff354e59),
+          Color(0xff62767a),
           BlendMode.modulate,
         )
-        ..color = const Color(0x99ffffff),
+        ..color = const Color(0xddffffff),
     );
     canvas.restore();
     for (final landmark in landmarks) {
@@ -1403,32 +1534,32 @@ class DaeguGame extends FlameGame {
       );
     }
     final positions = points;
-    void drawLine(Offset a, Offset b, String type, bool active) {
+    void drawLine(Offset a, Offset b, String type) {
+      final baseColor = colors[type] ?? colors['unknown']!;
+      final alpha = type == 'underground' ? .38 : type == 'unknown' ? .7 : 1.0;
+      final width = type == 'underground' ? 6.0 : 7.5;
       canvas.drawLine(
-        a + const Offset(0, 3),
-        b + const Offset(0, 3),
+        a + const Offset(0, 4),
+        b + const Offset(0, 4),
         Paint()
-          ..color = ink
-          ..strokeWidth = active ? 12 : 5
+          ..color = const Color(0xaa03090c)
+          ..strokeWidth = width + 10
           ..strokeCap = StrokeCap.round,
       );
-      if (active) {
-        canvas.drawLine(
-          a,
-          b,
-          Paint()
-            ..color = (colors[type] ?? mist).withValues(alpha: .12)
-            ..strokeWidth = 12,
-        );
-      }
       canvas.drawLine(
         a,
         b,
         Paint()
-          ..color = active
-              ? colors[type] ?? colors['unknown']!
-              : const Color(0xff526476)
-          ..strokeWidth = active ? 4 : 1.5
+          ..color = baseColor.withValues(alpha: alpha * .2)
+          ..strokeWidth = width + 12
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..color = baseColor.withValues(alpha: alpha)
+          ..strokeWidth = width
           ..strokeCap = StrokeCap.round,
       );
     }
@@ -1440,28 +1571,18 @@ class DaeguGame extends FlameGame {
       for (final line in edge['lines'] as List) {
         final profile = edge['track_profile'][line];
         final type = profile['type'] as String;
-        final active =
-            filter() == '전체' ||
-            filter() == '혼합' && type == 'mixed' ||
-            names[filter()] == type;
         if (type == 'mixed') {
           final middle = Offset.lerp(a, b, .5)!;
           final sections = profile['game_sections'] as List;
-          drawLine(
-            a,
+          drawLine(a, middle, sections[0]['type'] as String);
+          drawLine(middle, b, sections[1]['type'] as String);
+          canvas.drawCircle(
             middle,
-            sections[0]['type'],
-            active || names[filter()] == sections[0]['type'],
+            4,
+            Paint()..color = Colors.white.withValues(alpha: .9),
           );
-          drawLine(
-            middle,
-            b,
-            sections[1]['type'],
-            active || names[filter()] == sections[1]['type'],
-          );
-          canvas.drawCircle(middle, 2.5, Paint()..color = Colors.white);
         } else {
-          drawLine(a, b, type, active);
+          drawLine(a, b, type);
         }
       }
     }
