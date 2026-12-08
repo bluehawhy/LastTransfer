@@ -1,15 +1,21 @@
 import 'dart:math' as math;
 
 class Zombie {
-  Zombie(this.path);
+  Zombie(this.path, {this.boss = false}) : hp = boss ? 24 : 2;
   final List<String> path;
   int edge = 0;
   double progress = 0;
-  int hp = 2;
+  final bool boss;
+  double hp;
 }
 
 class Battle {
-  Battle(this.network) {
+  Battle(
+    this.network, {
+    this.duration = 30,
+    this.towerLevels = const {},
+    this.onCoinsChanged,
+  }) {
     final nodes = network['stations'] as Map<String, dynamic>;
     for (final id in nodes.keys) {
       graph[id] = [];
@@ -30,10 +36,16 @@ class Battle {
   final zombies = <Zombie>[];
   final placements = <String, String>{};
   int coins = 120;
-  int turn = 0;
+  final double duration;
+  final Map<String, int> towerLevels;
+  final void Function(int)? onCoinsChanged;
+  double elapsed = 0;
+  double _nextSpawn = 1;
+  double _attackTimer = 0;
+  bool bossSpawned = false;
   int lives = 5;
   String status = 'playing';
-  String message = '타워를 배치하고 턴을 진행하세요.';
+  String message = '역을 선택해 타워를 건설하세요.';
 
   double distance(String a, String b) {
     final stations = network['stations'] as Map<String, dynamic>;
@@ -87,64 +99,87 @@ class Battle {
     }
     placements[station] = type;
     coins -= 30;
+    onCoinsChanged?.call(coins);
     message = '$station에 $type 배치';
     return true;
   }
 
-  void advance() {
-    if (status != 'playing') return;
-    turn++;
-    if (turn <= 10 && turn.isOdd) {
-      final index = ((turn - 1) ~/ 2) % origins.length;
-      zombies.add(Zombie(pathFrom(origins[index])));
-    }
-    for (final entry in placements.entries) {
-      final targets = zombies
-          .where(
-            (z) =>
-                z.hp > 0 &&
-                (z.path[z.edge] == entry.key ||
-                    (z.edge + 1 < z.path.length &&
-                        z.path[z.edge + 1] == entry.key)),
-          )
-          .toList();
-      final count = entry.value == '산탄 포대' ? 3 : 1;
-      for (final zombie in targets.take(count)) {
-        zombie.hp -= entry.key == '반월당' ? (turn % 4 == 0 ? 1 : 0) : 1;
+  void update(double dt) {
+    if (status != 'playing' || dt <= 0 || origins.isEmpty) return;
+    // Small steps keep attacks, spawns, and movement consistent after a long frame.
+    while (dt > 0 && status == 'playing') {
+      final step = math.min(dt, .2);
+      dt -= step;
+      elapsed += step;
+      if (elapsed >= _nextSpawn && _nextSpawn < duration) {
+        final index = ((_nextSpawn - 1) ~/ 4) % origins.length;
+        final path = pathFrom(origins[index]);
+        if (path.last == '반월당') zombies.add(Zombie(path));
+        _nextSpawn += 4;
       }
-    }
-    final killed = zombies.where((z) => z.hp <= 0).length;
-    coins += killed * 15;
-    zombies.removeWhere((z) => z.hp <= 0);
-    for (final zombie in zombies) {
-      var movement = 2.0;
-      while (movement > 0 && zombie.edge < zombie.path.length - 1) {
-        final length = distance(
-          zombie.path[zombie.edge],
-          zombie.path[zombie.edge + 1],
-        );
-        final remaining = length - zombie.progress;
-        if (movement < remaining) {
-          zombie.progress += movement;
-          movement = 0;
-        } else {
+      if (!bossSpawned && elapsed >= duration) {
+        final path = pathFrom(origins.first);
+        if (path.last == '반월당') zombies.add(Zombie(path, boss: true));
+        bossSpawned = true;
+        message = '보스가 나타났습니다!';
+      }
+      _attackTimer += step;
+      if (_attackTimer >= 1) {
+        _attackTimer -= 1;
+        for (final entry in placements.entries) {
+          final targets = zombies
+              .where(
+                (z) =>
+                    z.hp > 0 &&
+                    (z.path[z.edge] == entry.key ||
+                        (z.edge + 1 < z.path.length &&
+                            z.path[z.edge + 1] == entry.key)),
+              )
+              .toList();
+          final count = entry.value == '산탄 포대' ? 3 : 1;
+          for (final zombie in targets.take(count)) {
+            final level = towerLevels[entry.value] ?? 1;
+            zombie.hp -=
+                (1 + (level - 1) * .25) * (entry.key == '반월당' ? .3 : 1);
+          }
+        }
+        final killed = zombies.where((z) => z.hp <= 0).toList();
+        coins += killed.fold<int>(0, (sum, z) => sum + (z.boss ? 100 : 15));
+        if (killed.isNotEmpty) onCoinsChanged?.call(coins);
+        zombies.removeWhere((z) => z.hp <= 0);
+      }
+      for (final zombie in zombies) {
+        var movement = (zombie.boss ? .2 : .5) * step;
+        while (movement > 0 && zombie.edge < zombie.path.length - 1) {
+          final length = distance(
+            zombie.path[zombie.edge],
+            zombie.path[zombie.edge + 1],
+          );
+          final remaining = length - zombie.progress;
+          if (movement < remaining) {
+            zombie.progress += movement;
+            break;
+          }
           movement -= remaining;
           zombie.edge++;
           zombie.progress = 0;
         }
       }
-    }
-    final reached = zombies.where((z) => z.edge == z.path.length - 1).length;
-    lives -= reached;
-    zombies.removeWhere((z) => z.edge == z.path.length - 1);
-    if (lives <= 0) {
-      status = 'lost';
-      message = '반월당이 점령되었습니다.';
-    } else if (turn >= 10 && zombies.isEmpty) {
-      status = 'won';
-      message = '모든 좀비를 막아냈습니다!';
-    } else {
-      message = '$turn턴 · 처치 $killed · 도착 $reached';
+      final arrived = zombies
+          .where((z) => z.edge == z.path.length - 1)
+          .toList();
+      if (arrived.any((z) => z.boss)) lives = 0;
+      lives -= arrived.where((z) => !z.boss).length;
+      zombies.removeWhere((z) => z.edge == z.path.length - 1);
+      if (lives <= 0) {
+        status = 'lost';
+        message = '반월당이 점령되었습니다.';
+      } else if (bossSpawned && zombies.isEmpty) {
+        status = 'won';
+        coins += 100;
+        onCoinsChanged?.call(coins);
+        message = '보스를 물리쳤습니다! 클리어 보상 100코인';
+      }
     }
   }
 }

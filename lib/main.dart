@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:async';
+
+import 'progression.dart';
 
 import 'battle.dart';
 
@@ -23,24 +26,336 @@ class LastTransferApp extends StatelessWidget {
       scaffoldBackgroundColor: const Color(0xff091522),
       useMaterial3: true,
     ),
-    home: const MapScreen(),
+    home: const WelcomeScreen(),
+  );
+}
+
+class WelcomeScreen extends StatefulWidget {
+  const WelcomeScreen({super.key});
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  final progress = Progression();
+  void open(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(28),
+          children: [
+            const Icon(
+              Icons.subway_rounded,
+              size: 76,
+              color: Color(0xffffc67e),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              '최후의 환승역',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+            const SizedBox(height: 8),
+            const Text('마지막 환승역을 지켜라', textAlign: TextAlign.center),
+            const SizedBox(height: 32),
+            FilledButton(
+              onPressed: () => open(MainMenu(progress: progress)),
+              child: const Text('시작하기'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class MainMenu extends StatefulWidget {
+  const MainMenu({super.key, required this.progress});
+  final Progression progress;
+  @override
+  State<MainMenu> createState() => _MainMenuState();
+}
+
+class _MainMenuState extends State<MainMenu> {
+  void open(Widget page) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('최후의 환승역')),
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              '스테이지 ${widget.progress.stage}',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 8),
+            Text('보유 코인 ${widget.progress.coins}'),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: () => open(StageScreen(progress: widget.progress)),
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('스테이지'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => open(UpgradeScreen(progress: widget.progress)),
+              icon: const Icon(Icons.upgrade),
+              label: const Text('업그레이드'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => open(SettingsScreen(progress: widget.progress)),
+              icon: const Icon(Icons.settings),
+              label: const Text('설정'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class StageScreen extends StatefulWidget {
+  const StageScreen({super.key, required this.progress});
+  final Progression progress;
+  @override
+  State<StageScreen> createState() => _StageScreenState();
+}
+
+class _StageScreenState extends State<StageScreen> {
+  Progression get progress => widget.progress;
+  @override
+  Widget build(BuildContext context) {
+    final tier = (progress.stage - 1) ~/ 40;
+    final titles = ['노멀', '중급', '고급', '하드코어'];
+    final first = tier * 40 + 1;
+    return Scaffold(
+      appBar: AppBar(title: const Text('스테이지 선택')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Text(
+                  '${titles[tier]} · 스테이지 ${progress.stage}/160',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const Text('현재 스테이지를 선택하세요 · 대구 지도 테스트'),
+              ],
+            ),
+          ),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 110,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 12,
+                childAspectRatio: .85,
+              ),
+              itemCount: 40,
+              itemBuilder: (context, index) {
+                final number = first + index;
+                final current = number == progress.stage;
+                final cleared = number < progress.stage;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: current
+                      ? () async {
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => MapScreen(progress: progress),
+                            ),
+                          );
+                          if (mounted) setState(() {});
+                        }
+                      : null,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: current
+                              ? const Color(0xffffc67e)
+                              : const Color(0xff263544),
+                          border: Border.all(
+                            color: current
+                                ? Colors.white
+                                : const Color(0xff617181),
+                            width: current ? 3 : 1,
+                          ),
+                        ),
+                        child: Center(
+                          child: current
+                              ? Text(
+                                  '$number',
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 19,
+                                  ),
+                                )
+                              : Icon(
+                                  cleared ? Icons.check : Icons.lock,
+                                  color: Colors.white54,
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        current
+                            ? '도전'
+                            : cleared
+                            ? '완료'
+                            : '$number',
+                        style: TextStyle(
+                          color: current
+                              ? const Color(0xffffc67e)
+                              : Colors.white54,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text(
+              '이전 스테이지는 다시 선택할 수 없습니다.',
+              style: TextStyle(fontSize: 12, color: Colors.white70),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class UpgradeScreen extends StatefulWidget {
+  const UpgradeScreen({super.key, required this.progress});
+  final Progression progress;
+  @override
+  State<UpgradeScreen> createState() => _UpgradeScreenState();
+}
+
+class _UpgradeScreenState extends State<UpgradeScreen> {
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('타워 업그레이드')),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          '보유 코인 ${widget.progress.coins}',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        const Text('레벨은 건설한 타워의 공격력에 적용됩니다. 특수 효과는 추후 구현 예정입니다.'),
+        for (final name in towerNames)
+          Builder(
+            builder: (context) {
+              final level = widget.progress.levels[name];
+              final cost = level == null
+                  ? widget.progress.unlockCost
+                  : widget.progress.upgradeCost(name);
+              return Card(
+                child: ListTile(
+                  title: Text(name),
+                  subtitle: Text(level == null ? '잠김' : 'Lv.$level / 10'),
+                  trailing: FilledButton.tonal(
+                    onPressed: widget.progress.coins < cost || level == 10
+                        ? null
+                        : () => setState(() {
+                            if (level == null) {
+                              widget.progress.unlock(name);
+                            } else {
+                              widget.progress.upgrade(name);
+                            }
+                          }),
+                    child: Text(
+                      level == 10
+                          ? '최대'
+                          : '${level == null ? '해금' : '강화'} · $cost',
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+      ],
+    ),
+  );
+}
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key, required this.progress});
+  final Progression progress;
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('설정')),
+    body: ListView(
+      children: [
+        SwitchListTile(
+          title: const Text('사운드'),
+          subtitle: const Text('사운드는 추후 추가 예정'),
+          value: widget.progress.sound,
+          onChanged: (value) => setState(() => widget.progress.sound = value),
+        ),
+        const ListTile(
+          title: Text('테스트 버전'),
+          subtitle: Text('진행 상황은 앱을 종료하면 초기화됩니다.'),
+        ),
+      ],
+    ),
   );
 }
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key});
+  const MapScreen({super.key, required this.progress});
+  final Progression progress;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
 }
 
 class _MapScreenState extends State<MapScreen> {
-  static const towers = ['경비 초소', '산탄 포대'];
+  List<String> get towers => widget.progress.levels.keys.toList();
   Map<String, dynamic>? network;
   ui.Image? terrain;
   Object? error;
   String selected = '반월당';
-  String tower = towers.first;
+  String tower = towerNames.first;
+  Timer? ticker;
+  final watch = Stopwatch();
+  int lastTick = 0;
+  bool rewarded = false;
   String filter = '전체';
   Battle? battle;
   Map<String, String> get placements => battle!.placements;
@@ -70,7 +385,11 @@ class _MapScreenState extends State<MapScreen> {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       setState(() {
         network = data;
-        battle = Battle(data);
+        battle = Battle(
+          data,
+          towerLevels: widget.progress.levels,
+          onCoinsChanged: (value) => widget.progress.coins = value,
+        )..coins = widget.progress.coins;
         terrain = image;
         game = DaeguGame(
           data,
@@ -81,6 +400,20 @@ class _MapScreenState extends State<MapScreen> {
           battle!,
         );
       });
+      watch.start();
+      ticker = Timer.periodic(const Duration(milliseconds: 100), (_) {
+        if (!mounted || battle == null) return;
+        final now = watch.elapsedMilliseconds;
+        final dt = (now - lastTick) / 1000;
+        lastTick = now;
+        setState(() {
+          battle!.update(dt);
+          if (battle!.status == 'won' && !rewarded) {
+            rewarded = true;
+            widget.progress.stage = math.min(160, widget.progress.stage + 1);
+          }
+        });
+      });
     } catch (e) {
       if (mounted) setState(() => error = e);
     }
@@ -88,6 +421,8 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   void dispose() {
+    ticker?.cancel();
+    watch.stop();
     transform.dispose();
     terrain?.dispose();
     super.dispose();
@@ -188,25 +523,19 @@ class _MapScreenState extends State<MapScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '턴 ${battle!.turn} · 타워 ${placements.length}/12',
+                  '${battle!.bossSpawned ? '보스전' : '보스 출현까지 ${math.max(0, (battle!.duration - battle!.elapsed).ceil())}초'} · 타워 ${placements.length}/12',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Text(battle!.message),
                 const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: battle!.status == 'playing'
-                      ? () => setState(() => battle!.advance())
-                      : () => setState(() {
-                          battle = Battle(data);
-                          game!.battle = battle!;
-                        }),
-                  icon: Icon(
-                    battle!.status == 'playing'
-                        ? Icons.play_arrow
-                        : Icons.refresh,
+                if (battle!.status != 'playing')
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back),
+                    label: Text(
+                      battle!.status == 'won' ? '스테이지 선택으로' : '재도전 준비',
+                    ),
                   ),
-                  label: Text(battle!.status == 'playing' ? '다음 턴' : '다시 시작'),
-                ),
                 const SizedBox(height: 12),
                 Text(
                   selected,
@@ -464,8 +793,27 @@ class DaeguGame extends FlameGame {
             )
           : 1.0;
       final point = Offset.lerp(a, b, (zombie.progress / length).clamp(0, 1))!;
-      canvas.drawCircle(point, 7, Paint()..color = const Color(0xffff617b));
+      canvas.drawCircle(
+        point,
+        zombie.boss ? 13 : 7,
+        Paint()
+          ..color = zombie.boss
+              ? const Color(0xffffb347)
+              : const Color(0xffff617b),
+      );
       canvas.drawCircle(point, 3, Paint()..color = Colors.white);
+      final label = TextPainter(
+        text: TextSpan(
+          text: zombie.boss ? '보스 좀비' : '좀비',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            shadows: [Shadow(color: Colors.black, blurRadius: 5)],
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      label.paint(canvas, point + const Offset(9, -19));
     }
     for (final entry in positions.entries) {
       final station = network['stations'][entry.key];
@@ -487,10 +835,14 @@ class DaeguGame extends FlameGame {
               ? const Color(0xffffca82)
               : Colors.white,
       );
-      if (important || station['degree'] == 1) {
+      if (important ||
+          station['degree'] == 1 ||
+          placements.containsKey(entry.key)) {
         final painter = TextPainter(
           text: TextSpan(
-            text: entry.key,
+            text: placements.containsKey(entry.key)
+                ? '${entry.key} · ${placements[entry.key]}'
+                : entry.key,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 13,
