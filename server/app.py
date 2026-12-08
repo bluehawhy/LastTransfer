@@ -177,6 +177,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def route(self, method):
         path = self.path.split("?", 1)[0].rstrip("/") or "/"
+        prefix = os.environ.get("LASTTRANSFER_PATH_PREFIX", "").rstrip("/")
+        if prefix and (path == prefix or path.startswith(prefix + "/")):
+            path = path[len(prefix):] or "/"
         if method == "GET" and path == "/health":
             return 200, {"status": "ok"}
         if method == "GET" and path == "/v1/maps":
