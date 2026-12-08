@@ -1748,7 +1748,7 @@ class DaeguGame extends FlameGame {
       final scale = zombie.boss ? 1.7 : 1.0;
       final stride = math.sin(battle.elapsed * 10 + zombie.path.length) * 2;
       final sprite = zombieImages[
-        zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter',
+        zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter'
       ];
       canvas.save();
       canvas.translate(p.dx, p.dy);

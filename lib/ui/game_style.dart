@@ -16,6 +16,7 @@ class StageEnvironment {
     required this.railType,
     required this.description,
     required this.image,
+    required this.missions,
   });
 
   final String name;
