@@ -21,3 +21,4 @@ flutter:
     - prototype/landmarks.json
     - assets/stages/
     - assets/towers/
+    - assets/zombies/

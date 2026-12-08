@@ -241,7 +241,16 @@ String towerAssetPath(String name) => switch (name) {
   '관통 포대' => 'assets/towers/piercing_cannon.png',
   _ => 'assets/towers/flare_launcher.png',
 };
-String towerRole(String name) => name == '산탄 포대' ? '동시 3개체 공격' : '단일 대상 공격';
+String zombieAssetPath(String kind) => 'assets/zombies/$kind.png';
+String towerRole(String name) {
+  final range = switch (name) {
+    '전자기 교란기' || '조명탄 발사대' => 2,
+    '신호 감시탑' || '관통 포대' => 3,
+    _ => 1,
+  };
+  final target = name == '산탄 포대' ? '동시 3개체 공격' : '단일 대상 공격';
+  return '사거리 $range역 · $target';
+}
 
 class Eyebrow extends StatelessWidget {
   const Eyebrow(this.text, {super.key, this.color = signal});

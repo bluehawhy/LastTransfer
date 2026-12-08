@@ -1,13 +1,18 @@
 import 'dart:math' as math;
 
 class Zombie {
-  Zombie(this.path, {this.boss = false}) : hp = boss ? 24 : 2;
+  Zombie(this.path, {this.kind = ZombieKind.commuter})
+    : hp = kind == ZombieKind.boss ? 24 : 2;
   final List<String> path;
   int edge = 0;
   double progress = 0;
-  final bool boss;
+  final ZombieKind kind;
+  bool get boss => kind == ZombieKind.boss;
+  bool get crawler => kind == ZombieKind.crawler;
   double hp;
 }
+
+enum ZombieKind { commuter, crawler, boss }
 
 // Short-lived visual feedback emitted only when an attack actually lands.
 class BattleShot {
@@ -55,6 +60,68 @@ class Battle {
   int lives = 5;
   String status = 'playing';
   String message = '역을 선택해 타워를 건설하세요.';
+
+  int towerRange(String name) => switch (name) {
+    '경비 초소' || '산탄 포대' || '선로 차단기' => 1,
+    '전자기 교란기' || '조명탄 발사대' => 2,
+    '신호 감시탑' || '관통 포대' => 3,
+    _ => 1,
+  };
+
+  Map<String, int> _stationHops(String origin) {
+    final distances = <String, int>{origin: 0};
+    final queue = <String>[origin];
+    for (var i = 0; i < queue.length; i++) {
+      final current = queue[i];
+      for (final adjacent in graph[current] ?? const <String>[]) {
+        if (distances.containsKey(adjacent)) continue;
+        distances[adjacent] = distances[current]! + 1;
+        queue.add(adjacent);
+      }
+    }
+    return distances;
+  }
+
+  bool _segmentInRange(String station, Zombie zombie, int range) {
+    if (zombie.edge + 1 >= zombie.path.length) return false;
+    final hops = _stationHops(station);
+    final a = hops[zombie.path[zombie.edge]] ?? 999;
+    final b = hops[zombie.path[zombie.edge + 1]] ?? 999;
+    return math.min(a, b) < range;
+  }
+
+  bool isUnderground(Zombie zombie) {
+    if (zombie.edge + 1 >= zombie.path.length) return false;
+    final from = zombie.path[zombie.edge];
+    final to = zombie.path[zombie.edge + 1];
+    for (final edge in network['connections'] as List) {
+      final pair = edge['stations'] as List;
+      if (!((pair[0] == from && pair[1] == to) ||
+          (pair[0] == to && pair[1] == from))) {
+        continue;
+      }
+      final aligned = pair[0] == from;
+      final length = distance(from, to);
+      final progress = length <= 0 ? 0.0 : (zombie.progress / length).clamp(0, 1);
+      final fraction = aligned ? progress : 1 - progress;
+      for (final profile in (edge['track_profile'] as Map).values) {
+        final type = profile['type'] as String;
+        if (type == 'underground') return true;
+        if (type == 'mixed') {
+          final sections = profile['game_sections'] as List;
+          final split = (sections[0]['fraction'] as num).toDouble();
+          final firstUnderground = sections[0]['type'] == 'underground';
+          if (fraction < split ? firstUnderground : !firstUnderground) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+    return false;
+  }
+
+  bool isHidden(Zombie zombie) => zombie.crawler && isUnderground(zombie);
 
   double distance(String a, String b) {
     final stations = network['stations'] as Map<String, dynamic>;
@@ -125,14 +192,22 @@ class Battle {
       }
       shots.removeWhere((shot) => shot.remaining <= 0);
       if (elapsed >= _nextSpawn && _nextSpawn < duration) {
-        final index = ((_nextSpawn - 1) ~/ 4) % origins.length;
+        final spawnIndex = ((_nextSpawn - 1) ~/ 4);
+        final index = spawnIndex % origins.length;
         final path = pathFrom(origins[index]);
-        if (path.last == '반월당') zombies.add(Zombie(path));
+        if (path.last == '반월당') {
+          final kind = spawnIndex % 4 == 3
+              ? ZombieKind.crawler
+              : ZombieKind.commuter;
+          zombies.add(Zombie(path, kind: kind));
+        }
         _nextSpawn += 4;
       }
       if (!bossSpawned && elapsed >= duration) {
         final path = pathFrom(origins.first);
-        if (path.last == '반월당') zombies.add(Zombie(path, boss: true));
+        if (path.last == '반월당') {
+          zombies.add(Zombie(path, kind: ZombieKind.boss));
+        }
         bossSpawned = true;
         message = '보스가 나타났습니다!';
       }
@@ -144,9 +219,8 @@ class Battle {
               .where(
                 (z) =>
                     z.hp > 0 &&
-                    (z.path[z.edge] == entry.key ||
-                        (z.edge + 1 < z.path.length &&
-                            z.path[z.edge + 1] == entry.key)),
+                    !isHidden(z) &&
+                    _segmentInRange(entry.key, z, towerRange(entry.value)),
               )
               .toList();
           final count = entry.value == '산탄 포대' ? 3 : 1;
@@ -165,16 +239,18 @@ class Battle {
       for (final zombie in zombies) {
         var movement = (zombie.boss ? .2 : .5) * step;
         while (movement > 0 && zombie.edge < zombie.path.length - 1) {
+          final speed = isUnderground(zombie) && zombie.crawler ? 1.5 : 1.0;
+          final scaledMovement = movement * speed;
           final length = distance(
             zombie.path[zombie.edge],
             zombie.path[zombie.edge + 1],
           );
           final remaining = length - zombie.progress;
-          if (movement < remaining) {
-            zombie.progress += movement;
+          if (scaledMovement < remaining) {
+            zombie.progress += scaledMovement;
             break;
           }
-          movement -= remaining;
+          movement -= remaining / speed;
           zombie.edge++;
           zombie.progress = 0;
         }

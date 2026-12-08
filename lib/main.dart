@@ -860,6 +860,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   Map<String, dynamic>? network;
   ui.Image? terrain;
   Map<String, ui.Image> towerImages = {};
+  Map<String, ui.Image> zombieImages = {};
   Object? error;
   String selected = '반월당';
   String tower = towerNames.first;
@@ -881,6 +882,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
 
   Future<void> loadMap() async {
     final loadedTowerImages = <String, ui.Image>{};
+    final loadedZombieImages = <String, ui.Image>{};
     ui.Image? loadedTerrain;
     try {
       final raw = await rootBundle.loadString('design/daegu-stations.json');
@@ -900,10 +902,21 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         loadedTowerImages[name] = (await towerCodec.getNextFrame()).image;
         towerCodec.dispose();
       }
+      for (final kind in ['commuter', 'crawler', 'boss']) {
+        final zombieBytes = await rootBundle.load(zombieAssetPath(kind));
+        final zombieCodec = await ui.instantiateImageCodec(
+          zombieBytes.buffer.asUint8List(),
+        );
+        loadedZombieImages[kind] = (await zombieCodec.getNextFrame()).image;
+        zombieCodec.dispose();
+      }
       if (!mounted) {
         loadedTerrain.dispose();
         for (final towerImage in loadedTowerImages.values) {
           towerImage.dispose();
+        }
+        for (final zombieImage in loadedZombieImages.values) {
+          zombieImage.dispose();
         }
         return;
       }
@@ -917,6 +930,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         )..coins = widget.progress.coins;
         terrain = image;
         towerImages = loadedTowerImages;
+        zombieImages = loadedZombieImages;
         game = DaeguGame(
           data,
           image,
@@ -924,6 +938,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           () => selected,
           battle!,
           towerImages,
+          zombieImages,
         );
       });
       watch.start();
@@ -945,6 +960,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       for (final towerImage in loadedTowerImages.values) {
         towerImage.dispose();
       }
+      for (final zombieImage in loadedZombieImages.values) {
+        zombieImage.dispose();
+      }
       if (mounted) setState(() => error = e);
     }
   }
@@ -958,6 +976,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     terrain?.dispose();
     for (final towerImage in towerImages.values) {
       towerImage.dispose();
+    }
+    for (final zombieImage in zombieImages.values) {
+      zombieImage.dispose();
     }
     super.dispose();
   }
@@ -1177,7 +1198,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '${towerRole(tower)} · 연결된 선로의 적을 공격',
+                    '${towerRole(tower)} · 사거리 내 선로 구간 공격',
                     style: const TextStyle(
                       color: mist,
                       fontSize: 11,
@@ -1527,6 +1548,7 @@ class DaeguGame extends FlameGame {
     this.selected,
     this.battle,
     this.towerImages,
+    this.zombieImages,
   );
   final Map<String, dynamic> network;
   final ui.Image terrain;
@@ -1534,6 +1556,7 @@ class DaeguGame extends FlameGame {
   final String Function() selected;
   Battle battle;
   final Map<String, ui.Image> towerImages;
+  final Map<String, ui.Image> zombieImages;
   Map<String, String> get placements => battle.placements;
   static const colors = {
     'underground': Color(0xffb293ff),
@@ -1719,10 +1742,14 @@ class DaeguGame extends FlameGame {
       canvas.drawPath(triangle, Paint()..color = danger);
     }
     for (final zombie in battle.zombies) {
+      if (battle.isHidden(zombie)) continue;
       final p = zombiePoint(zombie);
       final body = zombie.boss ? danger : const Color(0xff93be99);
       final scale = zombie.boss ? 1.7 : 1.0;
       final stride = math.sin(battle.elapsed * 10 + zombie.path.length) * 2;
+      final sprite = zombieImages[
+        zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter',
+      ];
       canvas.save();
       canvas.translate(p.dx, p.dy);
       canvas.scale(scale);
@@ -1730,24 +1757,33 @@ class DaeguGame extends FlameGame {
         const Rect.fromLTWH(-9, -1, 18, 7),
         Paint()..color = const Color(0x99000000),
       );
-      final limb = Paint()
-        ..color = body
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(const Offset(-3, -3), Offset(-4 - stride, 3), limb);
-      canvas.drawLine(const Offset(3, -3), Offset(4 + stride, 3), limb);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-6, -15, 12, 13),
-          const Radius.circular(3),
-        ),
-        Paint()..color = body,
-      );
-      canvas.drawLine(const Offset(-5, -12), Offset(-10, -8 + stride), limb);
-      canvas.drawLine(const Offset(5, -12), Offset(10, -8 - stride), limb);
-      canvas.drawCircle(const Offset(0, -20), 5, Paint()..color = body);
-      canvas.drawRect(const Rect.fromLTWH(-3, -22, 2, 2), Paint()..color = ink);
-      canvas.drawRect(const Rect.fromLTWH(1, -22, 2, 2), Paint()..color = ink);
+      if (sprite != null) {
+        canvas.drawImageRect(
+          sprite,
+          Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble()),
+          Rect.fromLTWH(-20, -54, 40, 54),
+          Paint()..filterQuality = FilterQuality.high,
+        );
+      } else {
+        final limb = Paint()
+          ..color = body
+          ..strokeWidth = 4
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(const Offset(-3, -3), Offset(-4 - stride, 3), limb);
+        canvas.drawLine(const Offset(3, -3), Offset(4 + stride, 3), limb);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(-6, -15, 12, 13),
+            const Radius.circular(3),
+          ),
+          Paint()..color = body,
+        );
+        canvas.drawLine(const Offset(-5, -12), Offset(-10, -8 + stride), limb);
+        canvas.drawLine(const Offset(5, -12), Offset(10, -8 - stride), limb);
+        canvas.drawCircle(const Offset(0, -20), 5, Paint()..color = body);
+        canvas.drawRect(const Rect.fromLTWH(-3, -22, 2, 2), Paint()..color = ink);
+        canvas.drawRect(const Rect.fromLTWH(1, -22, 2, 2), Paint()..color = ink);
+      }
       canvas.drawRect(
         const Rect.fromLTWH(-10, -31, 20, 3),
         Paint()..color = ink,
@@ -1764,6 +1800,7 @@ class DaeguGame extends FlameGame {
       canvas.restore();
     }
     for (final shot in battle.shots) {
+      if (battle.isHidden(shot.target)) continue;
       final a = positions[shot.station]!;
       final b = zombiePoint(shot.target);
       canvas.drawLine(
