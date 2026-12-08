@@ -258,6 +258,17 @@ class StageScreen extends StatefulWidget {
 
 class _StageScreenState extends State<StageScreen> {
   Progression get progress => widget.progress;
+  late final PageController _pageController = PageController(
+    initialPage: (progress.stage - 1) % 40,
+  );
+  late int _visibleStage = progress.stage;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final tier = (progress.stage - 1) ~/ 40;
@@ -268,140 +279,151 @@ class _StageScreenState extends State<StageScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 780),
-          child: ListView(
-            padding: const EdgeInsets.all(22),
-            children: [
-              Eyebrow('CAMPAIGN / ${titles[tier]}'),
-              const SizedBox(height: 12),
-              Text(
-                '방어 작전 ${progress.stage.toString().padLeft(2, '0')}',
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              const SizedBox(height: 18),
-              GamePanel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Eyebrow('CAMPAIGN / ${titles[tier]}'),
+                const SizedBox(height: 12),
+                Row(
                   children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.location_on_outlined, color: signal),
-                        SizedBox(width: 8),
-                        Text(
-                          '대구 · 반월당',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 20,
-                          ),
+                    Expanded(
+                      child: Text(
+                        '방어 작전 ${_visibleStage.toString().padLeft(2, '0')}',
+                        style: const TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      '01  역을 선택하고 타워를 건설하세요.\n02  노선 양 끝에서 오는 감염체를 저지하세요.\n03  30초 뒤 등장하는 보스를 처치하세요.',
-                      style: TextStyle(color: mist, height: 2),
-                    ),
-                    const SizedBox(height: 18),
-                    const Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ResourceChip(icon: Icons.toll, value: '건설 30'),
-                        ResourceChip(icon: Icons.grid_view, value: '역당 1기'),
-                        ResourceChip(
-                          icon: Icons.shield_outlined,
-                          value: '최대 12기',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () async {
-                          await Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => MapScreen(progress: progress),
-                            ),
-                          );
-                          if (mounted) setState(() {});
-                        },
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: const Text('방어선 진입'),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      '현재 모든 스테이지는 대구 시험 지도를 사용합니다.',
-                      style: TextStyle(color: mist, fontSize: 11),
+                    Text(
+                      '${(_visibleStage - first + 1).toString().padLeft(2, '0')} / 40',
+                      style: const TextStyle(
+                        color: mist,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 28),
-              const Eyebrow('작전 진행도'),
-              const SizedBox(height: 16),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 40,
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 90,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
+                const SizedBox(height: 18),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: 40,
+                    onPageChanged: (index) =>
+                        setState(() => _visibleStage = first + index),
+                    itemBuilder: (context, index) {
+                      final number = first + index;
+                      final available = number == progress.stage;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: GamePanel(
+                          accent: available ? signal : null,
+                          child: available
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Icon(Icons.location_on_outlined, color: signal),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          '대구 · 반월당',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 20,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 18),
+                                    const Text(
+                                      '01  역을 선택하고 타워를 건설하세요.\n02  노선 양 끝에서 오는 감염체를 저지하세요.\n03  30초 뒤 등장하는 보스를 처치하세요.',
+                                      style: TextStyle(color: mist, height: 2),
+                                    ),
+                                    const SizedBox(height: 18),
+                                    const Wrap(
+                                      spacing: 8,
+                                      runSpacing: 8,
+                                      children: [
+                                        ResourceChip(icon: Icons.toll, value: '건설 30'),
+                                        ResourceChip(icon: Icons.grid_view, value: '역당 1기'),
+                                        ResourceChip(icon: Icons.shield_outlined, value: '최대 12기'),
+                                      ],
+                                    ),
+                                    const Spacer(),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: FilledButton.icon(
+                                        onPressed: () async {
+                                          await Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) => MapScreen(progress: progress),
+                                            ),
+                                          );
+                                          if (mounted) setState(() {});
+                                        },
+                                        icon: const Icon(Icons.play_arrow_rounded),
+                                        label: const Text('방어선 진입'),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    const Text(
+                                      '현재 모든 스테이지는 대구 시험 지도를 사용합니다.',
+                                      style: TextStyle(color: mist, fontSize: 11),
+                                    ),
+                                  ],
+                                )
+                              : Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        number < progress.stage
+                                            ? Icons.verified_outlined
+                                            : Icons.lock_outline_rounded,
+                                        size: 54,
+                                        color: mist,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        number < progress.stage ? '작전 완료' : '잠긴 작전',
+                                        style: const TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        number < progress.stage
+                                            ? '이전 작전은 다시 도전할 수 없습니다.'
+                                            : '현재 작전을 클리어하면 열립니다.',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(color: mist),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-                itemBuilder: (context, index) {
-                  final number = first + index;
-                  final current = number == progress.stage;
-                  final cleared = number < progress.stage;
-                  return Semantics(
-                    label:
-                        '스테이지 $number ${current
-                            ? '현재 작전'
-                            : cleared
-                            ? '완료'
-                            : '잠김'}',
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: current ? signal : panel,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: current ? signal : line),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            number.toString().padLeft(2, '0'),
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              color: current ? ink : mist,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Icon(
-                            current
-                                ? Icons.my_location
-                                : cleared
-                                ? Icons.check
-                                : Icons.lock_outline,
-                            size: 13,
-                            color: current ? ink : mist,
-                          ),
-                        ],
-                      ),
+                const SizedBox(height: 12),
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.swipe_rounded, size: 17, color: signal),
+                    SizedBox(width: 8),
+                    Text(
+                      '좌우로 밀어 작전을 이동하세요',
+                      style: TextStyle(color: mist, fontSize: 12),
                     ),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                '현재 작전만 도전할 수 있습니다.',
-                style: TextStyle(color: mist, fontSize: 12),
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
