@@ -76,7 +76,7 @@ class Battle {
   double get bossTimeRemaining =>
       math.max(0.0, (bossDeadline ?? elapsed) - elapsed);
   double get nextBossIn => bossesSpawned >= bossSpawnTimes.length
-      ? 0
+      ? 0.0
       : math.max(0.0, bossSpawnTimes[bossesSpawned] - elapsed);
 
   String status = 'playing';
@@ -277,7 +277,8 @@ class Battle {
             shots.add(BattleShot(entry.key, zombie, entry.value));
             final level = towerLevels[entry.value] ?? 1;
             zombie.hp -=
-                (1 + (level - 1) * .25) *\n                (1 + towerDamageBonus) *\n                (entry.key == '반월당' ? .3 : 1);
+                (1 + (level - 1) * .25) *
+                (1 + towerDamageBonus) *\n                (entry.key == '반월당' ? .3 : 1);
           }
         }
         final killed = zombies.where((z) => z.hp <= 0).toList();
