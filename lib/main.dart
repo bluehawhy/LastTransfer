@@ -2096,7 +2096,7 @@ class DaeguGame extends FlameGame {
         final painter = TextPainter(
           text: TextSpan(
             text: labelText,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
               fontSize: 44 / zoomScale(),
               fontWeight: FontWeight.w700,
