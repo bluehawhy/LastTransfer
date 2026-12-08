@@ -9,6 +9,7 @@ import 'battle.dart';
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'dart:typed_data';
 
 import 'package:flame/game.dart' hide Matrix4;
 import 'package:flutter/material.dart';
@@ -642,6 +643,138 @@ class _StageOperationCard extends StatelessWidget {
   }
 }
 
+class _TransparentTowerImage extends StatefulWidget {
+  const _TransparentTowerImage({
+    required this.assetPath,
+    required this.width,
+    required this.height,
+  });
+
+  final String assetPath;
+  final double width;
+  final double height;
+
+  @override
+  State<_TransparentTowerImage> createState() => _TransparentTowerImageState();
+}
+
+class _TransparentTowerImageState extends State<_TransparentTowerImage> {
+  ui.Image? _image;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _TransparentTowerImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetPath != widget.assetPath) {
+      _image?.dispose();
+      _image = null;
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      final data = await rootBundle.load(widget.assetPath);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final source = (await codec.getNextFrame()).image;
+      codec.dispose();
+
+      final pixelsData = await source.toByteData(format: ui.ImageByteFormat.rawRgba);
+      if (pixelsData == null) {
+        source.dispose();
+        return;
+      }
+      final pixels = Uint8List.fromList(
+        pixelsData.buffer.asUint8List(
+          pixelsData.offsetInBytes,
+          pixelsData.lengthInBytes,
+        ),
+      );
+      final width = source.width;
+      final height = source.height;
+      final background = Uint8List(width * height);
+      final queue = <int>[];
+
+      bool isBackgroundPixel(int index) {
+        final offset = index * 4;
+        return pixels[offset + 3] > 0 &&
+            pixels[offset] <= 28 &&
+            pixels[offset + 1] <= 28 &&
+            pixels[offset + 2] <= 28;
+      }
+
+      void addBackgroundPixel(int index) {
+        if (background[index] == 0 && isBackgroundPixel(index)) {
+          background[index] = 1;
+          queue.add(index);
+        }
+      }
+
+      for (var x = 0; x < width; x++) {
+        addBackgroundPixel(x);
+        addBackgroundPixel((height - 1) * width + x);
+      }
+      for (var y = 0; y < height; y++) {
+        addBackgroundPixel(y * width);
+        addBackgroundPixel(y * width + width - 1);
+      }
+
+      for (var cursor = 0; cursor < queue.length; cursor++) {
+        final index = queue[cursor];
+        final x = index % width;
+        final y = index ~/ width;
+        if (x > 0) addBackgroundPixel(index - 1);
+        if (x + 1 < width) addBackgroundPixel(index + 1);
+        if (y > 0) addBackgroundPixel(index - width);
+        if (y + 1 < height) addBackgroundPixel(index + width);
+      }
+
+      for (var index = 0; index < background.length; index++) {
+        if (background[index] == 1) {
+          pixels[index * 4 + 3] = 0;
+        }
+      }
+
+      ui.decodeImageFromPixels(
+        pixels,
+        width,
+        height,
+        ui.PixelFormat.rgba8888,
+        (transparentImage) {
+          source.dispose();
+          if (!mounted) {
+            transparentImage.dispose();
+            return;
+          }
+          setState(() => _image = transparentImage);
+        },
+      );
+    } catch (_) {
+      // Keep the arsenal layout intact if an image cannot be decoded.
+    }
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RawImage(
+    image: _image,
+    width: widget.width,
+    height: widget.height,
+    fit: BoxFit.contain,
+    filterQuality: FilterQuality.high,
+  );
+}
+
 class UpgradeScreen extends StatefulWidget {
   const UpgradeScreen({super.key, required this.progress});
   final Progression progress;
@@ -702,12 +835,10 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                   color: ink,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: Image.asset(
-                                  towerAssetPath(name),
+                                child: _TransparentTowerImage(
+                                  assetPath: towerAssetPath(name),
                                   width: 52,
                                   height: 52,
-                                  fit: BoxFit.contain,
-                                  filterQuality: FilterQuality.high,
                                 ),
                               ),
                               const SizedBox(width: 14),
@@ -1163,12 +1294,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 children: [
                                   Row(
                                     children: [
-                                      Image.asset(
-                                        towerAssetPath(name),
+                                      _TransparentTowerImage(
+                                        assetPath: towerAssetPath(name),
                                         width: 42,
                                         height: 40,
-                                        fit: BoxFit.contain,
-                                        filterQuality: FilterQuality.high,
                                       ),
                                       const Spacer(),
                                       Text(
