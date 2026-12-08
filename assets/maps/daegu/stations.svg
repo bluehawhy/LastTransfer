@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+  <title id="title">대구 도시철도 역 레이어</title>
+  <desc id="desc">주요 역 이름과 노선별 역 표식. 환승역은 여러 노선 색의 동심원으로 표시한다.</desc>
+  <defs>
+    <style>
+      .label { fill: #101A28; fill-opacity: .9; stroke: #EAF3FF; stroke-opacity: .8; stroke-width: 1.5; }
+      .name { fill: #F8FBFF; font: 700 18px 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', sans-serif; paint-order: stroke; stroke: #101A28; stroke-width: 3px; stroke-linejoin: round; }
+      .normal { stroke: #F8FBFF; stroke-width: 3; }
+      .endpoint { stroke: #FFF; stroke-width: 3; }
+      .transfer-ring { fill: #101A28; stroke: #FFF; stroke-width: 4; }
+    </style>
+  </defs>
+  <g id="line-1-stations" aria-label="1호선 역">
+    <circle class="endpoint" cx="143" cy="843" r="11" fill="#F04455" />
+    <circle class="normal" cx="709" cy="580" r="10" fill="#F04455" />
+    <circle class="normal" cx="936" cy="348" r="9" fill="#F04455" />
+    <circle class="normal" cx="1107" cy="297" r="9" fill="#F04455" />
+    <circle class="endpoint" cx="1384" cy="189" r="11" fill="#F04455" />
+  </g>
+  <g id="line-2-stations" aria-label="2호선 역">
+    <circle class="endpoint" cx="65" cy="378" r="11" fill="#25D483" />
+    <circle class="normal" cx="1155" cy="464" r="9" fill="#25D483" />
+    <circle class="endpoint" cx="1582" cy="508" r="11" fill="#25D483" />
+  </g>
+  <g id="line-3-stations" aria-label="3호선 역">
+    <circle class="endpoint" cx="247" cy="104" r="11" fill="#FFC545" />
+    <circle class="normal" cx="477" cy="300" r="9" fill="#FFC545" />
+    <circle class="normal" cx="1201" cy="717" r="10" fill="#FFC545" />
+    <circle class="endpoint" cx="1486" cy="837" r="11" fill="#FFC545" />
+  </g>
+  <g id="intermediate-stops" aria-label="역 표시">
+    <g fill="#F04455"><circle class="normal" cx="196" cy="805" r="6"/><circle class="normal" cx="301" cy="736" r="6"/><circle class="normal" cx="415" cy="700" r="6"/><circle class="normal" cx="469" cy="653" r="6"/><circle class="normal" cx="592" cy="582" r="6"/><circle class="normal" cx="653" cy="583" r="6"/><circle class="normal" cx="816" cy="392" r="6"/><circle class="normal" cx="866" cy="362" r="6"/><circle class="normal" cx="1008" cy="328" r="6"/><circle class="normal" cx="1057" cy="310" r="6"/><circle class="normal" cx="1166" cy="289" r="6"/><circle class="normal" cx="1274" cy="236" r="6"/><circle class="normal" cx="1325" cy="208" r="6"/></g>
+    <g fill="#25D483"><circle class="normal" cx="138" cy="395" r="6"/><circle class="normal" cx="210" cy="383" r="6"/><circle class="normal" cx="278" cy="385" r="6"/><circle class="normal" cx="343" cy="403" r="6"/><circle class="normal" cx="402" cy="426" r="6"/><circle class="normal" cx="645" cy="454" r="6"/><circle class="normal" cx="707" cy="444" r="6"/><circle class="normal" cx="875" cy="468" r="6"/><circle class="normal" cx="956" cy="468" r="6"/><circle class="normal" cx="1033" cy="471" r="6"/><circle class="normal" cx="1094" cy="475" r="6"/><circle class="normal" cx="1249" cy="457" r="6"/><circle class="normal" cx="1313" cy="479" r="6"/><circle class="normal" cx="1370" cy="520" r="6"/><circle class="normal" cx="1447" cy="521" r="6"/><circle class="normal" cx="1515" cy="513" r="6"/></g>
+    <g fill="#FFC545"><circle class="normal" cx="283" cy="137" r="6"/><circle class="normal" cx="327" cy="174" r="6"/><circle class="normal" cx="352" cy="227" r="6"/><circle class="normal" cx="410" cy="249" r="6"/><circle class="normal" cx="435" cy="270" r="6"/><circle class="normal" cx="519" cy="375" r="6"/><circle class="normal" cx="561" cy="490" r="6"/><circle class="normal" cx="612" cy="518" r="6"/><circle class="normal" cx="669" cy="539" r="6"/><circle class="normal" cx="771" cy="600" r="6"/><circle class="normal" cx="819" cy="648" r="6"/><circle class="normal" cx="900" cy="675" r="6"/><circle class="normal" cx="965" cy="705" r="6"/><circle class="normal" cx="1064" cy="700" r="6"/><circle class="normal" cx="1146" cy="718" r="6"/><circle class="normal" cx="1284" cy="738" r="6"/><circle class="normal" cx="1346" cy="774" r="6"/><circle class="normal" cx="1415" cy="794" r="6"/></g>
+  </g>
+  <g id="transfers" aria-label="환승역">
+    <circle class="transfer-ring" cx="532" cy="445" r="15" />
+    <circle cx="532" cy="445" r="8" fill="#25D483" />
+    <circle cx="532" cy="445" r="4" fill="#FFC545" />
+    <circle class="transfer-ring" cx="709" cy="580" r="15" />
+    <circle cx="709" cy="580" r="8" fill="#F04455" />
+    <circle cx="709" cy="580" r="4" fill="#FFC545" />
+    <circle class="transfer-ring" cx="782" cy="451" r="15" />
+    <circle cx="782" cy="451" r="8" fill="#F04455" />
+    <circle cx="782" cy="451" r="4" fill="#25D483" />
+  </g>
+  <g id="station-labels" aria-label="주요 역 이름">
+    <g transform="translate(160 820)"><rect class="label" width="112" height="30" rx="9"/><text class="name" x="56" y="21" text-anchor="middle">서부정류장</text></g>
+    <g transform="translate(720 556)"><rect class="label" width="66" height="30" rx="9"/><text class="name" x="33" y="21" text-anchor="middle">명덕</text></g>
+    <g transform="translate(798 427)"><rect class="label" width="83" height="30" rx="9"/><text class="name" x="41.5" y="21" text-anchor="middle">반월당</text></g>
+    <g transform="translate(892 313)"><rect class="label" width="83" height="30" rx="9"/><text class="name" x="41.5" y="21" text-anchor="middle">중앙로</text></g>
+    <g transform="translate(1058 260)"><rect class="label" width="83" height="30" rx="9"/><text class="name" x="41.5" y="21" text-anchor="middle">대구역</text></g>
+    <g transform="translate(1398 154)"><rect class="label" width="100" height="30" rx="9"/><text class="name" x="50" y="21" text-anchor="middle">동대구역</text></g>
+    <g transform="translate(80 341)"><rect class="label" width="66" height="30" rx="9"/><text class="name" x="33" y="21" text-anchor="middle">문양</text></g>
+    <g transform="translate(1150 424)"><rect class="label" width="67" height="30" rx="9"/><text class="name" x="33.5" y="21" text-anchor="middle">범어</text></g>
+    <g transform="translate(1496 466)"><rect class="label" width="83" height="30" rx="9"/><text class="name" x="41.5" y="21" text-anchor="middle">영남대</text></g>
+    <g transform="translate(258 70)"><rect class="label" width="133" height="30" rx="9"/><text class="name" x="66.5" y="21" text-anchor="middle">칠곡경대병원</text></g>
+    <g transform="translate(488 266)"><rect class="label" width="100" height="30" rx="9"/><text class="name" x="50" y="21" text-anchor="middle">서문시장</text></g>
+    <g transform="translate(548 414)"><rect class="label" width="100" height="30" rx="9"/><text class="name" x="50" y="21" text-anchor="middle">청라언덕</text></g>
+    <g transform="translate(1212 681)"><rect class="label" width="83" height="30" rx="9"/><text class="name" x="41.5" y="21" text-anchor="middle">수성못</text></g>
+    <g transform="translate(1498 797)"><rect class="label" width="67" height="30" rx="9"/><text class="name" x="33.5" y="21" text-anchor="middle">용지</text></g>
+  </g>
+</svg>

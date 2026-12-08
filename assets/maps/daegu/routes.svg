@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1672" height="941" viewBox="0 0 1672 941" role="img" aria-labelledby="title desc">
+  <title id="title">대구 도시철도 노선 레이어</title>
+  <desc id="desc">대구 1호선 빨강, 2호선 초록, 3호선 노랑 노선 경로. 배경과 역 레이어 위에 겹쳐 사용한다.</desc>
+  <defs>
+    <filter id="route-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g id="line-1" aria-label="1호선">
+      <path d="M143 843 C211 796 244 751 301 736 S395 719 431 684 S477 624 527 590 S638 579 709 580 C737 550 751 489 782 451 C813 396 867 365 936 348 S1040 315 1107 297 S1249 284 1384 189" stroke="#F04455" stroke-width="13" opacity=".48" filter="url(#route-glow)" />
+      <path d="M143 843 C211 796 244 751 301 736 S395 719 431 684 S477 624 527 590 S638 579 709 580 C737 550 751 489 782 451 C813 396 867 365 936 348 S1040 315 1107 297 S1249 284 1384 189" stroke="#F04455" stroke-width="6" />
+    </g>
+    <g id="line-2" aria-label="2호선">
+      <path d="M65 378 C145 407 209 377 278 385 S393 424 461 445 S581 451 645 454 S723 441 782 451 S910 473 1033 471 S1113 466 1155 464 C1230 448 1283 457 1313 479 S1369 520 1447 521 S1532 504 1582 508" stroke="#25D483" stroke-width="13" opacity=".48" filter="url(#route-glow)" />
+      <path d="M65 378 C145 407 209 377 278 385 S393 424 461 445 S581 451 645 454 S723 441 782 451 S910 473 1033 471 S1113 466 1155 464 C1230 448 1283 457 1313 479 S1369 520 1447 521 S1532 504 1582 508" stroke="#25D483" stroke-width="6" />
+    </g>
+    <g id="line-3" aria-label="3호선">
+      <path d="M247 104 C272 128 299 153 327 174 S331 210 352 227 S399 242 435 270 S462 289 477 300 C503 321 523 345 519 375 S519 421 532 445 C550 480 584 502 612 518 S681 554 709 580 C773 600 783 620 819 648 S917 687 965 705 S1102 705 1146 718 S1205 706 1201 717 S1276 732 1284 738 S1384 797 1415 794 S1468 821 1486 837" stroke="#FFC545" stroke-width="13" opacity=".48" filter="url(#route-glow)" />
+      <path d="M247 104 C272 128 299 153 327 174 S331 210 352 227 S399 242 435 270 S462 289 477 300 C503 321 523 345 519 375 S519 421 532 445 C550 480 584 502 612 518 S681 554 709 580 C773 600 783 620 819 648 S917 687 965 705 S1102 705 1146 718 S1205 706 1201 717 S1276 732 1284 738 S1384 797 1415 794 S1468 821 1486 837" stroke="#FFC545" stroke-width="6" />
+    </g>
+  </g>
+</svg>
