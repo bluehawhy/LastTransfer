@@ -16,10 +16,13 @@ enum ZombieKind { commuter, crawler, boss }
 
 // Short-lived visual feedback emitted only when an attack actually lands.
 class BattleShot {
-  BattleShot(this.station, this.target);
+  BattleShot(this.station, this.target, this.tower);
   final String station;
   final Zombie target;
-  double remaining = .22;
+  final String tower;
+  static const duration = .32;
+  double remaining = duration;
+  double get progress => (1 - remaining / duration).clamp(0, 1);
 }
 
 class Battle {
@@ -225,7 +228,7 @@ class Battle {
               .toList();
           final count = entry.value == '산탄 포대' ? 3 : 1;
           for (final zombie in targets.take(count)) {
-            shots.add(BattleShot(entry.key, zombie));
+            shots.add(BattleShot(entry.key, zombie, entry.value));
             final level = towerLevels[entry.value] ?? 1;
             zombie.hp -=
                 (1 + (level - 1) * .25) * (entry.key == '반월당' ? .3 : 1);

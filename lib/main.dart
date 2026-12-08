@@ -1619,19 +1619,23 @@ class DaeguGame extends FlameGame {
     super.render(canvas);
     canvas.save();
     canvas.scale(size.x / 1200, size.y / 820);
-    canvas.drawColor(const Color(0xff172329), BlendMode.src);
-    for (var x = 0.0; x < 1200; x += 50) {
+    canvas.drawColor(const Color(0xff1b2a2e), BlendMode.src);
+    for (var x = 0.0; x < 1200; x += 100) {
       canvas.drawLine(
         Offset(x, 0),
         Offset(x, 820),
-        Paint()..color = const Color(0xff26373d),
+        Paint()
+          ..color = const Color(0x263b5558)
+          ..strokeWidth = 1,
       );
     }
-    for (var y = 0.0; y < 820; y += 50) {
+    for (var y = 0.0; y < 820; y += 100) {
       canvas.drawLine(
         Offset(0, y),
         Offset(1200, y),
-        Paint()..color = const Color(0xff26373d),
+        Paint()
+          ..color = const Color(0x263b5558)
+          ..strokeWidth = 1,
       );
     }
     canvas.save();
@@ -1644,10 +1648,10 @@ class DaeguGame extends FlameGame {
       const Rect.fromLTWH(0, 0, 1200, 820),
       Paint()
         ..colorFilter = const ColorFilter.mode(
-          Color(0xff62767a),
-          BlendMode.modulate,
+          Color(0xff52696a),
+          BlendMode.screen,
         )
-        ..color = const Color(0xddffffff),
+        ..color = const Color(0xeaffffff),
     );
     canvas.restore();
     for (final landmark in landmarks) {
@@ -1746,12 +1750,25 @@ class DaeguGame extends FlameGame {
       final p = zombiePoint(zombie);
       final body = zombie.boss ? danger : const Color(0xff93be99);
       final scale = zombie.boss ? 1.7 : 1.0;
-      final stride = math.sin(battle.elapsed * 10 + zombie.path.length) * 2;
+      final phase = battle.elapsed * (zombie.crawler ? 15 : 10) +
+          zombie.path.length * 1.7;
+      final stride = math.sin(phase) * 2;
+      final bob = math.sin(phase * 2).abs() * (zombie.boss ? 1.2 : 2.4);
+      final lean = math.sin(phase) * (zombie.crawler ? .07 : .035);
       final sprite = zombieImages[
         zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter'
       ];
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: p + Offset(0, 3),
+          width: 16 + math.sin(phase).abs() * 4,
+          height: 5,
+        ),
+        Paint()..color = mist.withValues(alpha: .13),
+      );
       canvas.save();
-      canvas.translate(p.dx, p.dy);
+      canvas.translate(p.dx, p.dy - bob);
+      canvas.rotate(lean);
       canvas.scale(scale);
       canvas.drawOval(
         const Rect.fromLTWH(-9, -1, 18, 7),
@@ -1801,24 +1818,158 @@ class DaeguGame extends FlameGame {
     }
     for (final shot in battle.shots) {
       if (battle.isHidden(shot.target)) continue;
-      final a = positions[shot.station]!;
-      final b = zombiePoint(shot.target);
-      canvas.drawLine(
-        a + const Offset(0, -10),
-        b + const Offset(0, -10),
-        Paint()
-          ..color = signal.withValues(alpha: (shot.remaining / .22).clamp(0, 1))
-          ..strokeWidth = 2,
-      );
+      final start = positions[shot.station]! + const Offset(0, -25);
+      final end = zombiePoint(shot.target) + const Offset(0, -23);
+      final delta = end - start;
+      final length = delta.distance;
+      final normal = length == 0 ? Offset.zero : Offset(-delta.dy / length, delta.dx / length);
+      final t = shot.progress;
+      final fade = (1 - t * .35).clamp(0, 1);
+      final projectile = Offset.lerp(start, end, t)!;
+      final muzzle = math.sin(t * math.pi).abs();
       canvas.drawCircle(
-        b + const Offset(0, -10),
-        8 * (1 - shot.remaining / .22) + 3,
+        start,
+        2 + muzzle * 4,
         Paint()
-          ..color = signal
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
+          ..color = (shot.tower == '조명탄 발사대'
+                  ? const Color(0xffffa34c)
+                  : signal)
+              .withValues(alpha: .7 * muzzle),
       );
+
+      switch (shot.tower) {
+        case '산탄 포대':
+          for (var pellet = -1; pellet <= 1; pellet++) {
+            final offset = normal * (pellet * 5.0);
+            final point = Offset.lerp(start + offset, end + offset, t)!;
+            canvas.drawLine(
+              start + offset,
+              point,
+              Paint()
+                ..color = const Color(0xffffd38c).withValues(alpha: .45 * fade)
+                ..strokeWidth = 1.5
+                ..strokeCap = StrokeCap.round,
+            );
+            canvas.drawCircle(point, 2.8, Paint()..color = const Color(0xffffe0a3));
+          }
+          break;
+        case '전자기 교란기':
+          final bolt = Path()..moveTo(start.dx, start.dy);
+          for (var i = 1; i <= 7; i++) {
+            final f = i / 7;
+            final jitter = math.sin(i * 2.4 + battle.elapsed * 45) * 6;
+            final point = Offset.lerp(start, end, f)! + normal * jitter;
+            bolt.lineTo(point.dx, point.dy);
+          }
+          canvas.drawPath(
+            bolt,
+            Paint()
+              ..color = const Color(0xff79e8ff).withValues(alpha: .9 * fade)
+              ..strokeWidth = 3
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round
+              ..style = PaintingStyle.stroke,
+          );
+          canvas.drawCircle(projectile, 5, Paint()..color = const Color(0xffd5fbff));
+          break;
+        case '관통 포대':
+          canvas.drawLine(
+            start,
+            projectile,
+            Paint()
+              ..color = const Color(0xffffb75f).withValues(alpha: .34 * fade)
+              ..strokeWidth = 9
+              ..strokeCap = StrokeCap.round,
+          );
+          canvas.drawLine(
+            start,
+            projectile,
+            Paint()
+              ..color = const Color(0xffffedb0).withValues(alpha: .95 * fade)
+              ..strokeWidth = 2.4
+              ..strokeCap = StrokeCap.round,
+          );
+          canvas.drawCircle(projectile, 4.5, Paint()..color = Colors.white);
+          break;
+        case '조명탄 발사대':
+          final control = Offset.lerp(start, end, .5)! + const Offset(0, -46);
+          final inverse = 1 - t;
+          final point = start * (inverse * inverse) +
+              control * (2 * inverse * t) +
+              end * (t * t);
+          final arc = Path()
+            ..moveTo(start.dx, start.dy)
+            ..quadraticBezierTo(control.dx, control.dy, point.dx, point.dy);
+          canvas.drawPath(
+            arc,
+            Paint()
+              ..color = const Color(0xffff9c58).withValues(alpha: .72 * fade)
+              ..strokeWidth = 2
+              ..style = PaintingStyle.stroke,
+          );
+          canvas.drawCircle(point, 6, Paint()..color = const Color(0xffffcf75));
+          canvas.drawCircle(
+            point,
+            13,
+            Paint()
+              ..color = const Color(0xffffa34c).withValues(alpha: .55 * fade)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+          );
+          break;
+        case '신호 감시탑':
+          canvas.drawLine(
+            start,
+            projectile,
+            Paint()
+              ..color = const Color(0xff8affbd).withValues(alpha: .7 * fade)
+              ..strokeWidth = 1.5,
+          );
+          canvas.drawCircle(projectile, 4, Paint()..color = const Color(0xffd3ffe4));
+          break;
+        case '선로 차단기':
+          canvas.drawLine(
+            start,
+            projectile,
+            Paint()
+              ..color = const Color(0xffff9a68).withValues(alpha: .7 * fade)
+              ..strokeWidth = 3
+              ..strokeCap = StrokeCap.round,
+          );
+          canvas.drawLine(
+            projectile + const Offset(-5, -6),
+            projectile + const Offset(5, 6),
+            Paint()
+              ..color = const Color(0xffffd6a0)
+              ..strokeWidth = 2.5,
+          );
+          break;
+        default:
+          canvas.drawLine(
+            start,
+            projectile,
+            Paint()
+              ..color = signal.withValues(alpha: .48 * fade)
+              ..strokeWidth = 2
+              ..strokeCap = StrokeCap.round,
+          );
+          canvas.drawCircle(projectile, 3.5, Paint()..color = const Color(0xffefffa8));
+          break;
+      }
+
+      if (t > .78) {
+        final impact = (1 - (t - .78) / .22).clamp(0, 1);
+        canvas.drawCircle(
+          end,
+          5 + (1 - impact) * 12,
+          Paint()
+            ..color = (shot.tower == '전자기 교란기' ? const Color(0xff79e8ff) : signal)
+                .withValues(alpha: .7 * impact)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      }
     }
+    final usedLabelRects = <Rect>[];
     for (final entry in positions.entries) {
       final station = network['stations'][entry.key];
       final important = entry.key == selected() || entry.key == '반월당';
@@ -1897,11 +2048,12 @@ class DaeguGame extends FlameGame {
       if (important ||
           station['degree'] == 1 ||
           placements.containsKey(entry.key)) {
+        final labelText = placements.containsKey(entry.key)
+            ? '${entry.key} · Lv.${battle.towerLevels[placements[entry.key]] ?? 1}'
+            : entry.key;
         final painter = TextPainter(
           text: TextSpan(
-            text: placements.containsKey(entry.key)
-                ? '${entry.key} · Lv.${battle.towerLevels[placements[entry.key]] ?? 1}'
-                : entry.key,
+            text: labelText,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -1910,7 +2062,33 @@ class DaeguGame extends FlameGame {
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        final labelAt = entry.value + Offset(10, placed != null ? 10 : -20);
+        final offsets = placed != null
+            ? [
+                const Offset(10, 10),
+                Offset(-painter.width - 10, 10),
+                const Offset(10, -22),
+                Offset(-painter.width - 10, -22),
+              ]
+            : [
+                const Offset(10, -22),
+                Offset(-painter.width - 10, -22),
+                const Offset(10, 10),
+                Offset(-painter.width - 10, 10),
+              ];
+        var labelAt = entry.value + offsets.first;
+        for (final offset in offsets) {
+          final candidate = Rect.fromLTWH(
+            p.dx + offset.dx - 4,
+            p.dy + offset.dy - 2,
+            painter.width + 8,
+            painter.height + 4,
+          );
+          if (usedLabelRects.every((used) => !used.overlaps(candidate))) {
+            labelAt = p + offset;
+            usedLabelRects.add(candidate);
+            break;
+          }
+        }
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromLTWH(
