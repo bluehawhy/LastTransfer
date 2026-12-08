@@ -697,15 +697,17 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(14),
+                                padding: const EdgeInsets.all(3),
                                 decoration: BoxDecoration(
                                   color: ink,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: Icon(
-                                  towerIcon(name),
-                                  size: 30,
-                                  color: level == null ? mist : signal,
+                                child: Image.asset(
+                                  towerAssetPath(name),
+                                  width: 52,
+                                  height: 52,
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
                                 ),
                               ),
                               const SizedBox(width: 14),
@@ -857,6 +859,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   List<String> get towers => widget.progress.levels.keys.toList();
   Map<String, dynamic>? network;
   ui.Image? terrain;
+  Map<String, ui.Image> towerImages = {};
   Object? error;
   String selected = '반월당';
   String tower = towerNames.first;
@@ -877,6 +880,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   }
 
   Future<void> loadMap() async {
+    final loadedTowerImages = <String, ui.Image>{};
+    ui.Image? loadedTerrain;
     try {
       final raw = await rootBundle.loadString('design/daegu-stations.json');
       final landmarks = jsonDecode(
@@ -885,9 +890,21 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       final bytes = await rootBundle.load('prototype/daegu-terrain.png');
       final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
       final image = (await codec.getNextFrame()).image;
+      loadedTerrain = image;
       codec.dispose();
+      for (final name in towerNames) {
+        final towerBytes = await rootBundle.load(towerAssetPath(name));
+        final towerCodec = await ui.instantiateImageCodec(
+          towerBytes.buffer.asUint8List(),
+        );
+        loadedTowerImages[name] = (await towerCodec.getNextFrame()).image;
+        towerCodec.dispose();
+      }
       if (!mounted) {
-        image.dispose();
+        loadedTerrain.dispose();
+        for (final towerImage in loadedTowerImages.values) {
+          towerImage.dispose();
+        }
         return;
       }
       final data = jsonDecode(raw) as Map<String, dynamic>;
@@ -899,12 +916,14 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           onCoinsChanged: (value) => widget.progress.coins = value,
         )..coins = widget.progress.coins;
         terrain = image;
+        towerImages = loadedTowerImages;
         game = DaeguGame(
           data,
           image,
           landmarks,
           () => selected,
           battle!,
+          towerImages,
         );
       });
       watch.start();
@@ -922,6 +941,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         });
       });
     } catch (e) {
+      loadedTerrain?.dispose();
+      for (final towerImage in loadedTowerImages.values) {
+        towerImage.dispose();
+      }
       if (mounted) setState(() => error = e);
     }
   }
@@ -933,6 +956,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     watch.stop();
     transform.dispose();
     terrain?.dispose();
+    for (final towerImage in towerImages.values) {
+      towerImage.dispose();
+    }
     super.dispose();
   }
 
@@ -1116,12 +1142,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(
-                                        towerIcon(name),
-                                        color: chosen
-                                            ? signal
-                                            : mist,
-                                        size: 24,
+                                      Image.asset(
+                                        towerAssetPath(name),
+                                        width: 42,
+                                        height: 40,
+                                        fit: BoxFit.contain,
+                                        filterQuality: FilterQuality.high,
                                       ),
                                       const Spacer(),
                                       Text(
@@ -1500,12 +1526,14 @@ class DaeguGame extends FlameGame {
     this.landmarks,
     this.selected,
     this.battle,
+    this.towerImages,
   );
   final Map<String, dynamic> network;
   final ui.Image terrain;
   final List landmarks;
   final String Function() selected;
   Battle battle;
+  final Map<String, ui.Image> towerImages;
   Map<String, String> get placements => battle.placements;
   static const colors = {
     'underground': Color(0xffb293ff),
@@ -1797,63 +1825,35 @@ class DaeguGame extends FlameGame {
       if (placed != null) {
         canvas.drawOval(
           Rect.fromCenter(
-            center: p + const Offset(0, 4),
-            width: 24,
-            height: 10,
+            center: p + const Offset(0, 2),
+            width: 38,
+            height: 12,
           ),
           Paint()..color = const Color(0xaa000000),
         );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(center: p, width: 22, height: 14),
-            const Radius.circular(3),
-          ),
-          Paint()..color = const Color(0xff405e63),
-        );
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromCenter(
-              center: p + const Offset(0, -6),
-              width: 17,
-              height: 14,
-            ),
-            const Radius.circular(3),
-          ),
-          Paint()..color = const Color(0xff8dbca8),
-        );
-        if (placed == '산탄 포대') {
-          for (final x in [-4.0, 0.0, 4.0]) {
-            canvas.drawLine(
-              p + Offset(x, -9),
-              p + Offset(x, -20),
-              Paint()
-                ..color = signal
-                ..strokeWidth = 3,
-            );
-          }
-        } else if (placed == '경비 초소' || placed == '관통 포대') {
-          canvas.drawLine(
-            p + const Offset(0, -8),
-            p + const Offset(10, -20),
-            Paint()
-              ..color = signal
-              ..strokeWidth = placed == '관통 포대' ? 5 : 3,
+        final towerImage = towerImages[placed];
+        if (towerImage != null) {
+          final imageSize = Rect.fromLTWH(
+            0,
+            0,
+            towerImage.width.toDouble(),
+            towerImage.height.toDouble(),
+          );
+          final destination = Rect.fromLTWH(p.dx - 29, p.dy - 64, 58, 64);
+          canvas.drawImageRect(
+            towerImage,
+            imageSize,
+            destination,
+            Paint()..filterQuality = FilterQuality.high,
           );
         } else {
-          canvas.drawLine(
-            p + const Offset(0, -8),
-            p + const Offset(0, -23),
-            Paint()
-              ..color = signal
-              ..strokeWidth = 3,
-          );
           canvas.drawCircle(
-            p + const Offset(0, -23),
-            5,
+            p + const Offset(0, -15),
+            10,
             Paint()
               ..color = signal
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 2,
+              ..strokeWidth = 3,
           );
         }
       }

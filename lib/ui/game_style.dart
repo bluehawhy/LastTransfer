@@ -231,6 +231,16 @@ IconData towerIcon(String name) => switch (name) {
   '관통 포대' => Icons.my_location_rounded,
   _ => Icons.flare_rounded,
 };
+
+String towerAssetPath(String name) => switch (name) {
+  '경비 초소' => 'assets/towers/guard_outpost.png',
+  '산탄 포대' => 'assets/towers/shotgun_turret.png',
+  '전자기 교란기' => 'assets/towers/em_disruptor.png',
+  '신호 감시탑' => 'assets/towers/signal_watchtower.png',
+  '선로 차단기' => 'assets/towers/track_barricade.png',
+  '관통 포대' => 'assets/towers/piercing_cannon.png',
+  _ => 'assets/towers/flare_launcher.png',
+};
 String towerRole(String name) => name == '산탄 포대' ? '동시 3개체 공격' : '단일 대상 공격';
 
 class Eyebrow extends StatelessWidget {
