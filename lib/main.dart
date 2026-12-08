@@ -695,7 +695,266 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
 
   void selectAt(Offset point) {
     final station = game?.stationAt(point);
-    if (station != null) setState(() => selected = station);
+    if (station == null || paused || battle?.status != 'playing') return;
+    setState(() => selected = station);
+    showStationSheet();
+  }
+
+  Future<void> showStationSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: panel,
+      barrierColor: Colors.black.withValues(alpha: .58),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        side: BorderSide(color: line),
+      ),
+      builder: (context) => StatefulBuilder(
+        builder: (context, modalSetState) => FractionallySizedBox(
+          heightFactor: .66,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+            child: stationControls(context, modalSetState),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget stationControls(BuildContext context, StateSetter modalSetState) {
+    final stations = network!['stations'] as Map<String, dynamic>;
+    final ids = stations.keys.toList()..sort();
+    final info = stations[selected] as Map<String, dynamic>;
+    final b = battle!;
+    final ended = b.status != 'playing';
+    final canBuild = !paused && !ended && !placements.containsKey(selected) && placements.length < 12 && b.coins >= 30;
+    final buildLabel = placements.containsKey(selected)
+        ? '${placements[selected]} 배치 완료'
+        : placements.length >= 12 ? '배치 한도 도달 · 12 / 12'
+        : b.coins < 30 ? '건설 코인 부족 · 30 필요' : '이 역에 건설 · 30 코인';
+    return Container(
+      decoration: const BoxDecoration(
+        color: panel,
+        border: Border(
+          top: BorderSide(color: line),
+          left: BorderSide(color: line),
+        ),
+      ),
+      child: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: ink,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.location_on_outlined,
+                          color: signal,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              selected,
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            Text(
+                              '${(info['lines'] as List).join(' · ')}${selected == '반월당' ? ' · 방어 목표' : ''}',
+                              style: const TextStyle(
+                                color: mist,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuButton<String>(
+                        tooltip: '다른 역 선택',
+                        icon: const Icon(Icons.list_alt),
+                        initialValue: selected,
+                        itemBuilder: (_) => [
+                          for (final id in ids)
+                            PopupMenuItem(
+                              value: id,
+                              child: Text(id),
+                            ),
+                        ],
+                        onSelected: (id) {
+                          setState(() => selected = id);
+                          modalSetState(() {});
+                        },
+                      ),
+                    ],
+                  ),
+                  if (selected == '반월당')
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        '목표역 타워의 공격력은 일반역의 30%입니다.',
+                        style: TextStyle(
+                          color: danger,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      const Expanded(child: Eyebrow('배치할 타워')),
+                      Text(
+                        '${towers.length}종 사용 가능',
+                        style: const TextStyle(
+                          color: mist,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 88,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: towers.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final name = towers[index];
+                        final chosen = tower == name;
+                        return Semantics(
+                          selected: chosen,
+                          button: true,
+                          label:
+                              '$name 레벨 ${widget.progress.levels[name]}',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(
+                              8,
+                            ),
+                            onTap: () {
+                              setState(() => tower = name);
+                              modalSetState(() {});
+                            },
+                            child: Container(
+                              width: 115,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: chosen
+                                    ? signal.withValues(
+                                        alpha: .08,
+                                      )
+                                    : ink,
+                                borderRadius:
+                                    BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: chosen ? signal : line,
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        towerIcon(name),
+                                        color: chosen
+                                            ? signal
+                                            : mist,
+                                        size: 24,
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        'Lv.${widget.progress.levels[name]}',
+                                        style: const TextStyle(
+                                          color: mist,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '${towerRole(tower)} · 연결된 선로의 적을 공격',
+                    style: const TextStyle(
+                      color: mist,
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    b.message,
+                    style: const TextStyle(
+                      color: mist,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: canBuild
+                    ? () {
+                        final placed = b.place(selected, tower);
+                        if (placed) {
+                          setState(() {});
+                          Navigator.of(context).pop();
+                        }
+                      }
+                    : null,
+                icon: Icon(
+                  placements.containsKey(selected)
+                      ? Icons.check
+                      : Icons.add,
+                ),
+                label: Text(
+                  buildLabel,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -746,24 +1005,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         ),
       );
     }
-    final stations = data['stations'] as Map<String, dynamic>;
-    final ids = stations.keys.toList()..sort();
-    final info = stations[selected] as Map<String, dynamic>;
     final b = battle!;
     final ended = b.status != 'playing';
-    final canBuild =
-        !paused &&
-        !ended &&
-        !placements.containsKey(selected) &&
-        placements.length < 12 &&
-        b.coins >= 30;
-    final buildLabel = placements.containsKey(selected)
-        ? '${placements[selected]} 배치 완료'
-        : placements.length >= 12
-        ? '배치 한도 도달 · 12 / 12'
-        : b.coins < 30
-        ? '건설 코인 부족 · 30 필요'
-        : '이 역에 건설 · 30 코인';
     return Scaffold(
       appBar: AppBar(
         title: const Text('반월당 방어선'),
@@ -847,12 +1090,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               ),
             ),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide =
-                      constraints.maxWidth >= 850 ||
-                      (constraints.maxWidth >= 600 &&
-                          constraints.maxHeight < 420);
+              child: Builder(
+                builder: (context) {
                   final map = Column(
                     children: [
                       Padding(
@@ -1027,231 +1266,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       ),
                     ],
                   );
-                  final controls = Container(
-                    decoration: const BoxDecoration(
-                      color: panel,
-                      border: Border(
-                        top: BorderSide(color: line),
-                        left: BorderSide(color: line),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(9),
-                                      decoration: BoxDecoration(
-                                        color: ink,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: const Icon(
-                                        Icons.location_on_outlined,
-                                        color: signal,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            selected,
-                                            style: const TextStyle(
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w900,
-                                            ),
-                                          ),
-                                          Text(
-                                            '${(info['lines'] as List).join(' · ')}${selected == '반월당' ? ' · 방어 목표' : ''}',
-                                            style: const TextStyle(
-                                              color: mist,
-                                              fontSize: 11,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    PopupMenuButton<String>(
-                                      tooltip: '다른 역 선택',
-                                      icon: const Icon(Icons.list_alt),
-                                      initialValue: selected,
-                                      itemBuilder: (_) => [
-                                        for (final id in ids)
-                                          PopupMenuItem(
-                                            value: id,
-                                            child: Text(id),
-                                          ),
-                                      ],
-                                      onSelected: (id) =>
-                                          setState(() => selected = id),
-                                    ),
-                                  ],
-                                ),
-                                if (selected == '반월당')
-                                  const Padding(
-                                    padding: EdgeInsets.only(top: 8),
-                                    child: Text(
-                                      '목표역 타워의 공격력은 일반역의 30%입니다.',
-                                      style: TextStyle(
-                                        color: danger,
-                                        fontSize: 11,
-                                      ),
-                                    ),
-                                  ),
-                                const SizedBox(height: 14),
-                                Row(
-                                  children: [
-                                    const Expanded(child: Eyebrow('배치할 타워')),
-                                    Text(
-                                      '${towers.length}종 사용 가능',
-                                      style: const TextStyle(
-                                        color: mist,
-                                        fontSize: 10,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                                SizedBox(
-                                  height: 88,
-                                  child: ListView.separated(
-                                    scrollDirection: Axis.horizontal,
-                                    itemCount: towers.length,
-                                    separatorBuilder: (_, _) =>
-                                        const SizedBox(width: 8),
-                                    itemBuilder: (context, index) {
-                                      final name = towers[index];
-                                      final chosen = tower == name;
-                                      return Semantics(
-                                        selected: chosen,
-                                        button: true,
-                                        label:
-                                            '$name 레벨 ${widget.progress.levels[name]}',
-                                        child: InkWell(
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          onTap: () =>
-                                              setState(() => tower = name),
-                                          child: Container(
-                                            width: 115,
-                                            padding: const EdgeInsets.all(10),
-                                            decoration: BoxDecoration(
-                                              color: chosen
-                                                  ? signal.withValues(
-                                                      alpha: .08,
-                                                    )
-                                                  : ink,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: chosen ? signal : line,
-                                              ),
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Icon(
-                                                      towerIcon(name),
-                                                      color: chosen
-                                                          ? signal
-                                                          : mist,
-                                                      size: 24,
-                                                    ),
-                                                    const Spacer(),
-                                                    Text(
-                                                      'Lv.${widget.progress.levels[name]}',
-                                                      style: const TextStyle(
-                                                        color: mist,
-                                                        fontSize: 10,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const Spacer(),
-                                                Text(
-                                                  name,
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.w800,
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  '${towerRole(tower)} · 연결된 선로의 적을 공격',
-                                  style: const TextStyle(
-                                    color: mist,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  b.message,
-                                  style: const TextStyle(
-                                    color: mist,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: FilledButton.icon(
-                              onPressed: canBuild
-                                  ? () =>
-                                        setState(() => b.place(selected, tower))
-                                  : null,
-                              icon: Icon(
-                                placements.containsKey(selected)
-                                    ? Icons.check
-                                    : Icons.add,
-                              ),
-                              label: Text(
-                                buildLabel,
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                  return wide
-                      ? Row(
-                          children: [
-                            Expanded(child: map),
-                            SizedBox(width: 340, child: controls),
-                          ],
-                        )
-                      : Column(
-                          children: [
-                            Expanded(flex: 6, child: map),
-                            Expanded(flex: 5, child: controls),
-                          ],
-                        );
+                  return map;
                 },
               ),
             ),
