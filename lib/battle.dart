@@ -74,10 +74,10 @@ class Battle {
   bool get bossSpawned => bossDeadline != null;
   int get activeZombieCount => zombies.where((zombie) => zombie.hp > 0).length;
   double get bossTimeRemaining =>
-      math.max(0, (bossDeadline ?? elapsed) - elapsed);
+      math.max(0.0, (bossDeadline ?? elapsed) - elapsed);
   double get nextBossIn => bossesSpawned >= bossSpawnTimes.length
       ? 0
-      : math.max(0, bossSpawnTimes[bossesSpawned] - elapsed);
+      : math.max(0.0, bossSpawnTimes[bossesSpawned] - elapsed);
 
   String status = 'playing';
   String message = '역을 선택해 타워를 건설하세요.';
@@ -277,7 +277,7 @@ class Battle {
             shots.add(BattleShot(entry.key, zombie, entry.value));
             final level = towerLevels[entry.value] ?? 1;
             zombie.hp -=
-                (1 + (level - 1) * .25) * (entry.key == '반월당' ? .3 : 1);
+                (1 + (level - 1) * .25) *\n                (1 + towerDamageBonus) *\n                (entry.key == '반월당' ? .3 : 1);
           }
         }
         final killed = zombies.where((z) => z.hp <= 0).toList();
