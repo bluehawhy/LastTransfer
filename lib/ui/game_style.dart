@@ -23,6 +23,14 @@ class StageEnvironment {
   final String railType;
   final String description;
   final String image;
+  final List<StageMission> missions;
+}
+
+class StageMission {
+  const StageMission(this.name, this.objective);
+
+  final String name;
+  final String objective;
 }
 
 StageEnvironment stageEnvironment(int stage) {
@@ -34,6 +42,18 @@ StageEnvironment stageEnvironment(int stage) {
       railType: '지상 선로',
       description: '폐허가 된 도심을 가로질러 반월당으로 이어지는 방어 구간.',
       image: 'assets/stages/city_approach.webp',
+      missions: [
+        StageMission('첫 신호', '반월당으로 이어지는 첫 선로를 확보하세요.'),
+        StageMission('도심 진입로', '도심 외곽에서 들어오는 감염체를 막으세요.'),
+        StageMission('폐쇄 상가', '상가 앞 교차 구간의 방어 지점을 정하세요.'),
+        StageMission('신호기 복구', '끊긴 신호 구간을 지키며 방어선을 넓히세요.'),
+        StageMission('교차 선로', '양쪽 유입 경로를 살피고 역을 방어하세요.'),
+        StageMission('대피 통로', '대피로로 향하는 선로를 끝까지 지키세요.'),
+        StageMission('관제실 외곽', '관제 시설 주변의 연결 역을 방어하세요.'),
+        StageMission('무너진 분기점', '붕괴된 분기점에 몰려드는 무리를 저지하세요.'),
+        StageMission('반월당 전초', '목표역 직전의 마지막 방어 지점을 확보하세요.'),
+        StageMission('반월당 방어전', '도심 구역의 마지막 웨이브를 버티세요.'),
+      ],
     ),
     1 => const StageEnvironment(
       name: '폐쇄된 지하 통로',
@@ -41,6 +61,18 @@ StageEnvironment stageEnvironment(int stage) {
       railType: '지하 터널',
       description: '정전된 환승 통로와 굽은 터널에서 감염체의 기습을 막아내세요.',
       image: 'assets/stages/underground_tunnel.webp',
+      missions: [
+        StageMission('정전 승강장', '불이 꺼진 승강장에서 방어선을 세우세요.'),
+        StageMission('침수 터널', '침수 구간을 따라 들어오는 감염체를 저지하세요.'),
+        StageMission('환승 복도', '교차 통로를 지나 목표역으로 향하는 경로를 지키세요.'),
+        StageMission('비상 통로', '비상 출구로 이어지는 선로의 유입을 막으세요.'),
+        StageMission('신호실 접근', '신호실로 이어지는 터널 입구를 방어하세요.'),
+        StageMission('끊긴 전력선', '정전된 구간에서 타워 배치 지점을 확보하세요.'),
+        StageMission('중앙 환승부', '여러 방향에서 합류하는 감염체를 막으세요.'),
+        StageMission('봉쇄 게이트', '폐쇄 게이트 앞 방어 구역을 사수하세요.'),
+        StageMission('마지막 승강장', '터널을 빠져나오는 마지막 유입을 막으세요.'),
+        StageMission('터널 수문장', '지하 구역의 마지막 웨이브를 버티세요.'),
+      ],
     ),
     2 => const StageEnvironment(
       name: '부서진 고가교',
@@ -48,6 +80,18 @@ StageEnvironment stageEnvironment(int stage) {
       railType: '고가 선로',
       description: '끊어진 교각과 고가 선로를 따라 몰려오는 무리를 저지하세요.',
       image: 'assets/stages/elevated_bridge.webp',
+      missions: [
+        StageMission('고가 진입로', '도심 상부선의 진입 구간을 확보하세요.'),
+        StageMission('첫 번째 교각', '교각 아래에서 이어지는 선로를 방어하세요.'),
+        StageMission('전력 구간', '전력 시설 주변의 방어 지점을 지키세요.'),
+        StageMission('상부 환승로', '고가 환승로로 합류하는 경로를 저지하세요.'),
+        StageMission('붕괴 교량', '무너진 교량의 남은 선로를 사수하세요.'),
+        StageMission('옥상 연결선', '건물 사이로 이어진 상부 선로를 지키세요.'),
+        StageMission('신호탑 접근', '신호탑 앞에 도달하는 감염체를 막으세요.'),
+        StageMission('우회 교각', '우회 구간에서 양쪽 유입을 차단하세요.'),
+        StageMission('도심 끝선', '고가선의 끝에서 목표역 방어를 준비하세요.'),
+        StageMission('고가의 포식자', '상부 구역의 마지막 웨이브를 버티세요.'),
+      ],
     ),
     _ => const StageEnvironment(
       name: '마지막 차량기지',
@@ -55,9 +99,31 @@ StageEnvironment stageEnvironment(int stage) {
       railType: '입환 선로',
       description: '갈라지는 정비 선로를 끝까지 지키고 최종 웨이브를 버티세요.',
       image: 'assets/stages/rail_depot.webp',
+      missions: [
+        StageMission('기지 외곽', '차량기지로 이어지는 입환선을 확보하세요.'),
+        StageMission('분기기 확보', '여러 갈래로 나뉘는 선로를 방어하세요.'),
+        StageMission('정비창 진입', '정비창 입구로 몰려드는 감염체를 저지하세요.'),
+        StageMission('유치선 통로', '차량이 멈춘 유치선 주변을 사수하세요.'),
+        StageMission('견인 차량', '고립된 열차 주변의 방어 지점을 지키세요.'),
+        StageMission('후면 작업선', '정비창 뒤편 선로의 유입 경로를 막으세요.'),
+        StageMission('변전소 접근', '기지 전력 시설로 이어지는 경로를 방어하세요.'),
+        StageMission('폐차장', '폐차장 사이의 선로를 따라 방어선을 유지하세요.'),
+        StageMission('출고선 방어', '마지막 출고선으로 들어오는 무리를 막으세요.'),
+        StageMission('차량기지 군체', '차량기지 구역의 마지막 웨이브를 버티세요.'),
+      ],
     ),
   };
 }
+
+StageMission stageMission(int stage) {
+  final environment = stageEnvironment(stage);
+  final step = (stage - 1) % 10;
+  return environment.missions[step];
+}
+
+int stageSector(int stage) => ((stage - 1) % 40) ~/ 10 + 1;
+int stageSectorStep(int stage) => (stage - 1) % 10 + 1;
+int stageCampaign(int stage) => (stage - 1) ~/ 40 + 1;
 
 class StageBackdrop extends StatelessWidget {
   const StageBackdrop({

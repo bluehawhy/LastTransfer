@@ -137,6 +137,14 @@ class _MainMenuState extends State<MainMenu> {
           icon: Icons.toll_rounded,
           value: '${widget.progress.coins}',
         ),
+        const SizedBox(width: 6),
+        const Tooltip(
+          message: '타워 보급 수',
+          child: ResourceChip(
+            icon: Icons.precision_manufacturing_outlined,
+            value: '10/10',
+          ),
+        ),
         IconButton(
           onPressed: () => open(SettingsScreen(progress: widget.progress)),
           tooltip: '설정',
@@ -242,41 +250,51 @@ class _MainMenuState extends State<MainMenu> {
               ),
             ),
             const SizedBox(height: 14),
-            GamePanel(
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.precision_manufacturing_outlined,
-                    color: signal,
-                    size: 32,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            Semantics(
+              button: true,
+              label: '타워 무기고 열기',
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => open(UpgradeScreen(progress: widget.progress)),
+                  child: GamePanel(
+                    child: Row(
                       children: [
-                        const Text(
-                          '타워 무기고',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                        const Icon(
+                          Icons.precision_manufacturing_outlined,
+                          color: signal,
+                          size: 32,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                '타워 무기고',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                '${widget.progress.levels.length} / 7종 해금 · 방어 전력 강화',
+                                style: const TextStyle(
+                                  color: mist,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          '${widget.progress.levels.length} / 7종 해금 · 방어 전력 강화',
-                          style: const TextStyle(color: mist, fontSize: 12),
-                        ),
+                        const Icon(Icons.arrow_forward, color: mist),
                       ],
                     ),
                   ),
-                  IconButton(
-                    onPressed: () =>
-                        open(UpgradeScreen(progress: widget.progress)),
-                    tooltip: '타워 무기고',
-                    icon: const Icon(Icons.arrow_forward),
-                  ),
-                ],
+                ),
               ),
             ),
               ],
@@ -357,6 +375,7 @@ class _StageScreenState extends State<StageScreen> {
                       final available = number == progress.stage;
                       return _StageOperationCard(
                         stage: number,
+                        currentStage: progress.stage,
                         available: available,
                         completed: number < progress.stage,
                         onEnter: () async {
@@ -404,12 +423,14 @@ class _StageScreenState extends State<StageScreen> {
 class _StageOperationCard extends StatelessWidget {
   const _StageOperationCard({
     required this.stage,
+    required this.currentStage,
     required this.available,
     required this.completed,
     required this.onEnter,
   });
 
   final int stage;
+  final int currentStage;
   final bool available;
   final bool completed;
   final VoidCallback onEnter;
@@ -417,6 +438,10 @@ class _StageOperationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final environment = stageEnvironment(stage);
+    final mission = stageMission(stage);
+    const difficultyNames = ['노멀', '중급', '고급', '하드코어'];
+    final campaign = stageCampaign(stage);
+    final sectorStart = ((stage - 1) ~/ 10) * 10 + 1;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       child: ClipRRect(
@@ -489,14 +514,56 @@ class _StageOperationCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Text(
+                          '구역 ${stageSector(stage)} / 4',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              for (var step = 0; step < 10; step++)
+                                Expanded(
+                                  child: Container(
+                                    height: 3,
+                                    margin: const EdgeInsets.only(right: 3),
+                                    decoration: BoxDecoration(
+                                      color: sectorStart + step < currentStage
+                                          ? signal
+                                          : line.withValues(alpha: .9),
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          '${stageSectorStep(stage).toString().padLeft(2, '0')} / 10',
+                          style: const TextStyle(
+                            color: mist,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                     const Spacer(),
                     Eyebrow(
-                      'DAEGU  /  OPERATION ${stage.toString().padLeft(2, '0')}',
+                      'CAMPAIGN $campaign / ${difficultyNames[campaign - 1]}  ·  OPERATION ${stage.toString().padLeft(2, '0')}',
                       color: available ? signal : mist,
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      environment.name,
+                      mission.name,
                       style: const TextStyle(
                         fontSize: 30,
                         height: 1.05,
@@ -505,9 +572,19 @@ class _StageOperationCard extends StatelessWidget {
                         shadows: [Shadow(color: Colors.black87, blurRadius: 14)],
                       ),
                     ),
+                    const SizedBox(height: 5),
+                    Text(
+                      environment.name,
+                      style: const TextStyle(
+                        color: signal,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: .5,
+                      ),
+                    ),
                     const SizedBox(height: 9),
                     Text(
-                      environment.description,
+                      mission.objective,
                       style: const TextStyle(
                         color: Color(0xffd2dcdd),
                         fontSize: 13,
