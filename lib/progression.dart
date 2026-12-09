@@ -13,6 +13,7 @@ class Progression {
   int coins = 120;
   final levels = <String, int>{towerNames[0]: 1, towerNames[1]: 1};
   bool sound = true;
+  bool hasSeenBattleGuide = false;
   int get unlockCost => 100;
   int upgradeCost(String name) => (levels[name] ?? 0) * 50;
 
