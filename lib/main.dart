@@ -2300,7 +2300,7 @@ class DaeguGame extends FlameGame {
         final gap = 8 / renderScale;
         final offsets = <Offset>[
           if (placed != null)
-            Offset(-painter.width / 2, -80 - painter.height - gap),
+            Offset(-painter.width / 2, -64 - painter.height - gap),
           if (isSelected || placed != null)
             Offset(markerRadius + gap, -painter.height / 2),
           Offset(-painter.width - markerRadius - gap, -painter.height / 2),
