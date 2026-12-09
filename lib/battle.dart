@@ -66,7 +66,8 @@ class Battle {
   double elapsed = 0;
   double _nextSpawn = 1;
   double _attackTimer = 0;
-  static const zombieLimit = 30;
+  static const zombieLimit = 50;
+  static const zombieSpawnInterval = 2.0;
   static const bossTimeLimit = 25.0;
   static const bossSpawnTimes = <double>[25, 50, 75, 100];
   int bossesSpawned = 0;
@@ -246,7 +247,7 @@ class Battle {
       }
       shots.removeWhere((shot) => shot.remaining <= 0);
       if (elapsed >= _nextSpawn && _nextSpawn < duration) {
-        final spawnIndex = ((_nextSpawn - 1) ~/ 3);
+        final spawnIndex = ((_nextSpawn - 1) / zombieSpawnInterval).floor();
         final index = spawnIndex % origins.length;
         final path = pathFrom(origins[index]);
         if (path.last == '반월당') {
@@ -255,7 +256,7 @@ class Battle {
               : ZombieKind.commuter;
           zombies.add(Zombie(path, kind: kind));
         }
-        _nextSpawn += 3;
+        _nextSpawn += zombieSpawnInterval;
       }
       if (bossesSpawned < bossSpawnTimes.length &&
           elapsed >= bossSpawnTimes[bossesSpawned]) {
@@ -305,9 +306,9 @@ class Battle {
         zombies.removeWhere((z) => z.hp <= 0);
       }
       for (final zombie in zombies) {
-        var movement = (zombie.boss ? .2 : .5) * step;
+        var movement = (zombie.boss ? .14 : .35) * step;
         while (movement > 0 && zombie.edge < zombie.path.length - 1) {
-          final speed = isUnderground(zombie) && zombie.crawler ? 1.5 : 1.0;
+          final speed = isUnderground(zombie) && zombie.crawler ? 1.25 : 1.0;
           final scaledMovement = movement * speed;
           final length = distance(
             zombie.path[zombie.edge],
