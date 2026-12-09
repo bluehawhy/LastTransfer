@@ -283,29 +283,6 @@ class DaeguMapGeometry {
       metric.getTangentForOffset(offset)?.position ??
       const Offset(mapWidth / 2, mapHeight / 2);
 
-  static double _edgeKeyedDistanceKm(
-    Map<String, dynamic> stations,
-    String a,
-    String b,
-  ) {
-    final first = stations[a] as Map<String, dynamic>;
-    final second = stations[b] as Map<String, dynamic>;
-    final lat1 = (first['lat'] as num).toDouble() * math.pi / 180;
-    final lat2 = (second['lat'] as num).toDouble() * math.pi / 180;
-    final deltaLat = lat2 - lat1;
-    final deltaLon =
-        ((second['lon'] as num).toDouble() -
-            (first['lon'] as num).toDouble()) *
-        math.pi /
-        180;
-    final haversine =
-        math.pow(math.sin(deltaLat / 2), 2) +
-        math.cos(lat1) *
-            math.cos(lat2) *
-            math.pow(math.sin(deltaLon / 2), 2);
-    return 12742 * math.asin(math.sqrt(haversine));
-  }
-
   static String _edgeKey(String a, String b) =>
       a.compareTo(b) <= 0 ? '$a|$b' : '$b|$a';
 }
