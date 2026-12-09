@@ -15,6 +15,8 @@ class Zombie {
   bool get crawler => kind == ZombieKind.crawler;
   double hp;
   final double maxHp;
+  String? attackingTower;
+  double towerAttackTimer = 0;
 }
 
 enum ZombieKind { commuter, crawler, boss }
@@ -59,6 +61,7 @@ class Battle {
   final zombies = <Zombie>[];
   final shots = <BattleShot>[];
   final placements = <String, String>{};
+  final towerHealth = <String, double>{};
   int coins = 120;
   final double duration;
   final Map<String, int> towerLevels;
@@ -68,7 +71,9 @@ class Battle {
   double _attackTimer = 0;
   static const zombieLimit = 50;
   static const zombieSpawnInterval = 2.0;
-  static const bossTimeLimit = 25.0;
+  static const bossTimeLimit = 40.0;
+  static const towerMaxHealth = 100.0;
+  static const towerAttackInterval = 1.0;
   static const bossSpawnTimes = <double>[25, 50, 75, 100];
   int bossesSpawned = 0;
   int bossesDefeated = 0;
@@ -222,6 +227,7 @@ class Battle {
       return false;
     }
     placements[station] = type;
+    towerHealth[station] = towerMaxHealth;
     coins -= 30;
     onCoinsChanged?.call(coins);
     message = '$station에 $type 배치';
@@ -269,7 +275,8 @@ class Battle {
         }
         bossesSpawned++;
         bossDeadline = bossSpawnTimes[bossesSpawned - 1] + bossTimeLimit;
-        message = '보스 $bossesSpawned/4 출현! 25초 안에 처치하세요.';
+        message =
+            '보스 $bossesSpawned/4 출현! ${bossTimeLimit.ceil()}초 안에 처치하세요.';
       }
       _attackTimer += step;
       if (_attackTimer >= 1) {
@@ -306,6 +313,41 @@ class Battle {
         zombies.removeWhere((z) => z.hp <= 0);
       }
       for (final zombie in zombies) {
+        final targetStation = zombie.attackingTower;
+        if (targetStation != null) {
+          final targetHealth = towerHealth[targetStation];
+          if (placements.containsKey(targetStation) &&
+              targetHealth != null &&
+              targetHealth > 0) {
+            zombie.towerAttackTimer += step;
+            while (zombie.towerAttackTimer >= towerAttackInterval) {
+              zombie.towerAttackTimer -= towerAttackInterval;
+              final damage = zombie.boss ? 25.0 : zombie.crawler ? 8.0 : 10.0;
+              final remaining = (towerHealth[targetStation] ?? 0) - damage;
+              if (remaining <= 0) {
+                final destroyedTower = placements.remove(targetStation);
+                towerHealth.remove(targetStation);
+                zombie.attackingTower = null;
+                zombie.towerAttackTimer = 0;
+                message = '$targetStation의 $destroyedTower가 파괴되었습니다.';
+                break;
+              }
+              towerHealth[targetStation] = remaining;
+            }
+            if (zombie.attackingTower != null) continue;
+          } else {
+            zombie.attackingTower = null;
+            zombie.towerAttackTimer = 0;
+          }
+        }
+
+        final currentStation = zombie.path[zombie.edge];
+        if (zombie.progress <= 0 && placements.containsKey(currentStation)) {
+          zombie.attackingTower = currentStation;
+          zombie.towerAttackTimer = 0;
+          continue;
+        }
+
         var movement = (zombie.boss ? .14 : .35) * step;
         while (movement > 0 && zombie.edge < zombie.path.length - 1) {
           final speed = isUnderground(zombie) && zombie.crawler ? 1.25 : 1.0;
@@ -322,6 +364,12 @@ class Battle {
           movement -= remaining / speed;
           zombie.edge++;
           zombie.progress = 0;
+          final nextStation = zombie.path[zombie.edge];
+          if (placements.containsKey(nextStation)) {
+            zombie.attackingTower = nextStation;
+            zombie.towerAttackTimer = 0;
+            break;
+          }
         }
       }
       final arrived = zombies
