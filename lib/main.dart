@@ -16,6 +16,14 @@ import 'package:flame/game.dart' hide Matrix4;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+const _appCommitSha = String.fromEnvironment(
+  'APP_COMMIT_SHA',
+  defaultValue: 'local',
+);
+
+String get _buildLabel =>
+    '빌드 ${_appCommitSha.length > 7 ? _appCommitSha.substring(0, 7) : _appCommitSha}';
+
 void main() => runApp(const LastTransferApp());
 
 class LastTransferApp extends StatelessWidget {
@@ -1516,6 +1524,26 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: const Text('반월당 방어선'),
         actions: [
+          Tooltip(
+            message: '빌드 ID: $_appCommitSha',
+            child: Container(
+              margin: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
+              decoration: BoxDecoration(
+                color: panel,
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(color: line),
+              ),
+              child: Text(
+                _buildLabel,
+                style: const TextStyle(
+                  color: mist,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
           ResourceChip(icon: Icons.toll_rounded, value: '${b.coins}'),
           IconButton(
             onPressed: ended ? null : () => setState(() => paused = !paused),
