@@ -136,6 +136,7 @@ class Battle {
   }
 
   bool _segmentInRange(String station, Zombie zombie, int range) {
+    if (zombie.attackingTower == station) return true;
     if (zombie.edge + 1 >= zombie.path.length) return false;
     final hops = _stationHops(station);
     final a = hops[zombie.path[zombie.edge]] ?? 999;
@@ -373,11 +374,16 @@ class Battle {
         }
       }
       final arrived = zombies
-          .where((z) => z.edge == z.path.length - 1)
+          .where(
+            (z) =>
+                z.edge == z.path.length - 1 && z.attackingTower == null,
+          )
           .toList();
       if (arrived.any((z) => z.boss)) lives = 0;
       lives -= arrived.where((z) => !z.boss).length;
-      zombies.removeWhere((z) => z.edge == z.path.length - 1);
+      zombies.removeWhere(
+        (z) => z.edge == z.path.length - 1 && z.attackingTower == null,
+      );
       _checkEndState();
     }
   }
