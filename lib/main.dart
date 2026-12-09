@@ -2329,7 +2329,7 @@ class DaeguGame extends FlameGame {
         final gap = 8 / renderScale;
         final offsets = <Offset>[
           if (placed != null)
-            Offset(-painter.width / 2, -64 - painter.height - gap),
+            Offset(-painter.width / 2, -58 - painter.height - gap),
           if (isSelected || placed != null)
             Offset(markerRadius + gap, -painter.height / 2),
           Offset(-painter.width - markerRadius - gap, -painter.height / 2),
@@ -2371,7 +2371,7 @@ class DaeguGame extends FlameGame {
         }
         if (labelAt != null && labelRect != null) {
           usedLabelRects.add(labelRect);
-          final leaderStart = placed != null ? p + const Offset(0, -64) : p;
+          final leaderStart = placed != null ? p + const Offset(0, -58) : p;
           final leaderEnd = Offset(
             leaderStart.dx
                 .clamp(labelRect.left, labelRect.right)
