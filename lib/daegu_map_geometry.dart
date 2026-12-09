@@ -167,7 +167,7 @@ class DaeguMapGeometry {
     bool selected = false,
     bool towerPlaced = false,
   }) {
-    if (selected || towerPlaced || zoom >= 2) return true;
+    if (selected || towerPlaced || zoom >= 3) return true;
     final value = network['stations'][station] as Map<String, dynamic>;
     final lines = value['lines'] as List;
     return lines.length > 1 || value['degree'] == 1;
@@ -238,12 +238,11 @@ class DaeguMapGeometry {
         2;
     final width = bounds[2] - bounds[0];
     final height = bounds[3] - bounds[1];
-    final scale = math.min(mapWidth / width, mapHeight / height);
-    final offsetX = (mapWidth - width * scale) / 2;
-    final offsetY = (mapHeight - height * scale) / 2;
+    // The background is rendered with BoxFit.fill, so project stations into
+    // the same complete viewBox instead of keeping letterboxed map bounds.
     return Offset(
-      offsetX + (x - bounds[0]) * scale,
-      offsetY + (y - bounds[1]) * scale,
+      (x - bounds[0]) * mapWidth / width,
+      (y - bounds[1]) * mapHeight / height,
     );
   }
 
