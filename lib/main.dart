@@ -992,6 +992,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   Map<String, dynamic>? network;
   Map<String, ui.Image> towerImages = {};
   Map<String, ui.Image> zombieImages = {};
+  ui.Image? backgroundImage;
   Object? error;
   String selected = '반월당';
   String tower = towerNames.first;
@@ -1016,8 +1017,15 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   Future<void> loadMap() async {
     final loadedTowerImages = <String, ui.Image>{};
     final loadedZombieImages = <String, ui.Image>{};
+    ui.Image? loadedBackgroundImage;
     try {
       final raw = await rootBundle.loadString('design/daegu-stations.json');
+      final mapBytes = await rootBundle.load('assets/maps/daegu/background.png');
+      final mapCodec = await ui.instantiateImageCodec(
+        mapBytes.buffer.asUint8List(),
+      );
+      loadedBackgroundImage = (await mapCodec.getNextFrame()).image;
+      mapCodec.dispose();
       for (final name in towerNames) {
         final towerBytes = await rootBundle.load(towerAssetPath(name));
         final towerCodec = await ui.instantiateImageCodec(
@@ -1035,6 +1043,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         zombieCodec.dispose();
       }
       if (!mounted) {
+        loadedBackgroundImage?.dispose();
         for (final towerImage in loadedTowerImages.values) {
           towerImage.dispose();
         }
@@ -1055,9 +1064,11 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         )..coins = widget.progress.coins;
         towerImages = loadedTowerImages;
         zombieImages = loadedZombieImages;
+        backgroundImage = loadedBackgroundImage;
         game = DaeguGame(
           data,
           geometry,
+          loadedBackgroundImage!,
           () => selected,
           () => transform.value.getMaxScaleOnAxis(),
           battle!,
@@ -1087,6 +1098,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         if (openReward) _showBossRewardDialog();
       });
     } catch (e) {
+      loadedBackgroundImage?.dispose();
       for (final towerImage in loadedTowerImages.values) {
         towerImage.dispose();
       }
@@ -1109,6 +1121,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     for (final zombieImage in zombieImages.values) {
       zombieImage.dispose();
     }
+    backgroundImage?.dispose();
     super.dispose();
   }
 
@@ -1647,10 +1660,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [
-                                          Image.asset(
-                                            'assets/maps/daegu/background.png',
-                                            fit: BoxFit.fill,
-                                          ),
                                           LayoutBuilder(
                                             builder: (context, box) =>
                                                 GestureDetector(
@@ -1776,6 +1785,7 @@ class DaeguGame extends FlameGame {
   DaeguGame(
     this.network,
     this.geometry,
+    this.backgroundImage,
     this.selected,
     this.zoomScale,
     this.battle,
@@ -1794,6 +1804,7 @@ class DaeguGame extends FlameGame {
 
   final Map<String, dynamic> network;
   final DaeguMapGeometry geometry;
+  final ui.Image backgroundImage;
   final String Function() selected;
   final double Function() zoomScale;
   Battle battle;
@@ -1813,6 +1824,17 @@ class DaeguGame extends FlameGame {
     super.render(canvas);
     canvas.save();
     canvas.scale(size.x / mapWidth, size.y / mapHeight);
+    canvas.drawImageRect(
+      backgroundImage,
+      Rect.fromLTWH(
+        0,
+        0,
+        backgroundImage.width.toDouble(),
+        backgroundImage.height.toDouble(),
+      ),
+      const Rect.fromLTWH(0, 0, mapWidth, mapHeight),
+      Paint()..filterQuality = FilterQuality.high,
+    );
     for (final entry in geometry.routePaths.entries) {
       final color = routeColors[entry.key]!;
       canvas.drawPath(
