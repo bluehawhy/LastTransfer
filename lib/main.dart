@@ -149,10 +149,10 @@ class _MainMenuState extends State<MainMenu> {
         ),
         const SizedBox(width: 6),
         const Tooltip(
-          message: '타워 보급 수',
+          message: '작전 중 배치할 수 있는 타워 최대 수',
           child: ResourceChip(
             icon: Icons.precision_manufacturing_outlined,
-            value: '10/10',
+            value: '최대 12기',
           ),
         ),
         IconButton(
@@ -964,7 +964,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text('개발 버전', style: TextStyle(fontWeight: FontWeight.w800)),
                   SizedBox(height: 10),
                   Text(
-                    '진행 상황은 앱 종료 시 초기화됩니다.\n현재 대구 지도에서 방어 작전을 플레이할 수 있습니다.',
+                    '진행 상황은 앱 종료 시 초기화됩니다.\n현재 대구 지도에서 방어 작전을 플레이할 수 있습니다.\n$_buildLabel',
                     style: TextStyle(color: mist, height: 1.7),
                   ),
                 ],
@@ -1085,6 +1085,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         );
       });
       watch.start();
+      if (!widget.progress.hasSeenBattleGuide) {
+        paused = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_showBattleGuide(firstRun: true));
+        });
+      }
       ticker = Timer.periodic(const Duration(milliseconds: 100), (_) {
         if (!mounted || battle == null) return;
         final now = watch.elapsedMilliseconds;
@@ -1132,6 +1138,135 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     backgroundImage?.dispose();
     super.dispose();
   }
+
+  Future<void> _showBattleGuide({bool firstRun = false}) async {
+    final wasPaused = paused;
+    if (!firstRun && battle?.status == 'playing') {
+      setState(() => paused = true);
+    }
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: !firstRun,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: panel,
+        title: Row(
+          children: [
+            const Icon(Icons.route_rounded, color: signal),
+            const SizedBox(width: 10),
+            Text(firstRun ? '첫 작전 안내' : '게임 방법'),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                '실시간으로 진행되는 방어 작전입니다. 준비하는 동안에는 오른쪽 위 일시정지 버튼을 눌러 멈출 수 있어요.',
+                style: TextStyle(color: mist, height: 1.5),
+              ),
+              const SizedBox(height: 18),
+              _battleGuideStep(
+                1,
+                '역을 눌러 선택',
+                '지도에서 역 표식을 누르면 역 정보와 건설 가능한 타워가 열립니다.',
+              ),
+              const SizedBox(height: 14),
+              _battleGuideStep(
+                2,
+                '타워를 고르고 건설',
+                '사용할 타워를 선택한 뒤 30코인으로 건설하세요. 시작 코인 120으로 네 기까지 지을 수 있습니다.',
+              ),
+              const SizedBox(height: 14),
+              _battleGuideStep(
+                3,
+                '반월당 방어',
+                '감염체가 목표역에 도착하면 내구도가 줄어듭니다. 두 손가락으로 확대하고, 보스 출현 전 방어선을 준비하세요.',
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: ink,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: line),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline_rounded, color: signal, size: 18),
+                    SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        '한 역에 타워 한 기 · 작전당 최대 12기 · 보스는 25초마다 출현',
+                        style: TextStyle(fontSize: 12, height: 1.4),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              icon: Icon(
+                firstRun ? Icons.play_arrow_rounded : Icons.check_rounded,
+              ),
+              label: Text(firstRun ? '작전 시작' : '확인'),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    widget.progress.hasSeenBattleGuide = true;
+    setState(() => paused = firstRun ? false : wasPaused);
+  }
+
+  Widget _battleGuideStep(int number, String title, String description) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 27,
+            height: 27,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: signal.withValues(alpha: .14),
+              border: Border.all(color: signal.withValues(alpha: .6)),
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              '$number',
+              style: const TextStyle(
+                color: signal,
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  description,
+                  style: const TextStyle(color: mist, fontSize: 12, height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
 
   Future<void> _showBossRewardDialog() async {
     final b = battle!;
@@ -1524,25 +1659,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: const Text('반월당 방어선'),
         actions: [
-          Tooltip(
-            message: '빌드 ID: $_appCommitSha',
-            child: Container(
-              margin: const EdgeInsets.only(right: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
-              decoration: BoxDecoration(
-                color: panel,
-                borderRadius: BorderRadius.circular(7),
-                border: Border.all(color: line),
-              ),
-              child: Text(
-                _buildLabel,
-                style: const TextStyle(
-                  color: mist,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+          IconButton(
+            onPressed: ended ? null : () => _showBattleGuide(),
+            tooltip: '게임 방법',
+            icon: const Icon(Icons.help_outline_rounded),
           ),
           ResourceChip(icon: Icons.toll_rounded, value: '${b.coins}'),
           IconButton(
@@ -1792,7 +1912,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 5),
                         child: Text(
-                          '역을 눌러 선택 · 두 손가락으로 확대  |  © OpenStreetMap contributors',
+                          '역을 눌러 타워 건설 · 두 손가락으로 확대 · ? 도움말',
                           style: TextStyle(fontSize: 9, color: mist),
                         ),
                       ),
