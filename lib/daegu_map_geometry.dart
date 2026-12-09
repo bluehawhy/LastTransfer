@@ -167,7 +167,7 @@ class DaeguMapGeometry {
     bool selected = false,
     bool towerPlaced = false,
   }) {
-    if (selected || towerPlaced || zoom >= 3) return true;
+    if (selected || towerPlaced || zoom >= 6.5) return true;
     final value = network['stations'][station] as Map<String, dynamic>;
     final lines = value['lines'] as List;
     return lines.length > 1 || value['degree'] == 1;
