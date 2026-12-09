@@ -91,7 +91,7 @@ class DaeguMapGeometry {
 
         var totalKm = 0.0;
         for (var i = startIndex; i < endIndex; i++) {
-          totalKm += _distanceKm(stations, nodes[i].name, nodes[i + 1].name);
+          totalKm += _edgeKeyedDistanceKm(stations, nodes[i].name, nodes[i + 1].name);
         }
         var traversedKm = 0.0;
         for (var i = startIndex; i <= endIndex; i++) {
@@ -111,7 +111,7 @@ class DaeguMapGeometry {
           stationOffsets[node.name] = pathOffset;
           stationPoints[node.name] = point;
           if (i < endIndex) {
-            traversedKm += _distanceKm(
+            traversedKm += _edgeKeyedDistanceKm(
               stations,
               nodes[i].name,
               nodes[i + 1].name,
@@ -265,6 +265,7 @@ class DaeguMapGeometry {
         ..cubicTo(855, 676, 917, 687, 965, 705)
         ..cubicTo(1013, 723, 1102, 705, 1146, 718)
         ..cubicTo(1190, 731, 1205, 706, 1201, 717)
+        ..cubicTo(1197, 728, 1276, 732, 1284, 738)
         ..cubicTo(1292, 744, 1384, 797, 1415, 794)
         ..cubicTo(1446, 791, 1468, 821, 1486, 837),
       anchors: {
