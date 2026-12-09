@@ -1,8 +1,12 @@
 import 'dart:math' as math;
 
 class Zombie {
-  Zombie(this.path, {this.kind = ZombieKind.commuter})
-    : hp = kind == ZombieKind.boss ? 24 : 2;
+  Zombie(
+    this.path, {
+    this.kind = ZombieKind.commuter,
+    double? hitPoints,
+  }) : hp = hitPoints ?? (kind == ZombieKind.boss ? 24 : 2),
+       maxHp = hitPoints ?? (kind == ZombieKind.boss ? 24 : 2);
   final List<String> path;
   int edge = 0;
   double progress = 0;
@@ -10,6 +14,7 @@ class Zombie {
   bool get boss => kind == ZombieKind.boss;
   bool get crawler => kind == ZombieKind.crawler;
   double hp;
+  final double maxHp;
 }
 
 enum ZombieKind { commuter, crawler, boss }
@@ -257,7 +262,9 @@ class Battle {
         final path = pathFrom(origins[bossesSpawned % origins.length]);
         if (path.last == '반월당') {
           final bossHp = 30 + bossesSpawned * 20;
-          zombies.add(Zombie(path, kind: ZombieKind.boss)..hp = bossHp.toDouble());
+          zombies.add(
+            Zombie(path, kind: ZombieKind.boss, hitPoints: bossHp.toDouble()),
+          );
         }
         bossesSpawned++;
         bossDeadline = bossSpawnTimes[bossesSpawned - 1] + bossTimeLimit;
