@@ -2225,11 +2225,21 @@ class DaeguGame extends FlameGame {
       if (placed != null) {
         canvas.drawOval(
           Rect.fromCenter(
-            center: p + const Offset(0, 2),
-            width: 38,
-            height: 12,
+            center: p + const Offset(0, 3),
+            width: 64,
+            height: 20,
           ),
-          Paint()..color = const Color(0xaa000000),
+          Paint()
+            ..color = const Color(0x88000000)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        );
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: p + const Offset(0, 2),
+            width: 42,
+            height: 10,
+          ),
+          Paint()..color = const Color(0xcc000000),
         );
         final towerImage = towerImages[placed];
         if (towerImage != null) {
@@ -2287,20 +2297,16 @@ class DaeguGame extends FlameGame {
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        final gap = 10.0;
-        final offsets = placed != null || isSelected
-            ? [
-                Offset(markerRadius + gap, -painter.height / 2),
-                Offset(-painter.width - markerRadius - gap, -painter.height / 2),
-                Offset(-painter.width / 2, -painter.height - markerRadius - gap),
-                Offset(-painter.width / 2, markerRadius + gap),
-              ]
-            : [
-                Offset(-painter.width / 2, -painter.height - markerRadius - gap),
-                Offset(markerRadius + gap, -painter.height / 2),
-                Offset(-painter.width - markerRadius - gap, -painter.height / 2),
-                Offset(-painter.width / 2, markerRadius + gap),
-              ];
+        final gap = 8 / renderScale;
+        final offsets = <Offset>[
+          if (placed != null)
+            Offset(-painter.width / 2, -80 - painter.height - gap),
+          if (isSelected || placed != null)
+            Offset(markerRadius + gap, -painter.height / 2),
+          Offset(-painter.width - markerRadius - gap, -painter.height / 2),
+          Offset(-painter.width / 2, -painter.height - markerRadius - gap),
+          Offset(-painter.width / 2, markerRadius + gap),
+        ];
         Offset? labelAt;
         Rect? labelRect;
         for (final offset in offsets) {
@@ -2313,7 +2319,8 @@ class DaeguGame extends FlameGame {
           final candidate = fitLabelRect(raw);
           final overlapsStation = stationObstacleRects.entries.any(
             (other) =>
-                other.key != entry.key && other.value.overlaps(candidate),
+                (other.key != entry.key || placed != null) &&
+                other.value.overlaps(candidate),
           );
           if (usedLabelRects.every((used) => !used.overlaps(candidate)) &&
               !overlapsStation) {
@@ -2335,16 +2342,26 @@ class DaeguGame extends FlameGame {
         }
         if (labelAt != null && labelRect != null) {
           usedLabelRects.add(labelRect);
+          final leaderStart = placed != null ? p + const Offset(0, -64) : p;
           final leaderEnd = Offset(
-            p.dx.clamp(labelRect.left, labelRect.right).toDouble(),
-            p.dy.clamp(labelRect.top, labelRect.bottom).toDouble(),
+            leaderStart.dx
+                .clamp(labelRect.left, labelRect.right)
+                .toDouble(),
+            leaderStart.dy
+                .clamp(labelRect.top, labelRect.bottom)
+                .toDouble(),
           );
+          final leaderPaint = Paint()
+            ..color = const Color(0xdd080c10)
+            ..strokeWidth = 7 / renderScale
+            ..strokeCap = StrokeCap.round;
+          canvas.drawLine(leaderStart, leaderEnd, leaderPaint);
           canvas.drawLine(
-            p,
+            leaderStart,
             leaderEnd,
             Paint()
-              ..color = stationColor.withValues(alpha: .9)
-              ..strokeWidth = 2
+              ..color = stationColor.withValues(alpha: .98)
+              ..strokeWidth = 3 / renderScale
               ..strokeCap = StrokeCap.round,
           );
           canvas.drawRRect(
@@ -2353,6 +2370,16 @@ class DaeguGame extends FlameGame {
               const Radius.circular(4),
             ),
             Paint()..color = const Color(0xe60b1116),
+          );
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              labelRect,
+              const Radius.circular(4),
+            ),
+            Paint()
+              ..color = stationColor.withValues(alpha: .9)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1 / renderScale,
           );
           painter.paint(canvas, labelAt);
         }
