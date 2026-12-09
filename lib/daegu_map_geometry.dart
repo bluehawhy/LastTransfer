@@ -63,24 +63,41 @@ class DaeguMapGeometry {
       final metric = metrics.single;
       routePaths[line] = rail.path;
 
-      // Keep stations evenly spaced over the complete visual route.
-      // The hand-drawn anchors validate the route shape, but do not change
-      // station spacing to match real-world distances.
+      // Pin every named route anchor to its hand-drawn location, then space
+      // the intervening stations between those anchors. This keeps shared
+      // transfer stations at the same point on every line.
+      final anchorOffsets = <int, double>{};
       for (final entry in rail.anchors.entries) {
-        if (!nodes.any((node) => node.officialId == entry.key)) {
+        final anchorIndex = nodes.indexWhere(
+          (node) => node.officialId == entry.key,
+        );
+        if (anchorIndex < 0) {
           throw FormatException('Missing route anchor ${entry.key} on $line');
         }
         final anchorOffset = _offsetForPoint(metric, entry.value);
         if ((_pointAt(metric, anchorOffset) - entry.value).distance > 3) {
           throw FormatException('Route anchor ${entry.key} is off path on $line');
         }
+        anchorOffsets[anchorIndex] = anchorOffset;
       }
 
-      for (var i = 0; i < nodes.length; i++) {
-        final node = nodes[i];
-        final pathOffset = metric.length * i / (nodes.length - 1);
-        stationOffsets[node.name] = pathOffset;
-        stationPoints[node.name] = _pointAt(metric, pathOffset);
+      final anchorIndexes = anchorOffsets.keys.toList()..sort();
+      if (anchorIndexes.first != 0 ||
+          anchorIndexes.last != nodes.length - 1) {
+        throw FormatException('Route anchors must include both endpoints on $line');
+      }
+      for (var anchor = 0; anchor < anchorIndexes.length - 1; anchor++) {
+        final startIndex = anchorIndexes[anchor];
+        final endIndex = anchorIndexes[anchor + 1];
+        final startOffset = anchorOffsets[startIndex]!;
+        final endOffset = anchorOffsets[endIndex]!;
+        for (var i = startIndex; i <= endIndex; i++) {
+          final node = nodes[i];
+          final fraction = (i - startIndex) / (endIndex - startIndex);
+          final pathOffset = startOffset + (endOffset - startOffset) * fraction;
+          stationOffsets[node.name] = pathOffset;
+          stationPoints[node.name] = _pointAt(metric, pathOffset);
+        }
       }
 
       for (var i = 0; i < nodes.length - 1; i++) {
