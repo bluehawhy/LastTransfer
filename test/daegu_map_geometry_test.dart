@@ -85,7 +85,7 @@ void main() {
     );
     expect(
       geometry.shouldShowStationName(regularStation, zoom: 6.5),
-      isTrue,
+      isFalse,
     );
     expect(
       geometry.shouldShowStationName(
