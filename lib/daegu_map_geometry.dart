@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show Offset;
 
@@ -89,20 +88,11 @@ class DaeguMapGeometry {
           throw FormatException('Invalid route anchor order on $line');
         }
 
-        var totalKm = 0.0;
-        for (var i = startIndex; i < endIndex; i++) {
-          totalKm += _edgeKeyedDistanceKm(stations, nodes[i].name, nodes[i + 1].name);
-        }
-        var traversedKm = 0.0;
         for (var i = startIndex; i <= endIndex; i++) {
           final node = nodes[i];
-          final pathOffset = i == startIndex
-              ? anchors[startId]!
-              : i == endIndex
-                  ? anchors[endId]!
-                  : anchors[startId]! +
-                      (anchors[endId]! - anchors[startId]!) *
-                          (traversedKm / totalKm);
+          final fraction = (i - startIndex) / (endIndex - startIndex);
+          final pathOffset = anchors[startId]! +
+              (anchors[endId]! - anchors[startId]!) * fraction;
           final point = i == startIndex
               ? rail.anchors[startId]!
               : i == endIndex
@@ -110,13 +100,6 @@ class DaeguMapGeometry {
                   : _pointAt(metric, pathOffset);
           stationOffsets[node.name] = pathOffset;
           stationPoints[node.name] = point;
-          if (i < endIndex) {
-            traversedKm += _edgeKeyedDistanceKm(
-              stations,
-              nodes[i].name,
-              nodes[i + 1].name,
-            );
-          }
         }
       }
 
@@ -239,16 +222,17 @@ class DaeguMapGeometry {
         ..cubicTo(570, 446, 607, 450, 645, 454)
         ..cubicTo(700, 458, 740, 441, 782, 451)
         ..cubicTo(841, 461, 910, 473, 1033, 471)
-        ..cubicTo(1156, 469, 1113, 466, 1155, 464)
-        ..cubicTo(1230, 448, 1283, 457, 1313, 479)
-        ..cubicTo(1343, 501, 1369, 520, 1447, 521)
-        ..cubicTo(1525, 522, 1532, 504, 1582, 508),
+        ..cubicTo(1090, 469, 1120, 465, 1155, 464)
+        ..cubicTo(1205, 463, 1245, 430, 1300, 428)
+        ..cubicTo(1360, 425, 1410, 420, 1470, 420)
+        ..cubicTo(1530, 420, 1580, 427, 1620, 435)
+        ..cubicTo(1640, 439, 1658, 445, 1672, 450),
       anchors: {
         216: const Offset(65, 378),
         229: const Offset(532, 445),
         230: const Offset(782, 451),
         233: const Offset(1155, 464),
-        244: const Offset(1582, 508),
+        244: const Offset(1672, 450),
       },
     ),
     '3호선': _RailRoute(
