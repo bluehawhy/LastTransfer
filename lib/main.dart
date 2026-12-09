@@ -2335,6 +2335,18 @@ class DaeguGame extends FlameGame {
         }
         if (labelAt != null && labelRect != null) {
           usedLabelRects.add(labelRect);
+          final leaderEnd = Offset(
+            p.dx.clamp(labelRect.left, labelRect.right).toDouble(),
+            p.dy.clamp(labelRect.top, labelRect.bottom).toDouble(),
+          );
+          canvas.drawLine(
+            p,
+            leaderEnd,
+            Paint()
+              ..color = stationColor.withValues(alpha: .9)
+              ..strokeWidth = 2
+              ..strokeCap = StrokeCap.round,
+          );
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               labelRect,
