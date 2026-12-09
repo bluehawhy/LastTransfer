@@ -2297,12 +2297,7 @@ class DaeguGame extends FlameGame {
         }
       }
 
-      final showName = geometry.shouldShowStationName(
-        entry.key,
-        zoom: zoomScale(),
-        selected: isSelected,
-        towerPlaced: placed != null,
-      );
+      final showName = geometry.shouldShowStationName(entry.key);
       if (showName) {
         final labelText = placed != null
             ? '${entry.key} · Lv.${battle.towerLevels[placed] ?? 1}'
@@ -2358,7 +2353,7 @@ class DaeguGame extends FlameGame {
             break;
           }
         }
-        if (labelAt == null && (isSelected || placed != null)) {
+        if (labelAt == null) {
           labelRect = fitLabelRect(
             Rect.fromLTWH(
               p.dx + offsets.first.dx - padding,
@@ -2371,28 +2366,6 @@ class DaeguGame extends FlameGame {
         }
         if (labelAt != null && labelRect != null) {
           usedLabelRects.add(labelRect);
-          final leaderStart = placed != null ? p + const Offset(0, -58) : p;
-          final leaderEnd = Offset(
-            leaderStart.dx
-                .clamp(labelRect.left, labelRect.right)
-                .toDouble(),
-            leaderStart.dy
-                .clamp(labelRect.top, labelRect.bottom)
-                .toDouble(),
-          );
-          final leaderPaint = Paint()
-            ..color = const Color(0xdd080c10)
-            ..strokeWidth = 7 / renderScale
-            ..strokeCap = StrokeCap.round;
-          canvas.drawLine(leaderStart, leaderEnd, leaderPaint);
-          canvas.drawLine(
-            leaderStart,
-            leaderEnd,
-            Paint()
-              ..color = stationColor.withValues(alpha: .98)
-              ..strokeWidth = 3 / renderScale
-              ..strokeCap = StrokeCap.round,
-          );
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               labelRect,
