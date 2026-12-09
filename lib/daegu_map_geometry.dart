@@ -173,17 +173,8 @@ class DaeguMapGeometry {
     return nearest;
   }
 
-  bool shouldShowStationName(
-    String station, {
-    required double zoom,
-    bool selected = false,
-    bool towerPlaced = false,
-  }) {
-    if (selected || towerPlaced) return true;
-    final value = network['stations'][station] as Map<String, dynamic>;
-    final lines = value['lines'] as List;
-    return lines.length > 1 || value['degree'] == 1;
-  }
+  bool shouldShowStationName(String station) =>
+      (network['stations'] as Map<String, dynamic>).containsKey(station);
 
   static Map<String, _RailRoute> _railRoutes() => {
     '1호선': _RailRoute(
