@@ -1639,7 +1639,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 child: InteractiveViewer(
                                   transformationController: transform,
                                   minScale: 1,
-                                  maxScale: 6,
+                                  maxScale: 8,
                                   boundaryMargin: const EdgeInsets.all(80),
                                   child: Center(
                                     child: AspectRatio(
@@ -1857,6 +1857,7 @@ class DaeguGame extends FlameGame {
         ..close();
       canvas.drawPath(triangle, Paint()..color = danger);
     }
+    final zombieOverlayRects = <Rect>[];
     for (final zombie in battle.zombies) {
       if (battle.isHidden(zombie)) continue;
       final p = zombiePoint(zombie);
@@ -1879,8 +1880,9 @@ class DaeguGame extends FlameGame {
         Paint()..color = mist.withValues(alpha: .13),
       );
       canvas.save();
-      canvas.translate(p.dx, p.dy - bob);
-      canvas.rotate(lean);
+      final spriteX = p.dx + stride * .5;
+      canvas.translate(spriteX, p.dy - bob);
+      canvas.rotate(lean + math.sin(phase) * .025);
       canvas.scale(scale);
       canvas.drawOval(
         const Rect.fromLTWH(-9, -1, 18, 7),
@@ -1913,20 +1915,40 @@ class DaeguGame extends FlameGame {
         canvas.drawRect(const Rect.fromLTWH(-3, -22, 2, 2), Paint()..color = ink);
         canvas.drawRect(const Rect.fromLTWH(1, -22, 2, 2), Paint()..color = ink);
       }
-      canvas.drawRect(
-        const Rect.fromLTWH(-10, -31, 20, 3),
-        Paint()..color = ink,
-      );
-      canvas.drawRect(
-        Rect.fromLTWH(
-          -10,
-          -31,
-          20 * (zombie.hp / (zombie.boss ? 24 : 2)).clamp(0, 1),
-          3,
+      canvas.restore();
+
+      final healthWidth = (zombie.boss ? 34.0 : 24.0) * scale;
+      final healthHeight = 4.0 * scale;
+      final healthRect = Rect.fromCenter(
+        center: Offset(
+          spriteX,
+          p.dy - bob - 54 * scale - 7 * scale,
         ),
+        width: healthWidth,
+        height: healthHeight,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(healthRect, const Radius.circular(3)),
+        Paint()..color = const Color(0xdd101820),
+      );
+      final healthFill = Rect.fromLTWH(
+        healthRect.left,
+        healthRect.top,
+        healthRect.width * (zombie.hp / zombie.maxHp).clamp(0.0, 1.0),
+        healthRect.height,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(healthFill, const Radius.circular(3)),
         Paint()..color = body,
       );
-      canvas.restore();
+      zombieOverlayRects.add(
+        Rect.fromLTRB(
+          healthRect.left - 5,
+          healthRect.top - 4,
+          healthRect.right + 5,
+          p.dy + 6,
+        ),
+      );
     }
     for (final shot in battle.shots) {
       if (battle.isHidden(shot.target)) continue;
@@ -2081,7 +2103,25 @@ class DaeguGame extends FlameGame {
         );
       }
     }
-    final usedLabelRects = <Rect>[];
+    final stationObstacleRects = <String, Rect>{};
+    for (final entry in positions.entries) {
+      final station = network['stations'][entry.key] as Map<String, dynamic>;
+      final lines = station['lines'] as List;
+      final radius = lines.length > 1 ? 7.0 : station['degree'] == 1 ? 6.0 : 4.5;
+      var obstacle = Rect.fromCircle(center: entry.value, radius: radius + 7);
+      if (placements.containsKey(entry.key)) {
+        obstacle = obstacle.expandToInclude(
+          Rect.fromLTWH(
+            entry.value.dx - 34,
+            entry.value.dy - 70,
+            68,
+            78,
+          ),
+        );
+      }
+      stationObstacleRects[entry.key] = obstacle;
+    }
+    final usedLabelRects = <Rect>[...zombieOverlayRects];
     final stationEntries = positions.entries.toList()
       ..sort((a, b) {
         int priority(String name) {
@@ -2094,6 +2134,20 @@ class DaeguGame extends FlameGame {
         }
         return priority(a.key).compareTo(priority(b.key));
       });
+    Rect fitLabelRect(Rect rect) {
+      final dx = rect.left < 0
+          ? -rect.left
+          : rect.right > mapWidth
+              ? mapWidth - rect.right
+              : 0.0;
+      final dy = rect.top < 0
+          ? -rect.top
+          : rect.bottom > mapHeight
+              ? mapHeight - rect.bottom
+              : 0.0;
+      return rect.shift(Offset(dx, dy));
+    }
+
     for (final entry in stationEntries) {
       final station = network['stations'][entry.key] as Map<String, dynamic>;
       final placed = placements[entry.key];
@@ -2192,54 +2246,71 @@ class DaeguGame extends FlameGame {
         final labelText = placed != null
             ? '${entry.key} · Lv.${battle.towerLevels[placed] ?? 1}'
             : entry.key;
+        final renderScale = size.x / mapWidth * zoomScale();
+        final labelPixels = (10 + (zoomScale() - 1) * 1.4)
+            .clamp(10.0, 17.0)
+            .toDouble();
+        final padding = 4 / renderScale;
         final painter = TextPainter(
           text: TextSpan(
             text: labelText,
             style: TextStyle(
               color: Colors.white,
-              fontSize: 44 / zoomScale(),
+              fontSize: labelPixels / renderScale,
               fontWeight: FontWeight.w700,
-              shadows: [Shadow(color: Colors.black, blurRadius: 5)],
+              shadows: [
+                Shadow(color: Colors.black, blurRadius: 2 / renderScale),
+              ],
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
+        final gap = 10.0;
         final offsets = placed != null || isSelected
             ? [
-                const Offset(12, 12),
-                Offset(-painter.width - 12, 12),
-                const Offset(12, -30),
-                Offset(-painter.width - 12, -30),
+                Offset(markerRadius + gap, -painter.height / 2),
+                Offset(-painter.width - markerRadius - gap, -painter.height / 2),
+                Offset(-painter.width / 2, -painter.height - markerRadius - gap),
+                Offset(-painter.width / 2, markerRadius + gap),
               ]
             : [
-                const Offset(12, -30),
-                Offset(-painter.width - 12, -30),
-                const Offset(12, 12),
-                Offset(-painter.width - 12, 12),
+                Offset(-painter.width / 2, -painter.height - markerRadius - gap),
+                Offset(markerRadius + gap, -painter.height / 2),
+                Offset(-painter.width - markerRadius - gap, -painter.height / 2),
+                Offset(-painter.width / 2, markerRadius + gap),
               ];
         Offset? labelAt;
         Rect? labelRect;
         for (final offset in offsets) {
-          final candidate = Rect.fromLTWH(
-            p.dx + offset.dx - 6,
-            p.dy + offset.dy - 4,
-            painter.width + 12,
-            painter.height + 8,
+          final raw = Rect.fromLTWH(
+            p.dx + offset.dx - padding,
+            p.dy + offset.dy - padding,
+            painter.width + padding * 2,
+            painter.height + padding * 2,
           );
-          if (usedLabelRects.every((used) => !used.overlaps(candidate))) {
-            labelAt = p + offset;
+          final candidate = fitLabelRect(raw);
+          final overlapsStation = stationObstacleRects.entries.any(
+            (other) =>
+                other.key != entry.key && other.value.overlaps(candidate),
+          );
+          if (usedLabelRects.every((used) => !used.overlaps(candidate)) &&
+              !overlapsStation) {
             labelRect = candidate;
+            labelAt = Offset(candidate.left + padding, candidate.top + padding);
             break;
           }
         }
         if (labelAt == null && (isSelected || placed != null)) {
-          labelAt = p + offsets.first;
-          labelRect = Rect.fromLTWH(
-            labelAt.dx - 6,
-            labelAt.dy - 4,
-            painter.width + 12,
-            painter.height + 8,
+          final padding = 4 / (size.x / mapWidth * zoomScale());
+          labelRect = fitLabelRect(
+            Rect.fromLTWH(
+              p.dx + offsets.first.dx - padding,
+              p.dy + offsets.first.dy - padding,
+              painter.width + padding * 2,
+              painter.height + padding * 2,
+            ),
           );
+          labelAt = Offset(labelRect.left + padding, labelRect.top + padding);
         }
         if (labelAt != null && labelRect != null) {
           usedLabelRects.add(labelRect);
