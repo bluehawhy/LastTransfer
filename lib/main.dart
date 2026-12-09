@@ -2251,23 +2251,24 @@ class DaeguGame extends FlameGame {
           ..strokeWidth = stationLines.length > 1 ? 2 : 1.5,
       );
       if (placed != null) {
+        // A compact contact shadow sits directly under the tower base.
         canvas.drawOval(
           Rect.fromCenter(
-            center: p + const Offset(0, 3),
-            width: 64,
-            height: 20,
+            center: p + const Offset(0, 1),
+            width: 52,
+            height: 8,
           ),
           Paint()
-            ..color = const Color(0x88000000)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+            ..color = const Color(0x66000000)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
         );
         canvas.drawOval(
           Rect.fromCenter(
-            center: p + const Offset(0, 2),
-            width: 42,
-            height: 10,
+            center: p,
+            width: 38,
+            height: 5,
           ),
-          Paint()..color = const Color(0xcc000000),
+          Paint()..color = const Color(0x99000000),
         );
         final towerImage = towerImages[placed];
         if (towerImage != null) {
@@ -2277,7 +2278,7 @@ class DaeguGame extends FlameGame {
             towerImage.width.toDouble(),
             towerImage.height.toDouble(),
           );
-          final destination = Rect.fromLTWH(p.dx - 29, p.dy - 64, 58, 64);
+          final destination = Rect.fromLTWH(p.dx - 26, p.dy - 58, 52, 62);
           canvas.drawImageRect(
             towerImage,
             imageSize,
