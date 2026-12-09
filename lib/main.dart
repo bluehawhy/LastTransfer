@@ -1181,7 +1181,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               _battleGuideStep(
                 3,
                 '반월당 방어',
-                '감염체가 목표역에 도착하면 내구도가 줄어듭니다. 두 손가락으로 확대하고, 보스 출현 전 방어선을 준비하세요.',
+                '감염체는 타워가 있는 역에서 멈춰 타워를 공격합니다. 타워가 부서지면 다시 목표역으로 이동해요. 두 손가락으로 확대하고 보스에 대비하세요.',
               ),
               const SizedBox(height: 16),
               Container(
@@ -1197,7 +1197,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                     SizedBox(width: 9),
                     Expanded(
                       child: Text(
-                        '한 역에 타워 한 기 · 작전당 최대 12기 · 보스는 25초마다 출현',
+                        '한 역에 타워 한 기 · 작전당 최대 12기 · 보스 처치 제한 40초',
                         style: TextStyle(fontSize: 12, height: 1.4),
                       ),
                     ),
@@ -2006,6 +2006,16 @@ class DaeguGame extends FlameGame {
     }
     final positions = points;
     Offset zombiePoint(Zombie zombie) {
+      if (zombie.attackingTower != null) {
+        final attackers = battle.zombies
+            .where((other) => other.attackingTower == zombie.attackingTower)
+            .toList();
+        final attackIndex = attackers.indexOf(zombie);
+        final lane = attackIndex % 3 - 1;
+        final row = attackIndex ~/ 3;
+        return positions[zombie.attackingTower]! +
+            Offset(-32 - row * 10, lane * 13.0);
+      }
       if (zombie.edge >= zombie.path.length - 1) {
         return positions[zombie.path.last]!;
       }
@@ -2415,6 +2425,32 @@ class DaeguGame extends FlameGame {
               ..strokeWidth = 3,
           );
         }
+        final health = (battle.towerHealth[entry.key] ?? 0)
+            .clamp(0.0, Battle.towerMaxHealth)
+            .toDouble();
+        final healthRatio = health / Battle.towerMaxHealth;
+        final healthRect = Rect.fromLTWH(p.dx - 19, p.dy + 6, 38, 5);
+        final healthColor = healthRatio > .6
+            ? signal
+            : healthRatio > .3
+            ? const Color(0xffffc857)
+            : danger;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(healthRect, const Radius.circular(3)),
+          Paint()..color = const Color(0xe6101720),
+        );
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(
+              healthRect.left,
+              healthRect.top,
+              healthRect.width * healthRatio,
+              healthRect.height,
+            ),
+            const Radius.circular(3),
+          ),
+          Paint()..color = healthColor,
+        );
       }
 
       final showName = geometry.shouldShowStationName(entry.key);
