@@ -2301,7 +2301,6 @@ class DaeguGame extends FlameGame {
           }
         }
         if (labelAt == null && (isSelected || placed != null)) {
-          final padding = 4 / (size.x / mapWidth * zoomScale());
           labelRect = fitLabelRect(
             Rect.fromLTWH(
               p.dx + offsets.first.dx - padding,
