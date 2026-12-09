@@ -2014,7 +2014,7 @@ class DaeguGame extends FlameGame {
         final lane = attackIndex % 3 - 1;
         final row = attackIndex ~/ 3;
         return positions[zombie.attackingTower]! +
-            Offset(-32 - row * 10, lane * 13.0);
+            Offset((-32 - row * 10).toDouble(), lane * 13.0);
       }
       if (zombie.edge >= zombie.path.length - 1) {
         return positions[zombie.path.last]!;
