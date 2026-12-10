@@ -1,39 +1,55 @@
 import AppKit
 import Foundation
 
-// Applies a map-preserving charcoal/umber apocalypse grade to one 1028px OSM tile.
-// Noise is derived from absolute map-pixel coordinates so neighboring tiles share it.
+// Composites one shared apocalypse ground texture beneath exact OSM geometry.
+// Absolute tile coordinates keep the ground texture continuous across all 40x22 tiles.
 let args = CommandLine.arguments
 let input = URL(fileURLWithPath: args[1])
-let output = URL(fileURLWithPath: args[2])
-let tileX = Double(args[3])!, tileY = Double(args[4])!
-guard let image = NSImage(contentsOf: input), let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { fatalError("decode failed") }
-let rep = NSBitmapImageRep(cgImage: cg)
-guard let data = rep.bitmapData else { fatalError("pixel buffer unavailable") }
-let width = rep.pixelsWide, height = rep.pixelsHigh
-let bytesPerPixel = rep.bitsPerPixel / 8, rowBytes = rep.bytesPerRow
+let textureURL = URL(fileURLWithPath: args[2])
+let output = URL(fileURLWithPath: args[3])
+let tileX = Int(args[4])!, tileY = Int(args[5])!
+guard let mapImage = NSImage(contentsOf: input),
+      let mapCG = mapImage.cgImage(forProposedRect: nil, context: nil, hints: nil),
+      let textureImage = NSImage(contentsOf: textureURL),
+      let textureCG = textureImage.cgImage(forProposedRect: nil, context: nil, hints: nil)
+else { fatalError("could not decode map or texture") }
+let map = NSBitmapImageRep(cgImage: mapCG)
+let texture = NSBitmapImageRep(cgImage: textureCG)
+guard let data = map.bitmapData, let texData = texture.bitmapData else { fatalError("pixel buffer unavailable") }
+let width = map.pixelsWide, height = map.pixelsHigh
+let bpp = map.bitsPerPixel / 8, row = map.bytesPerRow
+let tbpp = texture.bitsPerPixel / 8, trow = texture.bytesPerRow
 @inline(__always) func clamp(_ n: Double) -> Double { max(0, min(1, n)) }
-@inline(__always) func wave(_ x: Double, _ y: Double) -> Double {
-  sin(x * 0.0043 + sin(y * 0.0061)) * cos(y * 0.0052 + cos(x * 0.0037))
+@inline(__always) func luminance(_ x: Int, _ y: Int) -> Double {
+  let px = data.advanced(by: y * row + x * bpp)
+  return (0.2126 * Double(px[0]) + 0.7152 * Double(px[1]) + 0.0722 * Double(px[2])) / 255
 }
-for y in 0..<height {
-  let gy = tileY * 1024 + Double(y)
-  for x in 0..<width {
-    let gx = tileX * 1024 + Double(x)
-    let p = data.advanced(by: y * rowBytes + x * bytesPerPixel)
-    let r = Double(p[0]) / 255, g = Double(p[1]) / 255, b = Double(p[2]) / 255
+for y in 1..<(height - 1) {
+  for x in 1..<(width - 1) {
+    let mapPixel = data.advanced(by: y * row + x * bpp)
+    let worldX = tileX * 1024 + x - 2
+    let worldY = tileY * 1024 + y - 2
+    let tx = ((worldX % 1024) + 1024) % 1024
+    let ty = ((worldY % 1024) + 1024) % 1024
+    let texPixel = texData.advanced(by: ty * trow + tx * tbpp)
+    let r = Double(mapPixel[0]) / 255, g = Double(mapPixel[1]) / 255, b = Double(mapPixel[2]) / 255
     let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-    let terrain = 0.020 + 0.32 * pow(lum, 1.18)
     let roadAmber = clamp((r - g - 0.035) * 8.0) * clamp((g - b - 0.060) * 3.3)
-    let haze = wave(gx, gy) * 0.020
-    let grain = sin(gx * 0.19 + gy * 0.11) * cos(gy * 0.17 - gx * 0.07) * 0.004
-    let red = clamp(terrain * (0.98 + 0.28 * (r - lum)) + 0.012 + roadAmber * 0.20 + haze + grain)
-    let green = clamp(terrain * (0.91 + 0.22 * (g - lum)) + 0.005 + roadAmber * 0.09 + haze * 0.72 + grain)
-    let blue = clamp(terrain * (0.74 + 0.20 * (b - lum)) - roadAmber * 0.025 + haze * 0.38 + grain * 0.7)
-    p[0] = UInt8((red * 255).rounded())
-    p[1] = UInt8((green * 255).rounded())
-    p[2] = UInt8((blue * 255).rounded())
+    let dx = abs(luminance(x + 1, y) - luminance(x - 1, y))
+    let dy = abs(luminance(x, y + 1) - luminance(x, y - 1))
+    let mapEdge = clamp((dx + dy - 0.008) * 14.0)
+    let mapFill = clamp((lum - 0.935) * 15.0)
+    let mapShadow = clamp((0.90 - lum) * 1.5)
+    let water = clamp((b - r - 0.025) * 3.0)
+    let vegetation = clamp((g - r - 0.018) * 3.0)
+    let tr = Double(texPixel[0]) / 255, tg = Double(texPixel[1]) / 255, tb = Double(texPixel[2]) / 255
+    let red = clamp(tr * 0.65 + mapFill * 0.26 - mapShadow * 0.08 + mapEdge * 0.25 + roadAmber * 0.28 + water * 0.04)
+    let green = clamp(tg * 0.68 + mapFill * 0.21 - mapShadow * 0.07 + mapEdge * 0.20 + roadAmber * 0.12 + water * 0.07 + vegetation * 0.04)
+    let blue = clamp(tb * 0.62 + mapFill * 0.13 - mapShadow * 0.05 + mapEdge * 0.11 - roadAmber * 0.02 + water * 0.18)
+    mapPixel[0] = UInt8((red * 255).rounded())
+    mapPixel[1] = UInt8((green * 255).rounded())
+    mapPixel[2] = UInt8((blue * 255).rounded())
   }
 }
-guard let encoded = rep.representation(using: .png, properties: [:]) else { fatalError("encode failed") }
+guard let encoded = map.representation(using: .png, properties: [:]) else { fatalError("PNG encode failed") }
 try! encoded.write(to: output)
