@@ -1,304 +1,106 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show Offset;
 
-/// Screen-space rail geometry. The game network remains the source of station
-/// and connection data; these hand-routed paths follow the visible arterials.
+/// All layers share the Web Mercator origin of the exported OSM background.
 class DaeguMapGeometry {
-  DaeguMapGeometry._({
-    required this.stationPoints,
-    required this.routePaths,
-    required this.network,
-    required Map<String, _EdgeSegment> edgeSegments,
-  }) : _edgeSegments = edgeSegments;
-
+  DaeguMapGeometry._(this.stationPoints, this.routePaths, this.network, this._edges);
   static const mapWidth = 1672.0;
-  static const mapHeight = 941.0;
-  static const lineNames = <String>['1호선', '2호선', '3호선'];
-
+  static const mapHeight = mapWidth * 22528 / 40960;
+  static const sourcePixelsPerUnit = 40960 / mapWidth;
+  static const lineNames = ['1호선', '2호선', '3호선'];
   final Map<String, Offset> stationPoints;
   final Map<String, ui.Path> routePaths;
   final Map<String, dynamic> network;
-  final Map<String, _EdgeSegment> _edgeSegments;
+  final Map<String, _EdgeSegment> _edges;
 
-  factory DaeguMapGeometry.fromNetwork(Map<String, dynamic> network) {
-    final stations = network['stations'] as Map<String, dynamic>;
-    final connections = network['connections'] as List;
-    final railRoutes = _railRoutes();
-    final routePaths = <String, ui.Path>{};
-    final edgeSegments = <String, _EdgeSegment>{};
-    final stationPoints = <String, Offset>{};
-    final stationOffsets = <String, double>{};
-    final connectionLines = <String, Set<String>>{};
-
-    for (final edge in connections) {
-      final pair = edge['stations'] as List;
-      final key = _edgeKey(pair[0] as String, pair[1] as String);
-      connectionLines.putIfAbsent(key, () => <String>{}).addAll(
-        (edge['lines'] as List).cast<String>(),
-      );
-    }
-
-    for (final line in lineNames) {
-      final nodes = <_StationNode>[];
-      for (final entry in stations.entries) {
-        final value = entry.value as Map<String, dynamic>;
-        if (!(value['lines'] as List).contains(line)) continue;
-        final ids = value['official_ids'] as Map<String, dynamic>;
-        final id = int.tryParse(ids[line]?.toString() ?? '');
-        if (id == null) {
-          throw FormatException('Missing official station id for ${entry.key} on $line');
-        }
-        nodes.add(_StationNode(entry.key, id));
-      }
-      nodes.sort((a, b) => a.officialId.compareTo(b.officialId));
-      if (nodes.length < 2) {
-        throw FormatException('Expected at least two stations on $line');
-      }
-
-      final rail = railRoutes[line]!;
-      final metrics = rail.path.computeMetrics().toList();
-      if (metrics.length != 1) {
-        throw FormatException('Expected one continuous route path for $line');
-      }
-      final metric = metrics.single;
-      routePaths[line] = rail.path;
-
-      // Pin every named route anchor to its hand-drawn location, then space
-      // the intervening stations between those anchors. This keeps shared
-      // transfer stations at the same point on every line.
-      final anchorOffsets = <int, double>{};
-      for (final entry in rail.anchors.entries) {
-        final anchorIndex = nodes.indexWhere(
-          (node) => node.officialId == entry.key,
-        );
-        if (anchorIndex < 0) {
-          throw FormatException('Missing route anchor ${entry.key} on $line');
-        }
-        final anchorOffset = _offsetForPoint(metric, entry.value);
-        if ((_pointAt(metric, anchorOffset) - entry.value).distance > 3) {
-          throw FormatException('Route anchor ${entry.key} is off path on $line');
-        }
-        anchorOffsets[anchorIndex] = anchorOffset;
-      }
-
-      final anchorIndexes = anchorOffsets.keys.toList()..sort();
-      if (anchorIndexes.first != 0 ||
-          anchorIndexes.last != nodes.length - 1) {
-        throw FormatException('Route anchors must include both endpoints on $line');
-      }
-      for (var anchor = 0; anchor < anchorIndexes.length - 1; anchor++) {
-        final startIndex = anchorIndexes[anchor];
-        final endIndex = anchorIndexes[anchor + 1];
-        final startOffset = anchorOffsets[startIndex]!;
-        final endOffset = anchorOffsets[endIndex]!;
-        for (var i = startIndex; i <= endIndex; i++) {
-          final node = nodes[i];
-          final fraction = (i - startIndex) / (endIndex - startIndex);
-          final pathOffset = startOffset + (endOffset - startOffset) * fraction;
-          stationOffsets[node.name] = pathOffset;
-          stationPoints[node.name] = _pointAt(metric, pathOffset);
-        }
-      }
-
-      for (var i = 0; i < nodes.length - 1; i++) {
-        final from = nodes[i].name;
-        final to = nodes[i + 1].name;
-        final pairKey = _edgeKey(from, to);
-        if (!(connectionLines[pairKey]?.contains(line) ?? false)) {
-          throw FormatException(
-            'Adjacent stations $from and $to are not connected on $line',
-          );
-        }
-        final segmentPath = metric.extractPath(
-          stationOffsets[from]!,
-          stationOffsets[to]!,
-        );
-        final segmentMetrics = segmentPath.computeMetrics().toList();
-        if (segmentMetrics.length != 1 || segmentMetrics.single.length <= 0) {
-          throw FormatException('Could not build route segment on $line');
-        }
-        edgeSegments[pairKey] = _EdgeSegment(
-          line: line,
-          forwardFrom: from,
-          forwardTo: to,
-          metric: segmentMetrics.single,
-        );
-      }
-    }
-
-    if (edgeSegments.length != connections.length) {
-      throw FormatException(
-        'Mapped ${edgeSegments.length} route edges for ${connections.length} connections',
-      );
-    }
-    return DaeguMapGeometry._(
-      stationPoints: Map.unmodifiable(stationPoints),
-      routePaths: Map.unmodifiable(routePaths),
-      network: network,
-      edgeSegments: Map.unmodifiable(edgeSegments),
+  static Offset project(double longitude, double latitude) {
+    final radians = latitude * math.pi / 180;
+    final mercator = math.log(math.tan(math.pi / 4 + radians / 2));
+    return Offset(
+      (((longitude + 180) / 360 * 16384) - 14036) * 2048 / sourcePixelsPerUnit,
+      (((1 - mercator / math.pi) / 2 * 16384) - 6435) * 2048 / sourcePixelsPerUnit,
     );
   }
 
-  String? lineForConnection(String from, String to) =>
-      _edgeSegments[_edgeKey(from, to)]?.line;
+  factory DaeguMapGeometry.fromNetwork(
+    Map<String, dynamic> network, {
+    Map<String, dynamic>? railGeometry,
+  }) {
+    final stations = network['stations'] as Map<String, dynamic>;
+    final points = <String, Offset>{
+      for (final entry in stations.entries)
+        entry.key: project(
+          (entry.value['lon'] as num).toDouble(),
+          (entry.value['lat'] as num).toDouble(),
+        ),
+    };
+    final shapes = <String, List>{};
+    if (railGeometry != null) {
+      for (final shape in railGeometry['edges'] as List) {
+        final pair = shape['stations'] as List;
+        shapes['${pair[0]}|${pair[1]}'] = shape['points'] as List;
+      }
+    }
+    final routes = {for (final line in lineNames) line: ui.Path()};
+    final segments = <String, _EdgeSegment>{};
+    for (final edge in network['connections'] as List) {
+      final pair = (edge['stations'] as List).cast<String>();
+      final from = pair[0];
+      final to = pair[1];
+      var shape = shapes['$from|$to'];
+      shape ??= shapes['$to|$from']?.reversed.toList();
+      if (railGeometry != null && shape == null) {
+        throw FormatException('Missing OSM rail geometry: $from–$to');
+      }
+      final path = ui.Path()..moveTo(points[from]!.dx, points[from]!.dy);
+      if (shape != null) {
+        for (final vertex in shape.skip(1).take(shape.length - 2)) {
+          path.lineTo(
+            (vertex[0] as num).toDouble() / sourcePixelsPerUnit,
+            (vertex[1] as num).toDouble() / sourcePixelsPerUnit,
+          );
+        }
+      }
+      path.lineTo(points[to]!.dx, points[to]!.dy);
+      final lines = (edge['lines'] as List).cast<String>();
+      for (final line in lines) { routes[line]!.addPath(path, Offset.zero); }
+      segments[_key(from, to)] = _EdgeSegment(from, lines.first, path.computeMetrics().single);
+    }
+    return DaeguMapGeometry._(
+      Map.unmodifiable(points), Map.unmodifiable(routes), network, segments,
+    );
+  }
+
+  String? lineForConnection(String from, String to) => _edges[_key(from, to)]?.line;
 
   Offset pointAlongConnection(String from, String to, double progress) {
-    final segment = _edgeSegments[_edgeKey(from, to)];
-    if (segment == null) {
-      throw ArgumentError('No route connection between $from and $to');
-    }
+    final edge = _edges[_key(from, to)];
+    if (edge == null) throw ArgumentError('No connection: $from–$to');
     final t = progress.clamp(0.0, 1.0).toDouble();
     if (t == 0) return stationPoints[from]!;
     if (t == 1) return stationPoints[to]!;
-    final directedT = from == segment.forwardFrom ? t : 1 - t;
-    final tangent = segment.metric.getTangentForOffset(
-      segment.metric.length * directedT,
-    );
-    if (tangent == null) {
-      throw StateError('Could not sample route segment between $from and $to');
-    }
-    return tangent.position;
+    final directed = from == edge.from ? t : 1 - t;
+    return edge.metric.getTangentForOffset(edge.metric.length * directed)!.position;
   }
 
   String? nearestStation(Offset point, {required double radius}) {
     String? nearest;
-    var nearestDistance = radius;
+    var distance = radius;
     for (final entry in stationPoints.entries) {
-      final distance = (entry.value - point).distance;
-      if (distance <= nearestDistance) {
-        nearest = entry.key;
-        nearestDistance = distance;
-      }
+      final next = (entry.value - point).distance;
+      if (next <= distance) { nearest = entry.key; distance = next; }
     }
     return nearest;
   }
 
-  bool shouldShowStationName(String station) =>
-      (network['stations'] as Map<String, dynamic>).containsKey(station);
-
-  static Map<String, _RailRoute> _railRoutes() => {
-    '1호선': _RailRoute(
-      path: ui.Path()
-        ..moveTo(0, 930)
-        ..cubicTo(55, 917, 105, 875, 143, 843)
-        ..cubicTo(211, 796, 244, 751, 301, 736)
-        ..cubicTo(358, 721, 395, 719, 431, 684)
-        ..cubicTo(467, 649, 477, 624, 527, 590)
-        ..cubicTo(577, 556, 638, 579, 709, 580)
-        ..cubicTo(737, 550, 751, 489, 782, 451)
-        ..cubicTo(813, 396, 867, 365, 936, 348)
-        ..cubicTo(1005, 331, 1040, 315, 1107, 297)
-        ..cubicTo(1174, 279, 1249, 284, 1384, 189)
-        ..cubicTo(1465, 130, 1550, 70, 1672, 25),
-      anchors: {
-        115: const Offset(0, 930),
-        123: const Offset(143, 843),
-        129: const Offset(709, 580),
-        130: const Offset(782, 451),
-        131: const Offset(936, 348),
-        132: const Offset(1107, 297),
-        135: const Offset(1384, 189),
-        149: const Offset(1672, 25),
-      },
-    ),
-    '2호선': _RailRoute(
-      path: ui.Path()
-        ..moveTo(65, 378)
-        ..cubicTo(145, 407, 209, 377, 278, 385)
-        ..cubicTo(347, 393, 393, 424, 461, 445)
-        ..cubicTo(484, 446, 507, 444, 532, 445)
-        ..cubicTo(570, 446, 607, 450, 645, 454)
-        ..cubicTo(700, 458, 740, 441, 782, 451)
-        ..cubicTo(841, 461, 910, 473, 1033, 471)
-        ..cubicTo(1090, 469, 1120, 465, 1155, 464)
-        ..cubicTo(1205, 463, 1245, 430, 1300, 428)
-        ..cubicTo(1360, 425, 1410, 420, 1470, 420)
-        ..cubicTo(1530, 420, 1580, 427, 1620, 435)
-        ..cubicTo(1640, 439, 1658, 445, 1672, 450),
-      anchors: {
-        216: const Offset(65, 378),
-        229: const Offset(532, 445),
-        230: const Offset(782, 451),
-        233: const Offset(1155, 464),
-        244: const Offset(1672, 450),
-      },
-    ),
-    '3호선': _RailRoute(
-      path: ui.Path()
-        ..moveTo(247, 104)
-        ..cubicTo(272, 128, 299, 153, 327, 174)
-        ..cubicTo(323, 195, 331, 210, 352, 227)
-        ..cubicTo(373, 244, 399, 242, 435, 270)
-        ..cubicTo(471, 298, 462, 289, 477, 300)
-        ..cubicTo(503, 321, 523, 345, 519, 375)
-        ..cubicTo(515, 405, 519, 421, 532, 445)
-        ..cubicTo(550, 480, 584, 502, 612, 518)
-        ..cubicTo(640, 534, 681, 554, 709, 580)
-        ..cubicTo(773, 600, 783, 620, 819, 648)
-        ..cubicTo(855, 676, 917, 687, 965, 705)
-        ..cubicTo(1013, 723, 1102, 705, 1146, 718)
-        ..cubicTo(1190, 731, 1205, 706, 1201, 717)
-        ..cubicTo(1197, 728, 1276, 732, 1284, 738)
-        ..cubicTo(1292, 744, 1384, 797, 1415, 794)
-        ..cubicTo(1446, 791, 1468, 821, 1486, 837),
-      anchors: {
-        312: const Offset(247, 104),
-        328: const Offset(477, 300),
-        329: const Offset(532, 445),
-        331: const Offset(709, 580),
-        338: const Offset(1201, 717),
-        341: const Offset(1486, 837),
-      },
-    ),
-  };
-
-  static double _offsetForPoint(ui.PathMetric metric, Offset target) {
-    var nearestOffset = 0.0;
-    var nearestDistance = double.infinity;
-    for (var offset = 0.0; offset <= metric.length; offset += .5) {
-      final tangent = metric.getTangentForOffset(offset);
-      if (tangent == null) continue;
-      final distance = (tangent.position - target).distance;
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestOffset = offset;
-      }
-    }
-    return nearestOffset;
-  }
-
-  static Offset _pointAt(ui.PathMetric metric, double offset) =>
-      metric.getTangentForOffset(offset)?.position ??
-      const Offset(mapWidth / 2, mapHeight / 2);
-
-  static String _edgeKey(String a, String b) =>
-      a.compareTo(b) <= 0 ? '$a|$b' : '$b|$a';
-}
-
-class _StationNode {
-  const _StationNode(this.name, this.officialId);
-
-  final String name;
-  final int officialId;
-}
-
-class _RailRoute {
-  const _RailRoute({required this.path, required this.anchors});
-
-  final ui.Path path;
-  final Map<int, Offset> anchors;
+  bool shouldShowStationName(String station) => stationPoints.containsKey(station);
+  static String _key(String a, String b) => a.compareTo(b) <= 0 ? '$a|$b' : '$b|$a';
 }
 
 class _EdgeSegment {
-  const _EdgeSegment({
-    required this.line,
-    required this.forwardFrom,
-    required this.forwardTo,
-    required this.metric,
-  });
-
+  const _EdgeSegment(this.from, this.line, this.metric);
+  final String from;
   final String line;
-  final String forwardFrom;
-  final String forwardTo;
   final ui.PathMetric metric;
 }

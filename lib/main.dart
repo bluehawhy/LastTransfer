@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'progression.dart';
 import 'daegu_map_geometry.dart';
+import 'daegu_tile_map.dart';
 import 'ui/game_style.dart';
 import 'ui/global_banner.dart';
 
@@ -957,7 +958,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            const GamePanel(
+            GamePanel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1013,6 +1014,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   DaeguMapGeometry? mapGeometry;
   Map<String, String> get placements => battle!.placements;
   final transform = TransformationController();
+  final mapViewportKey = GlobalKey();
   DaeguGame? game;
 
   @override
@@ -1028,7 +1030,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     ui.Image? loadedBackgroundImage;
     try {
       final raw = await rootBundle.loadString('design/daegu-stations.json');
-      final mapBytes = await rootBundle.load('assets/maps/daegu/background.png');
+      final railRaw = await rootBundle.loadString('${DaeguTileMap.assetRoot}/rail-geometry.json');
+      final mapBytes = await rootBundle.load('${DaeguTileMap.assetRoot}/overview.webp');
       final mapCodec = await ui.instantiateImageCodec(
         mapBytes.buffer.asUint8List(),
       );
@@ -1061,7 +1064,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         return;
       }
       final data = jsonDecode(raw) as Map<String, dynamic>;
-      final geometry = DaeguMapGeometry.fromNetwork(data);
+      final geometry = DaeguMapGeometry.fromNetwork(
+        data, railGeometry: jsonDecode(railRaw) as Map<String, dynamic>,
+      );
       setState(() {
         network = data;
         mapGeometry = geometry;
@@ -1079,6 +1084,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           loadedBackgroundImage!,
           () => selected,
           () => transform.value.getMaxScaleOnAxis(),
+          _visibleMapRect,
           battle!,
           towerImages,
           zombieImages,
@@ -1128,6 +1134,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     ticker?.cancel();
     watch.stop();
+    game?.tileMap.dispose();
     transform.dispose();
     for (final towerImage in towerImages.values) {
       towerImage.dispose();
@@ -1137,6 +1144,101 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     }
     backgroundImage?.dispose();
     super.dispose();
+  }
+
+  ({Size viewport, Size image})? _mapLayout() {
+    final box = mapViewportKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    final image = applyBoxFit(
+      BoxFit.contain,
+      const Size(DaeguMapGeometry.mapWidth, DaeguMapGeometry.mapHeight),
+      box.size,
+    ).destination;
+    return (viewport: box.size, image: image);
+  }
+
+  Rect _visibleMapRect() {
+    final layout = _mapLayout();
+    if (layout == null || layout.image.width == 0) {
+      return const Rect.fromLTWH(0, 0, DaeguMapGeometry.mapWidth, DaeguMapGeometry.mapHeight);
+    }
+    final inset = Offset(
+      (layout.viewport.width - layout.image.width) / 2,
+      (layout.viewport.height - layout.image.height) / 2,
+    );
+    final factor = DaeguMapGeometry.mapWidth / layout.image.width;
+    final a = (transform.toScene(Offset.zero) - inset) * factor;
+    final b = (transform.toScene(Offset(layout.viewport.width, layout.viewport.height)) - inset) * factor;
+    return Rect.fromPoints(a, b).intersect(
+      const Rect.fromLTWH(0, 0, DaeguMapGeometry.mapWidth, DaeguMapGeometry.mapHeight),
+    );
+  }
+
+  void _zoomTo100Meters() {
+    final layout = _mapLayout();
+    final point = mapGeometry?.stationPoints[selected];
+    if (layout == null || point == null) return;
+    final scale = (DaeguTileMap.sourceWidth * DaeguTileMap.metersPerPixel / layout.image.width)
+        .clamp(1.0, 256.0).toDouble();
+    final scene = Offset(
+      (layout.viewport.width - layout.image.width) / 2 + point.dx * layout.image.width / DaeguMapGeometry.mapWidth,
+      (layout.viewport.height - layout.image.height) / 2 + point.dy * layout.image.height / DaeguMapGeometry.mapHeight,
+    );
+    transform.value = Matrix4.identity()
+      ..translate(layout.viewport.width / 2 - scene.dx * scale, layout.viewport.height / 2 - scene.dy * scale)
+      ..scale(scale);
+  }
+
+  Widget _mapScaleBar() => AnimatedBuilder(
+    animation: transform,
+    builder: (context, _) {
+      final layout = _mapLayout();
+      if (layout == null || layout.image.width == 0) return const SizedBox.shrink();
+      final metersPerScreenPixel = DaeguTileMap.metersPerPixel * DaeguTileMap.sourceWidth /
+          layout.image.width / transform.value.getMaxScaleOnAxis();
+      final target = metersPerScreenPixel * 100;
+      final magnitude = math.pow(10, (math.log(target) / math.ln10).floor()).toDouble();
+      var meters = magnitude;
+      for (final factor in [1, 2, 5, 10]) {
+        if (factor * magnitude <= target * 1.000001) meters = factor * magnitude;
+      }
+      final label = meters >= 1000 ? '${(meters / 1000).toStringAsFixed(0)} km' : '${meters.toStringAsFixed(0)} m';
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        color: const Color(0xe6101720),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(fontSize: 10, color: Colors.white)),
+            Container(
+              width: meters / metersPerScreenPixel, height: 5,
+              decoration: const BoxDecoration(border: Border(
+                bottom: BorderSide(color: Colors.white),
+                left: BorderSide(color: Colors.white),
+                right: BorderSide(color: Colors.white),
+              )),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  void _showMapCredits() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('지도 출처'),
+        content: const SelectableText(
+          '© OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n\n'
+          '© OpenMapTiles\nhttps://www.openmaptiles.org/\n\n'
+          'OpenFreeMap\nhttps://openfreemap.org/\n\n'
+          '배경: 2026-11-22 데이터 · 실제 역·선로 좌표 사용',
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('닫기'))],
+      ),
+    );
   }
 
   Future<void> _showBattleGuide({bool firstRun = false}) async {
@@ -1778,6 +1880,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 ),
                               ),
                             ),
+                            TextButton(
+                              onPressed: _zoomTo100Meters,
+                              child: const Text('100m', style: TextStyle(fontSize: 11)),
+                            ),
                             IconButton(
                               visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
                               constraints: const BoxConstraints.tightFor(width: 32, height: 32),
@@ -1794,17 +1900,18 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       ),
                       Expanded(
                         child: ClipRect(
+                          key: mapViewportKey,
                           child: Stack(
                             children: [
                               Positioned.fill(
                                 child: InteractiveViewer(
                                   transformationController: transform,
                                   minScale: 1,
-                                  maxScale: 8,
+                                  maxScale: 256,
                                   boundaryMargin: const EdgeInsets.all(80),
                                   child: Center(
                                     child: AspectRatio(
-                                      aspectRatio: 1672 / 941,
+                                      aspectRatio: DaeguMapGeometry.mapWidth / DaeguMapGeometry.mapHeight,
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [
@@ -1836,6 +1943,21 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                       ),
                                     ),
                                   ),
+                                ),
+                              ),
+                              Positioned(right: 4, bottom: 24, child: _mapScaleBar()),
+                              Positioned(
+                                left: 4, bottom: 0,
+                                child: TextButton(
+                                  onPressed: _showMapCredits,
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: const Color(0xe6101720),
+                                    foregroundColor: Colors.white,
+                                    minimumSize: Size.zero,
+                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: const Text('© OpenStreetMap · © OpenMapTiles · OpenFreeMap', style: TextStyle(fontSize: 9)),
                                 ),
                               ),
                               if (paused || ended)
@@ -1936,6 +2058,7 @@ class DaeguGame extends FlameGame {
     this.backgroundImage,
     this.selected,
     this.zoomScale,
+    this.visibleMapRect,
     this.battle,
     this.towerImages,
     this.zombieImages,
@@ -1955,6 +2078,8 @@ class DaeguGame extends FlameGame {
   final ui.Image backgroundImage;
   final String Function() selected;
   final double Function() zoomScale;
+  final Rect Function() visibleMapRect;
+  final tileMap = DaeguTileMap();
   Battle battle;
   final Map<String, ui.Image> towerImages;
   final Map<String, ui.Image> zombieImages;
@@ -1983,13 +2108,21 @@ class DaeguGame extends FlameGame {
       const Rect.fromLTWH(0, 0, mapWidth, mapHeight),
       Paint()..filterQuality = FilterQuality.high,
     );
+    final zoom = zoomScale();
+    final objectZoom = math.max(1.0, zoom / 2);
+    tileMap.render(
+      canvas,
+      visible: visibleMapRect(),
+      mapWidth: mapWidth,
+      screenPixelsPerUnit: size.x / mapWidth * zoom,
+    );
     for (final entry in geometry.routePaths.entries) {
       final color = routeColors[entry.key]!;
       canvas.drawPath(
         entry.value,
         Paint()
           ..color = color.withValues(alpha: .22)
-          ..strokeWidth = 18
+          ..strokeWidth = 18 / objectZoom
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke,
@@ -1998,13 +2131,14 @@ class DaeguGame extends FlameGame {
         entry.value,
         Paint()
           ..color = color
-          ..strokeWidth = 7
+          ..strokeWidth = 7 / objectZoom
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke,
       );
     }
-    final positions = points;
+    canvas.scale(1 / objectZoom);
+    final positions = points.map((name, point) => MapEntry(name, point * objectZoom));
     Offset zombiePoint(Zombie zombie) {
       if (zombie.attackingTower != null) {
         final attackers = battle.zombies
@@ -2025,7 +2159,7 @@ class DaeguGame extends FlameGame {
       final progress = length <= 0
           ? 0.0
           : (zombie.progress / length).clamp(0.0, 1.0).toDouble();
-      return geometry.pointAlongConnection(from, to, progress);
+      return geometry.pointAlongConnection(from, to, progress) * objectZoom;
     }
 
     for (final origin in battle.origins) {
@@ -2317,13 +2451,13 @@ class DaeguGame extends FlameGame {
     Rect fitLabelRect(Rect rect) {
       final dx = rect.left < 0
           ? -rect.left
-          : rect.right > mapWidth
-              ? mapWidth - rect.right
+          : rect.right > mapWidth * objectZoom
+              ? mapWidth * objectZoom - rect.right
               : 0.0;
       final dy = rect.top < 0
           ? -rect.top
-          : rect.bottom > mapHeight
-              ? mapHeight - rect.bottom
+          : rect.bottom > mapHeight * objectZoom
+              ? mapHeight * objectZoom - rect.bottom
               : 0.0;
       return rect.shift(Offset(dx, dy));
     }
@@ -2458,7 +2592,7 @@ class DaeguGame extends FlameGame {
         final labelText = placed != null
             ? '${entry.key} · Lv.${battle.towerLevels[placed] ?? 1}'
             : entry.key;
-        final renderScale = size.x / mapWidth * zoomScale();
+        final renderScale = size.x / mapWidth * zoom / objectZoom;
         final labelPixels = (10 + (zoomScale() - 1) * 1.4)
             .clamp(10.0, 17.0)
             .toDouble();

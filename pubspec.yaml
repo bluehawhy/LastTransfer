@@ -23,3 +23,5 @@ flutter:
     - assets/towers/
     - assets/zombies/
     - assets/maps/daegu/
+    - assets/maps/daegu/osm/
+    - assets/maps/daegu/osm/tiles/
