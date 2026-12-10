@@ -37,7 +37,9 @@ class DaeguTileMap {
       _trim();
       return;
     }
-    final decodeSize = screenScale < .45 ? 257 : screenScale < .9 ? 514 : 1028;
+    // Keep the 1 m/px source detail available before close zoom. In particular,
+    // a 100 m view should never be upscaled from the 257 px preview decode.
+    final decodeSize = screenScale < .2 ? 257 : screenScale < .35 ? 514 : 1028;
     final unit = tileSize / pixelsPerUnit;
     final x0 = (visible.left / unit).floor().clamp(0, columns - 1);
     final x1 = (visible.right / unit).floor().clamp(0, columns - 1);
@@ -58,7 +60,7 @@ class DaeguTileMap {
     // Keep every OSM feature in place while applying the same muted, olive
     // apocalypse palette as the generated overview artwork.
     final paint = ui.Paint()
-      ..filterQuality = ui.FilterQuality.low
+      ..filterQuality = ui.FilterQuality.high
       ..colorFilter = const ui.ColorFilter.mode(
         ui.Color(0xffcbc8a9),
         ui.BlendMode.multiply,
