@@ -57,14 +57,16 @@ class DaeguTileMap {
       return distance(a).compareTo(distance(b));
     });
     _wanted = {for (final tile in tiles) tile.key: tile};
-    // Keep every OSM feature in place while applying the same muted, olive
-    // apocalypse palette as the generated overview artwork.
+    // Apply the apocalypse palette at render time so the OSM tile geometry
+    // stays exact and sharp at every zoom level.
     final paint = ui.Paint()
       ..filterQuality = ui.FilterQuality.high
-      ..colorFilter = const ui.ColorFilter.mode(
-        ui.Color(0xffcbc8a9),
-        ui.BlendMode.multiply,
-      );
+      ..colorFilter = const ui.ColorFilter.matrix(<double>[
+        .50, .18, .05, 0, -90,
+        .18, .42, .10, 0, -84,
+        .08, .15, .32, 0, -58,
+        0, 0, 0, 1, 0,
+      ]);
     for (final tile in tiles) {
       final image = _cache.remove(tile.key);
       if (image == null) continue;
