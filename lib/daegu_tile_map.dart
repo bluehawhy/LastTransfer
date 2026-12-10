@@ -14,11 +14,6 @@ class DaeguTileMap {
   static const tileSize = 1024.0;
   static const metersPerPixel = 0.967699190398124;
   static const _memoryLimit = 48 * 1024 * 1024;
-  static const _apocalypseArtTiles = {
-    '16_11', '17_11', '18_11', '19_11',
-    '16_12', '17_12', '18_12', '19_12',
-  };
-
   final _cache = LinkedHashMap<String, ui.Image>();
   final _loading = <String>{};
   final _attempts = <String, int>{};
@@ -61,16 +56,8 @@ class DaeguTileMap {
       return distance(a).compareTo(distance(b));
     });
     _wanted = {for (final tile in tiles) tile.key: tile};
-    // Apply the apocalypse palette at render time so the OSM tile geometry
-    // stays exact and sharp at every zoom level.
-    final mapPaint = ui.Paint()
-      ..filterQuality = ui.FilterQuality.high
-      ..colorFilter = const ui.ColorFilter.matrix(<double>[
-        .50, .18, .05, 0, -90,
-        .18, .42, .10, 0, -84,
-        .08, .15, .32, 0, -58,
-        0, 0, 0, 1, 0,
-      ]);
+    // Every Daegu tile is a pre-rendered apocalypse background. Keep its
+    // native color and detail so close zoom does not fall back to the flat map.
     final artPaint = ui.Paint()..filterQuality = ui.FilterQuality.high;
     for (final tile in tiles) {
       final image = _cache.remove(tile.key);
@@ -81,7 +68,7 @@ class DaeguTileMap {
         image,
         ui.Rect.fromLTWH(2 * ratio, 2 * ratio, 1024 * ratio, 1024 * ratio),
         ui.Rect.fromLTWH(tile.x * unit, tile.y * unit, unit, unit),
-        _apocalypseArtTiles.contains('${tile.x}_${tile.y}') ? artPaint : mapPaint,
+        artPaint,
       );
     }
     _trim();
