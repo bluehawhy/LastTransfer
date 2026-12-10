@@ -28,7 +28,13 @@
     "core_size": 1024,
     "bleed": 2,
     "image_size": 1028,
-    "path": "tiles/{x}_{y}.webp",
+    "layers": {
+      "ground": "tiles/ground/{x}_{y}.webp",
+      "water": "tiles/water/{x}_{y}.webp",
+      "roads": "tiles/roads/{x}_{y}.webp",
+      "buildings": "tiles/buildings/{x}_{y}.webp"
+    },
+    "draw_order": ["ground", "water", "roads", "buildings"],
     "placement": "Draw source [2,2,1024,1024] into world [x*1024,y*1024,1024,1024]."
   },
   "preview": {

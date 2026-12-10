@@ -14,7 +14,7 @@ class DaeguTileMap {
   static const tileSize = 1024.0;
   static const metersPerPixel = 0.967699190398124;
   static const _memoryLimit = 48 * 1024 * 1024;
-  final _cache = LinkedHashMap<String, ui.Image>();
+  final _cache = LinkedHashMap<String, _TileImages>();
   final _loading = <String>{};
   final _attempts = <String, int>{};
   final _retryAfter = <String, DateTime>{};
@@ -38,7 +38,11 @@ class DaeguTileMap {
     }
     // Keep the 1 m/px source detail available before close zoom. In particular,
     // a 100 m view should never be upscaled from the 257 px preview decode.
-    final decodeSize = screenScale < .2 ? 257 : screenScale < .35 ? 514 : 1028;
+    final decodeSize = screenScale < .2
+        ? 257
+        : screenScale < .35
+        ? 514
+        : 1028;
     final unit = tileSize / pixelsPerUnit;
     final x0 = (visible.left / unit).floor().clamp(0, columns - 1);
     final x1 = (visible.right / unit).floor().clamp(0, columns - 1);
@@ -52,24 +56,33 @@ class DaeguTileMap {
     }
     tiles.sort((a, b) {
       double distance(_Tile t) =>
-          (ui.Offset((t.x + .5) * unit, (t.y + .5) * unit) - visible.center).distanceSquared;
+          (ui.Offset((t.x + .5) * unit, (t.y + .5) * unit) - visible.center)
+              .distanceSquared;
       return distance(a).compareTo(distance(b));
     });
     _wanted = {for (final tile in tiles) tile.key: tile};
-    // Every Daegu tile is a pre-rendered apocalypse background. Keep its
-    // native color and detail so close zoom does not fall back to the flat map.
+    // Keep terrain, water, roads, and buildings as separate georeferenced
+    // assets. Draw them in depth order so every zoom uses the same map layout.
     final artPaint = ui.Paint()..filterQuality = ui.FilterQuality.high;
     for (final tile in tiles) {
-      final image = _cache.remove(tile.key);
-      if (image == null) continue;
-      _cache[tile.key] = image;
-      final ratio = image.width / 1028;
-      canvas.drawImageRect(
-        image,
-        ui.Rect.fromLTWH(2 * ratio, 2 * ratio, 1024 * ratio, 1024 * ratio),
-        ui.Rect.fromLTWH(tile.x * unit, tile.y * unit, unit, unit),
-        artPaint,
+      final layers = _cache.remove(tile.key);
+      if (layers == null) continue;
+      _cache[tile.key] = layers;
+      final destination = ui.Rect.fromLTWH(
+        tile.x * unit,
+        tile.y * unit,
+        unit,
+        unit,
       );
+      for (final image in layers.images) {
+        final ratio = image.width / 1028;
+        canvas.drawImageRect(
+          image,
+          ui.Rect.fromLTWH(2 * ratio, 2 * ratio, 1024 * ratio, 1024 * ratio),
+          destination,
+          artPaint,
+        );
+      }
     }
     _trim();
     _pump();
@@ -88,30 +101,49 @@ class DaeguTileMap {
   }
 
   Future<void> _load(_Tile tile) async {
-    ui.Codec? codec;
+    final images = <ui.Image>[];
     try {
-      final bytes = await rootBundle.load('$assetRoot/tiles/${tile.x}_${tile.y}.webp');
-      if (_disposed) return;
-      codec = await ui.instantiateImageCodec(
-        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-        targetWidth: tile.decodeSize,
+      images.addAll(
+        await Future.wait([
+          for (final layer in const ['ground', 'water', 'roads', 'buildings'])
+            _loadLayer(layer, tile),
+        ]),
       );
-      final image = (await codec.getNextFrame()).image;
       if (_disposed || !_wanted.containsKey(tile.key)) {
-        image.dispose();
+        for (final image in images) {
+          image.dispose();
+        }
       } else {
-        _cache[tile.key] = image;
-        _bytes += image.width * image.height * 4;
+        final tileImages = _TileImages(images);
+        _cache[tile.key] = tileImages;
+        _bytes += tileImages.byteCount;
         _trim();
       }
     } catch (error) {
+      for (final image in images) {
+        image.dispose();
+      }
       _attempts.update(tile.key, (value) => value + 1, ifAbsent: () => 1);
       _retryAfter[tile.key] = DateTime.now().add(const Duration(seconds: 5));
       debugPrint('Daegu map tile ${tile.key}: $error');
     } finally {
-      codec?.dispose();
       _loading.remove(tile.key);
       _pump();
+    }
+  }
+
+  Future<ui.Image> _loadLayer(String layer, _Tile tile) async {
+    final bytes = await rootBundle.load(
+      '$assetRoot/tiles/$layer/${tile.x}_${tile.y}.webp',
+    );
+    final codec = await ui.instantiateImageCodec(
+      bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      targetWidth: tile.decodeSize,
+    );
+    try {
+      return (await codec.getNextFrame()).image;
+    } finally {
+      codec.dispose();
     }
   }
 
@@ -119,20 +151,32 @@ class DaeguTileMap {
     for (final key in _cache.keys.toList()) {
       if (_bytes <= _memoryLimit) break;
       if (_wanted.containsKey(key)) continue;
-      final image = _cache.remove(key)!;
-      _bytes -= image.width * image.height * 4;
-      image.dispose();
+      final images = _cache.remove(key)!;
+      _bytes -= images.byteCount;
+      images.dispose();
     }
   }
 
   void dispose() {
     _disposed = true;
-    for (final image in _cache.values) {
-      image.dispose();
+    for (final images in _cache.values) {
+      images.dispose();
     }
     _cache.clear();
     _wanted.clear();
     _bytes = 0;
+  }
+}
+
+class _TileImages {
+  const _TileImages(this.images);
+  final List<ui.Image> images;
+  int get byteCount =>
+      images.fold(0, (sum, image) => sum + image.width * image.height * 4);
+  void dispose() {
+    for (final image in images) {
+      image.dispose();
+    }
   }
 }
 
