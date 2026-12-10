@@ -14,7 +14,10 @@ class DaeguTileMap {
   static const tileSize = 1024.0;
   static const metersPerPixel = 0.967699190398124;
   static const _memoryLimit = 48 * 1024 * 1024;
-  static const _apocalypseArtTiles = {'17_11', '18_11'};
+  static const _apocalypseArtTiles = {
+    '16_11', '17_11', '18_11', '19_11',
+    '16_12', '17_12', '18_12', '19_12',
+  };
 
   final _cache = LinkedHashMap<String, ui.Image>();
   final _loading = <String>{};
@@ -88,7 +91,7 @@ class DaeguTileMap {
   void _pump() {
     if (_disposed) return;
     for (final tile in _wanted.values) {
-      if (_loading.length >= 4) break;
+      if (_loading.length >= 8) break;
       if (_cache.containsKey(tile.key) || _loading.contains(tile.key)) continue;
       if ((_attempts[tile.key] ?? 0) >= 3) continue;
       if (_retryAfter[tile.key]?.isAfter(DateTime.now()) ?? false) continue;

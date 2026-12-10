@@ -1884,6 +1884,22 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                               onPressed: _zoomTo100Meters,
                               child: const Text('100m', style: TextStyle(fontSize: 11)),
                             ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xe6101720),
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(color: line),
+                              ),
+                              child: Text(
+                                _buildLabel,
+                                style: const TextStyle(
+                                  fontSize: 8,
+                                  color: mist,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                             IconButton(
                               visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
                               constraints: const BoxConstraints.tightFor(width: 32, height: 32),
