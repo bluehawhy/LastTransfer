@@ -68,7 +68,7 @@ class DaeguTileMap {
       // Let the shared 3200×1760 overview art carry its haze, lighting, and
       // broad terrain colors into the close-up tiles. OSM detail layers stay
       // fully opaque above it, so roads, buildings, and water remain crisp.
-      ..color = const ui.Color(0xcfffffff);
+      ..color = const ui.Color(0x99ffffff);
     final detailPaint = ui.Paint()..filterQuality = ui.FilterQuality.high;
     for (final tile in tiles) {
       final layers = _cache.remove(tile.key);
