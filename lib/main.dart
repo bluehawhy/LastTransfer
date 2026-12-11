@@ -2108,6 +2108,226 @@ class DaeguGame extends FlameGame {
   String? stationAt(Offset point, {required double radius}) =>
       geometry.nearestStation(point, radius: radius);
 
+  void _drawRailOverlay(
+    Canvas canvas,
+    Path path,
+    Color lineColor,
+    double opacity,
+    double objectZoom,
+    double screenScale,
+  ) {
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xff11171a).withValues(alpha: .88 * opacity)
+        ..strokeWidth = 25 / objectZoom
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xff45423b).withValues(alpha: .96 * opacity)
+        ..strokeWidth = 19 / objectZoom
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = lineColor.withValues(alpha: .96 * opacity)
+        ..strokeWidth = 12 / objectZoom
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke,
+    );
+
+    final leftRail = Path();
+    final rightRail = Path();
+    final sleeperSpacing = (14 / screenScale).clamp(1.5, 48.0).toDouble();
+    for (final metric in path.computeMetrics()) {
+      final railOffset = 3.0 / objectZoom;
+      for (final side in [-1.0, 1.0]) {
+        final rail = side < 0 ? leftRail : rightRail;
+        var first = true;
+        for (var distance = 0.0; distance <= metric.length; distance += sleeperSpacing) {
+          final tangent = metric.getTangentForOffset(distance);
+          if (tangent == null) continue;
+          final normal = Offset(-tangent.vector.dy, tangent.vector.dx);
+          final point = tangent.position;
+          final railPoint = point + normal * railOffset * side;
+          if (first) {
+            rail.moveTo(railPoint.dx, railPoint.dy);
+            first = false;
+          } else {
+            rail.lineTo(railPoint.dx, railPoint.dy);
+          }
+          if (side < 0) {
+            final sleeper = Path()
+              ..moveTo(
+                point.dx - normal.dx * 8 / objectZoom,
+                point.dy - normal.dy * 8 / objectZoom,
+              )
+              ..lineTo(
+                point.dx + normal.dx * 8 / objectZoom,
+                point.dy + normal.dy * 8 / objectZoom,
+              );
+            canvas.drawPath(
+              sleeper,
+              Paint()
+                ..color = const Color(0xff171a1a).withValues(alpha: .9 * opacity)
+                ..strokeWidth = 2.4 / objectZoom
+                ..strokeCap = StrokeCap.round,
+            );
+          }
+        }
+        final end = metric.getTangentForOffset(metric.length);
+        if (end != null) {
+          final normal = Offset(-end.vector.dy, end.vector.dx);
+          final point = end.position + normal * railOffset * side;
+          rail.lineTo(point.dx, point.dy);
+        }
+      }
+    }
+    final railPaint = Paint()
+      ..color = const Color(0xffe0d6bd).withValues(alpha: .88 * opacity)
+      ..strokeWidth = 1.25 / objectZoom
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawPath(leftRail, railPaint);
+    canvas.drawPath(rightRail, railPaint);
+  }
+
+  void _drawStationStructure(
+    Canvas canvas,
+    Offset center,
+    Color lineColor,
+    String trackType,
+    double bearing,
+    double objectZoom,
+  ) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(bearing);
+    canvas.scale(1 / objectZoom);
+    final shadow = Paint()..color = const Color(0xaa05090b);
+    final concrete = Paint()..color = const Color(0xff77766e);
+    final roof = Paint()..color = const Color(0xff283238);
+    final glass = Paint()..color = const Color(0xff8da39f).withValues(alpha: .82);
+    final edge = Paint()
+      ..color = const Color(0xffc4b89b)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    if (trackType == 'elevated') {
+      // Daegu Line 3 uses elevated monorail stations: a long island platform,
+      // roof canopy, glass sides, and visible access core.
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-23, -7, 46, 17),
+          const Radius.circular(3),
+        ),
+        shadow,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-21, -9, 42, 14),
+          const Radius.circular(2),
+        ),
+        concrete,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-14, -12, 28, 12),
+          const Radius.circular(2),
+        ),
+        roof,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-11, -10.5, 22, 1.7),
+          const Radius.circular(1),
+        ),
+        glass,
+      );
+      for (final x in [-17.0, 17.0]) {
+        canvas.drawLine(Offset(x, -8), Offset(x, 3), edge);
+      }
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-4, -5, 8, 7),
+          const Radius.circular(1),
+        ),
+        Paint()..color = lineColor,
+      );
+    } else if (trackType == 'surface') {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-18, -7, 36, 14),
+          const Radius.circular(2),
+        ),
+        shadow,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-16, -9, 32, 12),
+          const Radius.circular(2),
+        ),
+        concrete,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-11, -11, 22, 8),
+          const Radius.circular(2),
+        ),
+        roof,
+      );
+      canvas.drawLine(const Offset(-9, -9), const Offset(9, -9), glass);
+      canvas.drawLine(const Offset(-13, 1), const Offset(13, 1), edge);
+      canvas.drawRect(
+        const Rect.fromLTWH(-3, 2, 6, 3),
+        Paint()..color = lineColor,
+      );
+    } else {
+      // Underground platforms stay below the map; only the real-world surface
+      // entrance pavilion and stairwell are added to the existing background.
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-10, -7, 20, 14),
+          const Radius.circular(2),
+        ),
+        shadow,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-8, -9, 16, 11),
+          const Radius.circular(2),
+        ),
+        concrete,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-6, -11, 12, 7),
+          const Radius.circular(2),
+        ),
+        roof,
+      );
+      canvas.drawLine(const Offset(-4, -9), const Offset(4, -9), glass);
+      for (var stair = 0; stair < 3; stair++) {
+        final y = 3.0 + stair * 2.0;
+        canvas.drawLine(Offset(-5, y), Offset(5, y), edge);
+      }
+      canvas.drawRect(
+        const Rect.fromLTWH(-3, -5, 6, 3),
+        Paint()..color = lineColor,
+      );
+    }
+    canvas.restore();
+  }
+
   @override
   void render(Canvas canvas) {
     super.render(canvas);
@@ -2132,26 +2352,35 @@ class DaeguGame extends FlameGame {
       mapWidth: mapWidth,
       screenPixelsPerUnit: size.x / mapWidth * zoom,
     );
+    final screenScale = size.x / mapWidth * zoom;
     for (final entry in geometry.routePaths.entries) {
       final color = routeColors[entry.key]!;
-      canvas.drawPath(
-        entry.value,
-        Paint()
-          ..color = color.withValues(alpha: .22)
-          ..strokeWidth = 18 / objectZoom
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..style = PaintingStyle.stroke,
-      );
-      canvas.drawPath(
-        entry.value,
-        Paint()
-          ..color = color
-          ..strokeWidth = 7 / objectZoom
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..style = PaintingStyle.stroke,
-      );
+      for (final type in const ['underground', 'unknown', 'surface', 'elevated']) {
+        final path = entry.value[type];
+        if (path == null) continue;
+        _drawRailOverlay(
+          canvas,
+          path,
+          color,
+          type == 'underground' ? .42 : 1,
+          objectZoom,
+          screenScale,
+        );
+      }
+    }
+    if (zoom >= 3.5) {
+      for (final entry in geometry.stationPoints.entries) {
+        final station = network['stations'][entry.key] as Map<String, dynamic>;
+        final line = (station['lines'] as List).first as String;
+        _drawStationStructure(
+          canvas,
+          entry.value,
+          routeColors[line] ?? signal,
+          geometry.stationTrackTypes[entry.key] ?? 'underground',
+          geometry.stationBearings[entry.key] ?? 0,
+          objectZoom,
+        );
+      }
     }
     canvas.scale(1 / objectZoom);
     final positions = points.map((name, point) => MapEntry(name, point * objectZoom));

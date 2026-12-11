@@ -4,13 +4,25 @@ import 'dart:ui' show Offset;
 
 /// All layers share the Web Mercator origin of the exported OSM background.
 class DaeguMapGeometry {
-  DaeguMapGeometry._(this.stationPoints, this.routePaths, this.network, this._edges);
+  DaeguMapGeometry._(
+    this.stationPoints,
+    this.routePaths,
+    this.stationTrackTypes,
+    this.stationBearings,
+    this.network,
+    this._edges,
+  );
   static const mapWidth = 1672.0;
   static const mapHeight = mapWidth * 22528 / 40960;
   static const sourcePixelsPerUnit = 40960 / mapWidth;
   static const lineNames = ['1호선', '2호선', '3호선'];
   final Map<String, Offset> stationPoints;
-  final Map<String, ui.Path> routePaths;
+
+  /// Rail geometry split by line and track elevation so underground stretches
+  /// can be drawn translucently above the unchanged map artwork.
+  final Map<String, Map<String, ui.Path>> routePaths;
+  final Map<String, String> stationTrackTypes;
+  final Map<String, double> stationBearings;
   final Map<String, dynamic> network;
   final Map<String, _EdgeSegment> _edges;
 
@@ -19,7 +31,9 @@ class DaeguMapGeometry {
     final mercator = math.log(math.tan(math.pi / 4 + radians / 2));
     return Offset(
       (((longitude + 180) / 360 * 16384) - 14036) * 2048 / sourcePixelsPerUnit,
-      (((1 - mercator / math.pi) / 2 * 16384) - 6435) * 2048 / sourcePixelsPerUnit,
+      (((1 - mercator / math.pi) / 2 * 16384) - 6435) *
+          2048 /
+          sourcePixelsPerUnit,
     );
   }
 
@@ -42,7 +56,14 @@ class DaeguMapGeometry {
         shapes['${pair[0]}|${pair[1]}'] = shape['points'] as List;
       }
     }
-    final routes = {for (final line in lineNames) line: ui.Path()};
+    const trackTypes = ['underground', 'surface', 'elevated', 'unknown'];
+    final routes = {
+      for (final line in lineNames)
+        line: {for (final type in trackTypes) type: ui.Path()},
+    };
+    final stationTypes = <String, String>{};
+    final stationTypeRanks = <String, int>{};
+    final stationBearings = <String, double>{};
     final segments = <String, _EdgeSegment>{};
     for (final edge in network['connections'] as List) {
       final pair = (edge['stations'] as List).cast<String>();
@@ -63,16 +84,133 @@ class DaeguMapGeometry {
         }
       }
       path.lineTo(points[to]!.dx, points[to]!.dy);
+      final metric = path.computeMetrics().single;
       final lines = (edge['lines'] as List).cast<String>();
-      for (final line in lines) { routes[line]!.addPath(path, Offset.zero); }
-      segments[_key(from, to)] = _EdgeSegment(from, lines.first, path.computeMetrics().single);
+      final profiles = edge['track_profile'] as Map? ?? const {};
+      for (final line in lines) {
+        final profile = profiles[line] as Map?;
+        final type = profile?['type'] as String? ?? 'unknown';
+        final profileSections = profile?['game_sections'] as List?;
+        final sections = type == 'mixed' && profileSections != null
+            ? profileSections
+            : [
+                {'type': type, 'fraction': 1.0},
+              ];
+        var startFraction = 0.0;
+        for (var index = 0; index < sections.length; index++) {
+          final section = sections[index] as Map;
+          final sectionType = section['type'] as String? ?? 'unknown';
+          final fraction =
+              (section['fraction'] as num?)?.toDouble() ??
+              (index == sections.length - 1 ? 1 - startFraction : 0);
+          final endFraction = index == sections.length - 1
+              ? 1.0
+              : (startFraction + fraction).clamp(startFraction, 1.0).toDouble();
+          if (endFraction > startFraction) {
+            final sectionPath = type == 'mixed'
+                ? _metricSection(metric, startFraction, endFraction)
+                : path;
+            (routes[line]![sectionType] ?? routes[line]!['unknown']!).addPath(
+              sectionPath,
+              Offset.zero,
+            );
+          }
+          if (index == 0) {
+            _setStationType(stationTypes, stationTypeRanks, from, sectionType);
+            _setStationBearing(
+              stationBearings,
+              stationTypeRanks,
+              from,
+              sectionType,
+              metric,
+              startFraction,
+            );
+          }
+          if (index == sections.length - 1) {
+            _setStationType(stationTypes, stationTypeRanks, to, sectionType);
+            _setStationBearing(
+              stationBearings,
+              stationTypeRanks,
+              to,
+              sectionType,
+              metric,
+              endFraction,
+            );
+          }
+          startFraction = endFraction;
+        }
+      }
+      segments[_key(from, to)] = _EdgeSegment(from, lines.first, metric);
     }
     return DaeguMapGeometry._(
-      Map.unmodifiable(points), Map.unmodifiable(routes), network, segments,
+      Map.unmodifiable(points),
+      Map.unmodifiable({
+        for (final entry in routes.entries)
+          entry.key: Map<String, ui.Path>.unmodifiable(entry.value),
+      }),
+      Map.unmodifiable(stationTypes),
+      Map.unmodifiable(stationBearings),
+      network,
+      segments,
     );
   }
 
-  String? lineForConnection(String from, String to) => _edges[_key(from, to)]?.line;
+  static int _trackTypeRank(String type) => switch (type) {
+    'elevated' => 3,
+    'surface' => 2,
+    'underground' => 1,
+    _ => 0,
+  };
+
+  static void _setStationType(
+    Map<String, String> types,
+    Map<String, int> ranks,
+    String station,
+    String type,
+  ) {
+    final rank = _trackTypeRank(type);
+    if (rank >= (ranks[station] ?? -1)) {
+      types[station] = type;
+      ranks[station] = rank;
+    }
+  }
+
+  static void _setStationBearing(
+    Map<String, double> bearings,
+    Map<String, int> ranks,
+    String station,
+    String type,
+    ui.PathMetric metric,
+    double fraction,
+  ) {
+    if ((ranks[station] ?? -1) > _trackTypeRank(type)) return;
+    final tangent = metric.getTangentForOffset(metric.length * fraction);
+    if (tangent != null) {
+      bearings[station] = math.atan2(tangent.vector.dy, tangent.vector.dx);
+    }
+  }
+
+  static ui.Path _metricSection(
+    ui.PathMetric metric,
+    double startFraction,
+    double endFraction,
+  ) {
+    final start = metric.length * startFraction;
+    final end = metric.length * endFraction;
+    final steps = math.max(1, ((end - start) / 3).ceil());
+    Offset point(double distance) => metric
+        .getTangentForOffset(distance.clamp(0.0, metric.length).toDouble())!
+        .position;
+    final result = ui.Path()..moveTo(point(start).dx, point(start).dy);
+    for (var step = 1; step <= steps; step++) {
+      final sample = point(start + (end - start) * step / steps);
+      result.lineTo(sample.dx, sample.dy);
+    }
+    return result;
+  }
+
+  String? lineForConnection(String from, String to) =>
+      _edges[_key(from, to)]?.line;
 
   Offset pointAlongConnection(String from, String to, double progress) {
     final edge = _edges[_key(from, to)];
@@ -81,7 +219,9 @@ class DaeguMapGeometry {
     if (t == 0) return stationPoints[from]!;
     if (t == 1) return stationPoints[to]!;
     final directed = from == edge.from ? t : 1 - t;
-    return edge.metric.getTangentForOffset(edge.metric.length * directed)!.position;
+    return edge.metric
+        .getTangentForOffset(edge.metric.length * directed)!
+        .position;
   }
 
   String? nearestStation(Offset point, {required double radius}) {
@@ -89,13 +229,18 @@ class DaeguMapGeometry {
     var distance = radius;
     for (final entry in stationPoints.entries) {
       final next = (entry.value - point).distance;
-      if (next <= distance) { nearest = entry.key; distance = next; }
+      if (next <= distance) {
+        nearest = entry.key;
+        distance = next;
+      }
     }
     return nearest;
   }
 
-  bool shouldShowStationName(String station) => stationPoints.containsKey(station);
-  static String _key(String a, String b) => a.compareTo(b) <= 0 ? '$a|$b' : '$b|$a';
+  bool shouldShowStationName(String station) =>
+      stationPoints.containsKey(station);
+  static String _key(String a, String b) =>
+      a.compareTo(b) <= 0 ? '$a|$b' : '$b|$a';
 }
 
 class _EdgeSegment {
