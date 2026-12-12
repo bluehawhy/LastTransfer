@@ -29,3 +29,4 @@ flutter:
     - assets/maps/daegu/osm/tiles/water/
     - assets/maps/daegu/osm/tiles/roads/
     - assets/maps/daegu/osm/tiles/buildings/
+    - assets/maps/daegu/osm/city/

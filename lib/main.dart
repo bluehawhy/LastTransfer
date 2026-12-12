@@ -2116,6 +2116,17 @@ class DaeguGame extends FlameGame {
     double objectZoom,
     double screenScale,
   ) {
+    const density = DaeguMapGeometry.sourcePixelsPerUnit;
+    if (screenScale / density >= .16) {
+      canvas.drawPath(path,Paint()
+        ..color=lineColor.withValues(alpha:opacity)
+        ..strokeWidth=14/density
+        ..strokeJoin=StrokeJoin.round
+        ..strokeCap=StrokeCap.round
+        ..style=PaintingStyle.stroke);
+      tileMap.art.tracks(canvas,path,opacity,density);
+      return;
+    }
     canvas.drawPath(
       path,
       Paint()

@@ -28,3 +28,13 @@
 - https://openfreemap.org/
 
 게임 지도 하단의 출처 버튼에서 라이선스/원본 URL을 확인할 수 있다. 100m는 지도 축척 막대 기준이며 원본 데이터의 실제 측량 정확도를 보증하는 수치가 아니다.
+
+## 확대용 도시 레이어
+
+© OpenStreetMap contributors, ODbL. [Geofabrik 한국 추출본](https://download.geofabrik.de/asia/south-korea.html) 2026-12-11.
+osmium과 shapely 설치 후 저장소 루트에서 `python3 tools/export_city.py south-korea.osm.pbf`로 재생성한다.
+city/x_y.json은 1024px 단위로 조회하는 [도로 목록, 건물 목록]이다.
+모든 좌표는 rail-geometry.json과 같은 전체 지도 픽셀이다. 도로는 [폭, x0,y0,...],
+건물은 [중심x,중심y,긴변,짧은변,회전각(라디안), x0,y0,...]이다.
+도로 폭은 등급과 차로 수로 추정한다. 건물은 building=apartments인 닫힌 way 중
+단순한 형태만 골라 단일 옥상을 윤곽에 맞춘다. 타일에 걸친 도형은 원본 전체를 공유하고 표시 영역만 자른다.

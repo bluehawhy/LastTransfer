@@ -1,3 +1,5 @@
+import 'city_art.dart';
+
 import 'dart:collection';
 import 'dart:ui' as ui;
 
@@ -6,6 +8,8 @@ import 'package:flutter/services.dart';
 
 /// Streams only visible map textures. The preview remains behind missing tiles.
 class DaeguTileMap {
+  final art = CityArt();
+  late final Future<void> _ready = art.load();
   static const assetRoot = 'assets/maps/daegu/osm';
   static const sourceWidth = 40960.0;
   static const sourceHeight = 22528.0;
@@ -80,16 +84,39 @@ class DaeguTileMap {
         unit,
         unit,
       );
-      for (var layerIndex = 0; layerIndex < layers.images.length; layerIndex++) {
-        final image = layers.images[layerIndex];
+      void draw(int index, ui.Paint paint) {
+        final image = layers.images[index];
         final ratio = image.width / 1028;
         canvas.drawImageRect(
           image,
           ui.Rect.fromLTWH(2 * ratio, 2 * ratio, 1024 * ratio, 1024 * ratio),
           destination,
-          layerIndex == 0 ? overviewBlendPaint : detailPaint,
+          paint,
         );
       }
+
+      draw(0, overviewBlendPaint);
+      // Mirror alternating tiles so adjacent material edges sample the same pixels.
+      canvas.save();
+      canvas.translate(destination.center.dx, destination.center.dy);
+      canvas.scale(tile.x.isOdd ? -1.0 : 1.0, tile.y.isOdd ? -1.0 : 1.0);
+      canvas.translate(-destination.center.dx, -destination.center.dy);
+      art.material(canvas, destination, false);
+      canvas.restore();
+      canvas.saveLayer(destination, ui.Paint());
+      draw(1, detailPaint);
+      canvas.translate(destination.center.dx, destination.center.dy);
+      canvas.scale(tile.x.isOdd ? -1.0 : 1.0, tile.y.isOdd ? -1.0 : 1.0);
+      canvas.translate(-destination.center.dx, -destination.center.dy);
+      art.material(canvas, destination, true);
+      canvas.restore();
+      draw(2, detailPaint);
+      draw(3, detailPaint);
+      canvas.save();
+      canvas.translate(destination.left, destination.top);
+      canvas.scale(unit / 1024);
+      canvas.drawPicture(layers.district);
+      canvas.restore();
     }
     _trim();
     _pump();
@@ -110,18 +137,22 @@ class DaeguTileMap {
   Future<void> _load(_Tile tile) async {
     final images = <ui.Image>[];
     try {
+      await _ready;
+      if (_disposed || !_wanted.containsKey(tile.key)) return;
       images.addAll(
         await Future.wait([
           for (final layer in const ['ground', 'water', 'roads', 'buildings'])
             _loadLayer(layer, tile),
-        ]),
+        ], cleanUp: (image) => image.dispose()),
       );
-      if (_disposed || !_wanted.containsKey(tile.key)) {
+      final district = await art.district(tile.x, tile.y);
+      if (_disposed || !_wanted.containsKey(tile.key) || district == null) {
+        district?.dispose();
         for (final image in images) {
           image.dispose();
         }
       } else {
-        final tileImages = _TileImages(images);
+        final tileImages = _TileImages(images, district);
         _cache[tile.key] = tileImages;
         _bytes += tileImages.byteCount;
         _trim();
@@ -166,6 +197,7 @@ class DaeguTileMap {
 
   void dispose() {
     _disposed = true;
+    art.dispose();
     for (final images in _cache.values) {
       images.dispose();
     }
@@ -176,11 +208,13 @@ class DaeguTileMap {
 }
 
 class _TileImages {
-  const _TileImages(this.images);
+  const _TileImages(this.images, this.district);
+  final ui.Picture district;
   final List<ui.Image> images;
   int get byteCount =>
       images.fold(0, (sum, image) => sum + image.width * image.height * 4);
   void dispose() {
+    district.dispose();
     for (final image in images) {
       image.dispose();
     }
