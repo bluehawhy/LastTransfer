@@ -803,6 +803,7 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
+  int get operationStage => widget.stage ?? widget.progress.stage;
   bool paused = false;
   bool stationDialogOpen = false;
   @override
