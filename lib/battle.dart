@@ -115,7 +115,8 @@ class Battle {
   }
 
   int towerRange(String name) => switch (name) {
-    '경비 초소' || '산탄 포대' || '선로 차단기' => 1,
+    '경비 초소' => 2,
+    '산탄 포대' || '선로 차단기' => 1,
     '전자기 교란기' || '조명탄 발사대' => 2,
     '신호 감시탑' || '관통 포대' => 3,
     _ => 1,
@@ -175,7 +176,8 @@ class Battle {
     return false;
   }
 
-  bool isHidden(Zombie zombie) => zombie.crawler && isUnderground(zombie);
+  bool isHidden(Zombie zombie) =>
+      zombie.crawler && zombie.attackingTower == null && isUnderground(zombie);
 
   double distance(String a, String b) {
     final stations = network['stations'] as Map<String, dynamic>;
