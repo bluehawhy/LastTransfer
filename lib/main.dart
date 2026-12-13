@@ -2082,12 +2082,6 @@ class DaeguGame extends FlameGame {
   static const mapWidth = DaeguMapGeometry.mapWidth;
   static const mapHeight = DaeguMapGeometry.mapHeight;
 
-  static const routeColors = <String, Color>{
-    '1호선': Color(0xffF04455),
-    '2호선': Color(0xff25D483),
-    '3호선': Color(0xffFFC545),
-  };
-
   final Map<String, dynamic> network;
   final DaeguMapGeometry geometry;
   final ui.Image backgroundImage;
@@ -2213,26 +2207,30 @@ class DaeguGame extends FlameGame {
   void _drawRailOverlay(
     Canvas canvas,
     Path path,
-    Color lineColor,
     double opacity,
     double objectZoom,
     double screenScale,
   ) {
     const density = DaeguMapGeometry.sourcePixelsPerUnit;
+    const ballast = Color(0xff211b16);
+    const rust = Color(0xff6d523a);
     if (screenScale / density >= .16) {
-      canvas.drawPath(path,Paint()
-        ..color=lineColor.withValues(alpha:opacity)
-        ..strokeWidth=14/density
-        ..strokeJoin=StrokeJoin.round
-        ..strokeCap=StrokeCap.round
-        ..style=PaintingStyle.stroke);
-      tileMap.art.tracks(canvas,path,opacity,density);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = ballast.withValues(alpha: .96 * opacity)
+          ..strokeWidth = 19 / density
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round
+          ..style = PaintingStyle.stroke,
+      );
+      tileMap.art.tracks(canvas, path, opacity, density);
       return;
     }
     canvas.drawPath(
       path,
       Paint()
-        ..color = const Color(0xff11171a).withValues(alpha: .88 * opacity)
+        ..color = ballast.withValues(alpha: .94 * opacity)
         ..strokeWidth = 25 / objectZoom
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
@@ -2241,17 +2239,8 @@ class DaeguGame extends FlameGame {
     canvas.drawPath(
       path,
       Paint()
-        ..color = const Color(0xff45423b).withValues(alpha: .96 * opacity)
-        ..strokeWidth = 19 / objectZoom
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..style = PaintingStyle.stroke,
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = lineColor.withValues(alpha: .96 * opacity)
-        ..strokeWidth = 12 / objectZoom
+        ..color = rust.withValues(alpha: .9 * opacity)
+        ..strokeWidth = 13 / objectZoom
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke,
@@ -2290,7 +2279,7 @@ class DaeguGame extends FlameGame {
             canvas.drawPath(
               sleeper,
               Paint()
-                ..color = const Color(0xff171a1a).withValues(alpha: .9 * opacity)
+                ..color = const Color(0xff171512).withValues(alpha: .94 * opacity)
                 ..strokeWidth = 2.4 / objectZoom
                 ..strokeCap = StrokeCap.round,
             );
@@ -2305,8 +2294,8 @@ class DaeguGame extends FlameGame {
       }
     }
     final railPaint = Paint()
-      ..color = const Color(0xffe0d6bd).withValues(alpha: .88 * opacity)
-      ..strokeWidth = 1.25 / objectZoom
+      ..color = const Color(0xffb5a184).withValues(alpha: .9 * opacity)
+      ..strokeWidth = 1.35 / objectZoom
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
@@ -2489,13 +2478,11 @@ class DaeguGame extends FlameGame {
       for (var x = tileX0; x <= tileX1; x++) {
         final tileRoutes = _railPathsByTile['${x}_$y'];
         if (tileRoutes == null) continue;
-        for (final lineEntry in tileRoutes.entries) {
-          final color = routeColors[lineEntry.key]!;
-          for (final typeEntry in lineEntry.value.entries) {
+        for (final lineEntry in tileRoutes.values) {
+          for (final typeEntry in lineEntry.entries) {
             _drawRailOverlay(
               canvas,
               typeEntry.value,
-              color,
               typeEntry.key == 'underground' ? .42 : 1,
               objectZoom,
               screenScale,
@@ -2507,11 +2494,10 @@ class DaeguGame extends FlameGame {
     if (zoom >= 3.5) {
       for (final entry in geometry.stationPoints.entries) {
         final station = network['stations'][entry.key] as Map<String, dynamic>;
-        final line = (station['lines'] as List).first as String;
         _drawStationStructure(
           canvas,
           entry.value,
-          routeColors[line] ?? signal,
+          const Color(0xff9b7956),
           geometry.stationTrackTypes[entry.key] ?? 'underground',
           geometry.stationBearings[entry.key] ?? 0,
           objectZoom,
@@ -2556,8 +2542,11 @@ class DaeguGame extends FlameGame {
     for (final zombie in battle.zombies) {
       if (battle.isHidden(zombie)) continue;
       final p = zombiePoint(zombie);
-      final body = zombie.boss ? danger : const Color(0xff93be99);
-      final scale = zombie.boss ? 1.7 : 1.0;
+      final body = zombie.boss ? danger : const Color(0xffd9edaa);
+      final scale = zombie.boss ? 2.0 : 1.35;
+      final visibilityColor = zombie.boss
+          ? danger
+          : const Color(0xffddf59c);
       final phase = battle.elapsed * (zombie.crawler ? 15 : 10) +
           zombie.path.length * 1.7;
       final stride = math.sin(phase) * 2;
@@ -2579,15 +2568,30 @@ class DaeguGame extends FlameGame {
       canvas.translate(spriteX, p.dy - bob);
       canvas.rotate(lean + math.sin(phase) * .025);
       canvas.scale(scale);
+      canvas.drawCircle(
+        const Offset(0, -27),
+        25,
+        Paint()
+          ..color = visibilityColor.withValues(alpha: .26)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+      );
+      canvas.drawCircle(
+        const Offset(0, -27),
+        25,
+        Paint()
+          ..color = visibilityColor.withValues(alpha: .95)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6,
+      );
       canvas.drawOval(
-        const Rect.fromLTWH(-9, -1, 18, 7),
+        const Rect.fromLTWH(-13, -1, 26, 8),
         Paint()..color = const Color(0x99000000),
       );
       if (sprite != null) {
         canvas.drawImageRect(
           sprite,
           Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble()),
-          Rect.fromLTWH(-20, -54, 40, 54),
+          Rect.fromLTWH(-23, -62, 46, 62),
           Paint()..filterQuality = FilterQuality.high,
         );
       } else {
@@ -2850,7 +2854,7 @@ class DaeguGame extends FlameGame {
       final important = isSelected || entry.key == '반월당';
       final p = entry.value;
       final stationLines = (station['lines'] as List).cast<String>();
-      final stationColor = routeColors[stationLines.first] ?? mist;
+      const stationColor = Color(0xffb5a184);
       final markerRadius = stationLines.length > 1
           ? 7.0
           : station['degree'] == 1
