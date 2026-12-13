@@ -1053,15 +1053,17 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         loadedZombieImages[kind] = (await zombieCodec.getNextFrame()).image;
         zombieCodec.dispose();
       }
-      final commuterWalkBytes = await rootBundle.load(
-        'assets/zombies/commuter_walk.webp',
-      );
-      final commuterWalkCodec = await ui.instantiateImageCodec(
-        commuterWalkBytes.buffer.asUint8List(),
-      );
-      loadedZombieImages['commuter_walk'] =
-          (await commuterWalkCodec.getNextFrame()).image;
-      commuterWalkCodec.dispose();
+      for (final direction in ['up', 'down', 'left']) {
+        final walkBytes = await rootBundle.load(
+          'assets/zombies/commuter_walk_$direction.png',
+        );
+        final walkCodec = await ui.instantiateImageCodec(
+          walkBytes.buffer.asUint8List(),
+        );
+        loadedZombieImages['commuter_walk_$direction'] =
+            (await walkCodec.getNextFrame()).image;
+        walkCodec.dispose();
+      }
       if (!mounted) {
         loadedBackgroundImage?.dispose();
         for (final towerImage in loadedTowerImages.values) {
@@ -2538,6 +2540,34 @@ class DaeguGame extends FlameGame {
       return geometry.pointAlongConnection(from, to, progress) * objectZoom;
     }
 
+    String zombieFacing(Zombie zombie) {
+      if (zombie.path.length < 2) return 'down';
+      var edge = zombie.edge;
+      if (zombie.attackingTower != null && edge > 0) edge--;
+      if (edge >= zombie.path.length - 1) edge = zombie.path.length - 2;
+      final from = zombie.path[edge];
+      final to = zombie.path[edge + 1];
+      final length = battle.distance(from, to);
+      final progress = zombie.attackingTower != null || length <= 0
+          ? .9
+          : (zombie.progress / length).clamp(0.0, .95).toDouble();
+      final start = geometry.pointAlongConnection(from, to, progress);
+      final end = geometry.pointAlongConnection(
+        from,
+        to,
+        (progress + .08).clamp(0.0, 1.0).toDouble(),
+      );
+      var delta = end - start;
+      if (delta.distanceSquared < .001) {
+        delta = geometry.pointAlongConnection(from, to, 1) -
+            geometry.pointAlongConnection(from, to, 0);
+      }
+      if (delta.dx.abs() >= delta.dy.abs()) {
+        return delta.dx >= 0 ? 'right' : 'left';
+      }
+      return delta.dy >= 0 ? 'down' : 'up';
+    }
+
     for (final origin in battle.origins) {
       final p = positions[origin]!;
       final triangle = Path()
@@ -2561,8 +2591,11 @@ class DaeguGame extends FlameGame {
       final stride = math.sin(phase) * 2;
       final bob = math.sin(phase * 2).abs() * (zombie.boss ? 1.2 : 2.4);
       final lean = math.sin(phase) * (zombie.crawler ? .07 : .035);
-      final walkSprite =
-          !zombie.boss && !zombie.crawler ? zombieImages['commuter_walk'] : null;
+      final facing = zombieFacing(zombie);
+      final walkDirection = facing == 'right' ? 'left' : facing;
+      final walkSprite = !zombie.boss && !zombie.crawler
+          ? zombieImages['commuter_walk_$walkDirection']
+          : null;
       final sprite =
           walkSprite ??
           zombieImages[
@@ -2595,7 +2628,7 @@ class DaeguGame extends FlameGame {
       final spriteX = p.dx + stride * .5;
       canvas.translate(spriteX, p.dy - bob);
       canvas.rotate(lean + math.sin(phase) * .025);
-      canvas.scale(scale);
+      canvas.scale(facing == 'right' ? -scale : scale, scale);
       canvas.drawCircle(
         const Offset(0, -27),
         25,
