@@ -1231,8 +1231,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         title: const Text('지도 출처'),
         content: const SelectableText(
-          '© OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n\n'
-          '© OpenMapTiles\nhttps://www.openmaptiles.org/\n\n'
+          'OpenFreeMap · © OpenMapTiles · Data from © OpenStreetMap contributors\n\n'
+          'OpenStreetMap (ODbL)\nhttps://www.openstreetmap.org/copyright\n\n'
+          'OpenMapTiles\nhttps://www.openmaptiles.org/\n\n'
           'OpenFreeMap\nhttps://openfreemap.org/\n\n'
           '배경: 2026-11-22 데이터 · 실제 역·선로 좌표 사용',
         ),
@@ -1964,16 +1965,14 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                               Positioned(right: 4, bottom: 24, child: _mapScaleBar()),
                               Positioned(
                                 left: 4, bottom: 0,
-                                child: TextButton(
+                                child: IconButton(
                                   onPressed: _showMapCredits,
+                                  tooltip: '지도 출처',
                                   style: TextButton.styleFrom(
                                     backgroundColor: const Color(0xe6101720),
                                     foregroundColor: Colors.white,
-                                    minimumSize: Size.zero,
-                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  child: const Text('© OpenStreetMap · © OpenMapTiles · OpenFreeMap', style: TextStyle(fontSize: 9)),
+                                  icon: const Icon(Icons.info_outline_rounded, size: 16),
                                 ),
                               ),
                               if (paused || ended)
@@ -2099,8 +2098,111 @@ class DaeguGame extends FlameGame {
   Battle battle;
   final Map<String, ui.Image> towerImages;
   final Map<String, ui.Image> zombieImages;
+  late final Map<String, Map<String, Map<String, Path>>> _railPathsByTile =
+      _splitRailPathsByTile();
   Map<String, String> get placements => battle.placements;
   Map<String, Offset> get points => geometry.stationPoints;
+
+  Map<String, Map<String, Map<String, Path>>> _splitRailPathsByTile() {
+    final byTile = <String, Map<String, Map<String, Path>>>{};
+    final lastPointByRail = <String, Offset>{};
+    const tileWorldSize =
+        DaeguTileMap.tileSize / DaeguMapGeometry.sourcePixelsPerUnit;
+
+    void addSegment(String line, String type, Offset a, Offset b) {
+      final minX = (math.min(a.dx, b.dx) / tileWorldSize).floor().clamp(
+        0,
+        DaeguTileMap.columns - 1,
+      ).toInt();
+      final maxX = (math.max(a.dx, b.dx) / tileWorldSize).floor().clamp(
+        0,
+        DaeguTileMap.columns - 1,
+      ).toInt();
+      final minY = (math.min(a.dy, b.dy) / tileWorldSize).floor().clamp(
+        0,
+        DaeguTileMap.rows - 1,
+      ).toInt();
+      final maxY = (math.max(a.dy, b.dy) / tileWorldSize).floor().clamp(
+        0,
+        DaeguTileMap.rows - 1,
+      ).toInt();
+      for (var y = minY; y <= maxY; y++) {
+        for (var x = minX; x <= maxX; x++) {
+          final bounds = Rect.fromLTWH(
+            x * tileWorldSize,
+            y * tileWorldSize,
+            tileWorldSize,
+            tileWorldSize,
+          );
+          final clipped = _clipRailSegment(a, b, bounds);
+          if (clipped == null) continue;
+          final tile = byTile.putIfAbsent('${x}_$y', () => {});
+          final linePaths = tile.putIfAbsent(line, () => {});
+          final path = linePaths.putIfAbsent(type, Path.new);
+          final railKey = '${x}_$y|$line|$type';
+          final lastPoint = lastPointByRail[railKey];
+          if (lastPoint != null && (lastPoint - clipped.$1).distance < .001) {
+            path.lineTo(clipped.$2.dx, clipped.$2.dy);
+          } else {
+            path
+              ..moveTo(clipped.$1.dx, clipped.$1.dy)
+              ..lineTo(clipped.$2.dx, clipped.$2.dy);
+          }
+          lastPointByRail[railKey] = clipped.$2;
+        }
+      }
+    }
+
+    for (final lineEntry in geometry.routePaths.entries) {
+      for (final typeEntry in lineEntry.value.entries) {
+        for (final metric in typeEntry.value.computeMetrics()) {
+          final steps = math.max(1, (metric.length / .5).ceil());
+          var previous = metric.getTangentForOffset(0)?.position;
+          for (var i = 1; i <= steps; i++) {
+            final current = metric
+                .getTangentForOffset(metric.length * i / steps)
+                ?.position;
+            if (previous != null && current != null) {
+              addSegment(lineEntry.key, typeEntry.key, previous, current);
+            }
+            previous = current;
+          }
+        }
+      }
+    }
+    return byTile;
+  }
+
+  (Offset, Offset)? _clipRailSegment(Offset a, Offset b, Rect rect) {
+    final dx = b.dx - a.dx;
+    final dy = b.dy - a.dy;
+    var start = 0.0;
+    var end = 1.0;
+    final p = [-dx, dx, -dy, dy];
+    final q = [
+      a.dx - rect.left,
+      rect.right - a.dx,
+      a.dy - rect.top,
+      rect.bottom - a.dy,
+    ];
+    for (var i = 0; i < 4; i++) {
+      if (p[i] == 0) {
+        if (q[i] < 0) return null;
+        continue;
+      }
+      final t = q[i] / p[i];
+      if (p[i] < 0) {
+        start = math.max(start, t);
+      } else {
+        end = math.min(end, t);
+      }
+      if (start > end) return null;
+    }
+    return (
+      Offset(a.dx + start * dx, a.dy + start * dy),
+      Offset(a.dx + end * dx, a.dy + end * dy),
+    );
+  }
 
   @override
   Color backgroundColor() => const Color(0x00000000);
@@ -2364,19 +2466,42 @@ class DaeguGame extends FlameGame {
       screenPixelsPerUnit: size.x / mapWidth * zoom,
     );
     final screenScale = size.x / mapWidth * zoom;
-    for (final entry in geometry.routePaths.entries) {
-      final color = routeColors[entry.key]!;
-      for (final type in const ['underground', 'unknown', 'surface', 'elevated']) {
-        final path = entry.value[type];
-        if (path == null) continue;
-        _drawRailOverlay(
-          canvas,
-          path,
-          color,
-          type == 'underground' ? .42 : 1,
-          objectZoom,
-          screenScale,
-        );
+    final railVisible = visibleMapRect();
+    const tileWorldSize =
+        DaeguTileMap.tileSize / DaeguMapGeometry.sourcePixelsPerUnit;
+    final tileX0 = (railVisible.left / tileWorldSize).floor().clamp(
+      0,
+      DaeguTileMap.columns - 1,
+    ).toInt();
+    final tileX1 = (railVisible.right / tileWorldSize).floor().clamp(
+      0,
+      DaeguTileMap.columns - 1,
+    ).toInt();
+    final tileY0 = (railVisible.top / tileWorldSize).floor().clamp(
+      0,
+      DaeguTileMap.rows - 1,
+    ).toInt();
+    final tileY1 = (railVisible.bottom / tileWorldSize).floor().clamp(
+      0,
+      DaeguTileMap.rows - 1,
+    ).toInt();
+    for (var y = tileY0; y <= tileY1; y++) {
+      for (var x = tileX0; x <= tileX1; x++) {
+        final tileRoutes = _railPathsByTile['${x}_$y'];
+        if (tileRoutes == null) continue;
+        for (final lineEntry in tileRoutes.entries) {
+          final color = routeColors[lineEntry.key]!;
+          for (final typeEntry in lineEntry.value.entries) {
+            _drawRailOverlay(
+              canvas,
+              typeEntry.value,
+              color,
+              typeEntry.key == 'underground' ? .42 : 1,
+              objectZoom,
+              screenScale,
+            );
+          }
+        }
       }
     }
     if (zoom >= 3.5) {
