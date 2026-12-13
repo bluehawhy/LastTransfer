@@ -202,14 +202,14 @@ class _MainMenuState extends State<MainMenu> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    '도시 방어선',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                  Text(
+                    '${stageRegionName(widget.progress.stage)} 방어 작전',
+                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    '도시를 선택하고 목표역을 지키세요.',
-                    style: TextStyle(color: mist, height: 1.5),
+                  Text(
+                    '전국 8개 권역의 작전을 스테이지 순서대로 진행하세요. 현재 목표는 ${stageTargetStation(widget.progress.stage)}역 방어입니다.',
+                    style: const TextStyle(color: mist, height: 1.5),
                   ),
                   const SizedBox(height: 18),
                   const Wrap(
@@ -302,7 +302,7 @@ class _StageScreenState extends State<StageScreen> {
   late final PageController _pageController = PageController(
     initialPage: (progress.stage - 1) % 40,
   );
-  String city = 'daegu';
+  final String city = 'daegu';
   late int _visibleStage = progress.stage;
 
   @override
@@ -326,14 +326,7 @@ class _StageScreenState extends State<StageScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'daegu', label: Text('대구 · 반월당')),
-                    ButtonSegment(value: 'daejeon', label: Text('대전 · 정부청사')),
-                  ],
-                  selected: {city},
-                  onSelectionChanged: (values) => setState(() => city = values.first),
-                ),
+                CampaignProgressStrip(stage: progress.stage, activeTier: tier),
                 const SizedBox(height: 8),
                 Eyebrow('${titles[tier]}'),
                 const SizedBox(height: 12),
@@ -414,6 +407,116 @@ class _StageScreenState extends State<StageScreen> {
   }
 }
 
+class CampaignProgressStrip extends StatelessWidget {
+  const CampaignProgressStrip({
+    super.key,
+    required this.stage,
+    required this.activeTier,
+  });
+
+  final int stage;
+  final int activeTier;
+
+  @override
+  Widget build(BuildContext context) {
+    const names = ['노멀', '중급', '고급', '하드코어'];
+    return Row(
+      children: [
+        for (var index = 0; index < names.length; index++)
+          Expanded(
+            child: Container(
+              margin: EdgeInsets.only(right: index == names.length - 1 ? 0 : 6),
+              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+              decoration: BoxDecoration(
+                color: index == activeTier ? signal : panel,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: index == activeTier ? signal : line),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    names[index],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: index == activeTier ? Colors.white : ink,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${index * 40 + 1}–${(index + 1) * 40}',
+                    style: TextStyle(
+                      color: index == activeTier ? Colors.white70 : mist,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class CampaignProgressStrip extends StatelessWidget {
+  const CampaignProgressStrip({
+    super.key,
+    required this.stage,
+    required this.activeTier,
+  });
+
+  final int stage;
+  final int activeTier;
+
+  @override
+  Widget build(BuildContext context) {
+    const names = ['노멀', '중급', '고급', '하드코어'];
+    return Row(
+      children: [
+        for (var index = 0; index < names.length; index++)
+          Expanded(
+            child: Container(
+              margin: EdgeInsets.only(right: index == names.length - 1 ? 0 : 6),
+              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+              decoration: BoxDecoration(
+                color: index == activeTier ? signal : panel,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: index == activeTier ? signal : line),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    names[index],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: index == activeTier ? Colors.white : ink,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '${index * 40 + 1}–${(index + 1) * 40}',
+                    style: TextStyle(
+                      color: index == activeTier ? Colors.white70 : mist,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _StageOperationCard extends StatelessWidget {
   const _StageOperationCard({
     required this.stage,
@@ -470,7 +573,7 @@ class _StageOperationCard extends StatelessWidget {
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
-                            '${environment.location}  ·  ${environment.railType}',
+                            '${stageRegionName(stage)}  ·  목표역 ${stageTargetStation(stage)}',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -619,7 +722,7 @@ class _StageOperationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 9),
                     Text(
-                      '작전 준비에서 방어할 도시를 선택하세요.',
+                      '스테이지를 클리어하면 다음 권역의 작전이 이어집니다.',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: .72),
                         fontSize: 10,
@@ -948,7 +1051,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text('개발 버전', style: TextStyle(fontWeight: FontWeight.w800)),
                   SizedBox(height: 10),
                   Text(
-                    '진행 상황은 앱 종료 시 초기화됩니다.\n작전 준비에서 도시를 선택할 수 있습니다.\n$_buildLabel',
+                    '진행 상황은 앱 종료 시 초기화됩니다.\n전국 8개 권역을 스테이지 순서로 진행합니다.\n$_buildLabel',
                     style: TextStyle(color: mist, height: 1.7),
                   ),
                 ],

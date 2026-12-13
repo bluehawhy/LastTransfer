@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-const ink = Color(0xff191917);
-const panel = Color(0xff252521);
-const line = Color(0xff504e46);
-const signal = Color(0xffedbe65);
-const mist = Color(0xffc1bdb0);
-const danger = Color(0xffff785e);
+const ink = Color(0xff26372d);
+const panel = Color(0xfff2ecdd);
+const line = Color(0xffc9bea7);
+const signal = Color(0xff315b43);
+const mist = Color(0xff6c756a);
+const danger = Color(0xffbd6042);
 
 class StageEnvironment {
   const StageEnvironment({
@@ -116,6 +116,32 @@ StageEnvironment stageEnvironment(int stage) {
   };
 }
 
+const _stageRegions = [
+  '광주',
+  '대전',
+  '부산광역시',
+  '대구',
+  '인천',
+  '서울특별시',
+  '부산권',
+  '수도권',
+];
+
+String stageRegionName(int stage) =>
+    _stageRegions[(stage - 1) % _stageRegions.length];
+
+String stageTargetStation(int stage) {
+  final campaign = (stage - 1) ~/ 40;
+  final mapIndex = (stage - 1) % _stageRegions.length;
+  const targets = [
+    ['화정', '시청', '서면', '반월당', '석남', '동대문역사문화공원', '서면', '종로3가'],
+    ['농성', '시청', '동래', '청라언덕', '부평구청', '종로3가', '덕천', '서울역'],
+    ['상무', '시청', '연산', '명덕', '인천시청', '서울역', '동래', '공덕'],
+    ['작전 목표', '작전 목표', '교대', '거제', '인천시청', '홍대입구', '교대', '신도림'],
+  ];
+  return targets[campaign][mapIndex];
+}
+
 StageMission stageMission(int stage) {
   final environment = stageEnvironment(stage);
   final step = (stage - 1) % 10;
@@ -161,9 +187,9 @@ class StageBackdrop extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  ink.withValues(alpha: darken),
-                  ink.withValues(alpha: darken + .04),
-                  ink.withValues(alpha: .92),
+                  ink.withValues(alpha: (darken * .35).clamp(0, .55)),
+                  ink.withValues(alpha: (darken * .55).clamp(0, .75)),
+                  ink.withValues(alpha: (darken * .7).clamp(0, .85)),
                 ],
                 stops: const [0, .42, 1],
               ),
@@ -177,19 +203,19 @@ class StageBackdrop extends StatelessWidget {
 }
 
 ThemeData gameTheme() => ThemeData(
-  brightness: Brightness.dark,
+  brightness: Brightness.light,
   useMaterial3: true,
-  scaffoldBackgroundColor: ink,
-  colorScheme: const ColorScheme.dark(
+  scaffoldBackgroundColor: const Color(0xffe9e2d2),
+  colorScheme: const ColorScheme.light(
     primary: signal,
-    onPrimary: ink,
-    secondary: Color(0xffa4baae),
+    onPrimary: Color(0xfff7f2e7),
+    secondary: Color(0xffb9794d),
     surface: panel,
     error: danger,
   ),
   appBarTheme: const AppBarTheme(
-    backgroundColor: ink,
-    foregroundColor: Colors.white,
+    backgroundColor: Color(0xffe9e2d2),
+    foregroundColor: ink,
     centerTitle: false,
     elevation: 0,
     titleTextStyle: TextStyle(fontFamily: 'BlackHanSans', fontSize: 20),
