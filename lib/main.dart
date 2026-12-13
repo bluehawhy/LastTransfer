@@ -1053,6 +1053,15 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         loadedZombieImages[kind] = (await zombieCodec.getNextFrame()).image;
         zombieCodec.dispose();
       }
+      final commuterWalkBytes = await rootBundle.load(
+        'assets/zombies/commuter_walk.webp',
+      );
+      final commuterWalkCodec = await ui.instantiateImageCodec(
+        commuterWalkBytes.buffer.asUint8List(),
+      );
+      loadedZombieImages['commuter_walk'] =
+          (await commuterWalkCodec.getNextFrame()).image;
+      commuterWalkCodec.dispose();
       if (!mounted) {
         loadedBackgroundImage?.dispose();
         for (final towerImage in loadedTowerImages.values) {
@@ -2552,9 +2561,28 @@ class DaeguGame extends FlameGame {
       final stride = math.sin(phase) * 2;
       final bob = math.sin(phase * 2).abs() * (zombie.boss ? 1.2 : 2.4);
       final lean = math.sin(phase) * (zombie.crawler ? .07 : .035);
-      final sprite = zombieImages[
-        zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter'
-      ];
+      final walkSprite =
+          !zombie.boss && !zombie.crawler ? zombieImages['commuter_walk'] : null;
+      final sprite =
+          walkSprite ??
+          zombieImages[
+            zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter',
+          ];
+      final walkFrame =
+          ((battle.elapsed * 12).floor() + zombie.path.length * 2) % 24;
+      final spriteSource = walkSprite == null
+          ? Rect.fromLTWH(
+              0,
+              0,
+              sprite?.width.toDouble() ?? 0,
+              sprite?.height.toDouble() ?? 0,
+            )
+          : Rect.fromLTWH(
+              (walkFrame % 6) * (walkSprite.width / 6),
+              (walkFrame ~/ 6) * (walkSprite.height / 4),
+              walkSprite.width / 6,
+              walkSprite.height / 4,
+            );
       canvas.drawOval(
         Rect.fromCenter(
           center: p + Offset(0, 3),
@@ -2590,7 +2618,7 @@ class DaeguGame extends FlameGame {
       if (sprite != null) {
         canvas.drawImageRect(
           sprite,
-          Rect.fromLTWH(0, 0, sprite.width.toDouble(), sprite.height.toDouble()),
+          spriteSource,
           Rect.fromLTWH(-23, -62, 46, 62),
           Paint()..filterQuality = FilterQuality.high,
         );
