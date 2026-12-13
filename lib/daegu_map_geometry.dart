@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:ui' show Offset;
 
-/// All layers share the Web Mercator origin of the exported OSM background.
+/// Station drawing, hit detection and movement use one projection per map.
 class DaeguMapGeometry {
   DaeguMapGeometry._(
     this.stationPoints,
@@ -11,11 +11,15 @@ class DaeguMapGeometry {
     this.stationBearings,
     this.network,
     this._edges,
+    this.metersPerUnit,
+    this.hasTileAtlas,
   );
   static const mapWidth = 1672.0;
   static const mapHeight = mapWidth * 22528 / 40960;
   static const sourcePixelsPerUnit = 40960 / mapWidth;
-  static const lineNames = ['1호선', '2호선', '3호선'];
+  final double metersPerUnit;
+  final bool hasTileAtlas;
+  double get widthMeters => mapWidth * metersPerUnit;
   final Map<String, Offset> stationPoints;
 
   /// Rail geometry split by line and track elevation so underground stretches
@@ -42,14 +46,32 @@ class DaeguMapGeometry {
     Map<String, dynamic>? railGeometry,
   }) {
     final stations = network['stations'] as Map<String, dynamic>;
-    Offset stationPosition(double lon, double lat) {
-      if (network['city'] != '대전') return project(lon, lat);
-      final bounds = network['bounds'] as List;
-      final centerLon = (bounds[0] + bounds[2]) / 2;
-      final centerLat = (bounds[1] + bounds[3]) / 2;
-      const metersPerUnit = sourcePixelsPerUnit * .967699190398124;
-      return Offset(
-        mapWidth / 2 + (lon - centerLon) * 111320 * math.cos(centerLat * math.pi / 180) / metersPerUnit,
+    final hasTileAtlas = railGeometry != null ||
+        network['city'] == '대구권' ||
+        network['city'] == '대구';
+    // Daegu is registered to the existing Web Mercator tile export. Fit
+    // other regions to the outermost stations, preserving local distances.
+    var metersPerUnit = sourcePixelsPerUnit * .967699190398124;
+    Offset Function(double, double) stationPosition = project;
+    if (!hasTileAtlas) {
+      final lons = stations.values.map((s) => (s['lon'] as num).toDouble());
+      final lats = stations.values.map((s) => (s['lat'] as num).toDouble());
+      final west = lons.reduce(math.min);
+      final east = lons.reduce(math.max);
+      final south = lats.reduce(math.min);
+      final north = lats.reduce(math.max);
+      final centerLon = (west + east) / 2;
+      final centerLat = (north + south) / 2;
+      final lonMeters = 111320 * math.cos(centerLat * math.pi / 180);
+      metersPerUnit = math.max(
+        1.0,
+        math.max(
+          (east - west) * lonMeters / (mapWidth * .90),
+          (north - south) * 111320 / (mapHeight * .84),
+        ),
+      );
+      stationPosition = (lon, lat) => Offset(
+        mapWidth / 2 + (lon - centerLon) * lonMeters / metersPerUnit,
         mapHeight / 2 - (lat - centerLat) * 111320 / metersPerUnit,
       );
     }
@@ -68,6 +90,10 @@ class DaeguMapGeometry {
       }
     }
     const trackTypes = ['underground', 'surface', 'elevated', 'unknown'];
+    final lineNames = <String>{
+      for (final edge in network['connections'] as List)
+        ...(edge['lines'] as List).cast<String>(),
+    };
     final routes = {
       for (final line in lineNames)
         line: {for (final type in trackTypes) type: ui.Path()},
@@ -163,6 +189,8 @@ class DaeguMapGeometry {
       Map.unmodifiable(stationBearings),
       network,
       segments,
+      metersPerUnit,
+      hasTileAtlas,
     );
   }
 

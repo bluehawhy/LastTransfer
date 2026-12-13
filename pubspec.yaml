@@ -21,8 +21,15 @@ flutter:
         - asset: assets/fonts/BlackHanSans-Regular.ttf
   assets:
     - assets/fonts/OFL.txt
+    - design/stage-difficulty.json
+    - design/gwangju-stations.json
     - design/daejeon-stations.json
+    - design/busan-city-stations.json
     - design/daegu-stations.json
+    - design/incheon-stations.json
+    - design/seoul-city-stations.json
+    - design/busan-stations.json
+    - design/capital-stations.json
     - prototype/daegu-terrain.png
     - prototype/landmarks.json
     - assets/ui/campaign.webp

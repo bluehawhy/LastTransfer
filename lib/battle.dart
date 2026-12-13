@@ -39,25 +39,49 @@ class Battle {
     this.onCoinsChanged,
   }) {
     final nodes = network['stations'] as Map<String, dynamic>;
+    final names = <String, int>{};
     for (final id in nodes.keys) {
       graph[id] = [];
+      final name = nodes[id]['name'] as String? ?? id;
+      names[name] = (names[name] ?? 0) + 1;
+      _labels[id] = name;
+    }
+    for (final id in nodes.keys) {
+      final name = _labels[id]!;
+      if (names[name]! > 1) {
+        _labels[id] = "$name (${(nodes[id]['lines'] as List).join('·')})";
+      }
     }
     for (final edge in network['connections'] as List) {
-      final pair = edge['stations'] as List;
-      graph[pair[0]]!.add(pair[1] as String);
-      graph[pair[1]]!.add(pair[0] as String);
+      final pair = (edge['stations'] as List).cast<String>();
+      final a = pair.first;
+      final b = pair.last;
+      graph[a]!.add(b);
+      graph[b]!.add(a);
+      _connections[(a, b)] = _connections[(b, a)] = edge;
     }
-    origins =
-        graph.keys
-            .where((id) => id != targetStationId && graph[id]!.length == 1)
-            .toList()
-          ..sort();
+    _buildRoutes();
+    // City-only maps can have entry points at a municipal boundary that
+    // are also through stations. The campaign defines these per target.
+    final planned = (network['spawn_station_ids'] as List?)?.cast<String>();
+    final candidates = planned ?? graph.keys.where((id) => graph[id]!.length == 1);
+    origins = candidates.where(_nextHop.containsKey).toSet().toList()..sort();
+    if (planned != null && origins.isEmpty) {
+      throw FormatException('목표역으로 연결된 유입점 없음: $targetStationId');
+    }
   }
 
   String get targetStationId => network['target_candidate'] as String? ?? '반월당';
   final Map<String, dynamic> network;
   final Map<String, List<String>> graph = {};
   late final List<String> origins;
+  final _labels = <String, String>{};
+  String stationLabel(String id) => _labels[id] ?? id;
+  String get targetLabel => stationLabel(targetStationId);
+
+  final _connections = <(String, String), Map<String, dynamic>>{};
+  final _nextHop = <String, String>{};
+  final _ranges = <String, Map<String, int>>{};
   final zombies = <Zombie>[];
   final shots = <BattleShot>[];
   final placements = <String, String>{};
@@ -141,7 +165,7 @@ class Battle {
   bool _segmentInRange(String station, Zombie zombie, int range) {
     if (zombie.attackingTower == station) return true;
     if (zombie.edge + 1 >= zombie.path.length) return false;
-    final hops = _stationHops(station);
+    final hops = _ranges.putIfAbsent(station, () => _stationHops(station));
     final a = hops[zombie.path[zombie.edge]] ?? 999;
     final b = hops[zombie.path[zombie.edge + 1]] ?? 999;
     return math.min(a, b) < range;
@@ -151,31 +175,25 @@ class Battle {
     if (zombie.edge + 1 >= zombie.path.length) return false;
     final from = zombie.path[zombie.edge];
     final to = zombie.path[zombie.edge + 1];
-    for (final edge in network['connections'] as List) {
-      final pair = edge['stations'] as List;
-      if (!((pair[0] == from && pair[1] == to) ||
-          (pair[0] == to && pair[1] == from))) {
-        continue;
-      }
-      final aligned = pair[0] == from;
-      final length = distance(from, to);
-      final progress = length <= 0
-          ? 0.0
-          : (zombie.progress / length).clamp(0, 1);
-      final fraction = aligned ? progress : 1 - progress;
-      for (final profile in (edge['track_profile'] as Map).values) {
-        final type = profile['type'] as String;
-        if (type == 'underground') return true;
-        if (type == 'mixed') {
-          final sections = profile['game_sections'] as List;
-          final split = (sections[0]['fraction'] as num).toDouble();
-          final firstUnderground = sections[0]['type'] == 'underground';
-          if (fraction < split ? firstUnderground : !firstUnderground) {
-            return true;
-          }
+    final edge = _connections[(from, to)];
+    if (edge == null) return false;
+    final aligned = edge['stations'][0] == from;
+    final length = distance(from, to);
+    final progress = length <= 0
+        ? 0.0
+        : (zombie.progress / length).clamp(0, 1);
+    final fraction = aligned ? progress : 1 - progress;
+    for (final profile in (edge['track_profile'] as Map? ?? const {}).values) {
+      final type = profile['type'] as String;
+      if (type == 'underground') return true;
+      if (type == 'mixed') {
+        final sections = profile['game_sections'] as List;
+        final split = (sections[0]['fraction'] as num).toDouble();
+        final firstUnderground = sections[0]['type'] == 'underground';
+        if (fraction < split ? firstUnderground : !firstUnderground) {
+          return true;
         }
       }
-      return false;
     }
     return false;
   }
@@ -196,9 +214,9 @@ class Battle {
     return 12742 * math.asin(math.sqrt(v));
   }
 
-  List<String> pathFrom(String origin) {
+  // One shortest-path tree per operation, shared by all waves and bosses.
+  void _buildRoutes() {
     final distances = <String, double>{targetStationId: 0};
-    final next = <String, String>{};
     final remaining = graph.keys.toSet();
     while (remaining.isNotEmpty) {
       String? current;
@@ -210,18 +228,20 @@ class Battle {
       }
       if (current == null) break;
       remaining.remove(current);
-      if (current == origin) break;
       for (final adjacent in graph[current]!) {
         final candidate = distances[current]! + distance(current, adjacent);
         if (candidate < (distances[adjacent] ?? double.infinity)) {
           distances[adjacent] = candidate;
-          next[adjacent] = current;
+          _nextHop[adjacent] = current;
         }
       }
     }
+  }
+
+  List<String> pathFrom(String origin) {
     final path = [origin];
-    while (path.last != targetStationId && next.containsKey(path.last)) {
-      path.add(next[path.last]!);
+    while (path.last != targetStationId && _nextHop.containsKey(path.last)) {
+      path.add(_nextHop[path.last]!);
     }
     return path;
   }
@@ -237,7 +257,7 @@ class Battle {
     towerHealth[station] = towerMaxHealth;
     coins -= 30;
     onCoinsChanged?.call(coins);
-    message = '$station에 $type 배치';
+    message = '${stationLabel(station)}에 $type 배치';
     return true;
   }
 
@@ -341,7 +361,7 @@ class Battle {
                 towerHealth.remove(targetStation);
                 zombie.attackingTower = null;
                 zombie.towerAttackTimer = 0;
-                message = '$targetStation의 $destroyedTower가 파괴되었습니다.';
+                message = '${stationLabel(targetStation)}의 $destroyedTower가 파괴되었습니다.';
                 break;
               }
               towerHealth[targetStation] = remaining;
@@ -400,7 +420,7 @@ class Battle {
     if (status != 'playing') return;
     if (lives <= 0) {
       status = 'lost';
-      message = '$targetStationId 방어에 실패했습니다.';
+      message = '$targetLabel 방어에 실패했습니다.';
     } else if (activeZombieCount > zombieLimit) {
       status = 'lost';
       message = '감염체가 $zombieLimit마리를 넘어 작전이 실패했습니다.';

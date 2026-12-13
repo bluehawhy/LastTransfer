@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 
 import 'progression.dart';
+import 'stage_network.dart';
 import 'daegu_map_geometry.dart';
 import 'daegu_tile_map.dart';
 import 'ui/game_style.dart';
@@ -375,10 +376,8 @@ class MapScreen extends StatefulWidget {
   const MapScreen({
     super.key,
     required this.progress,
-    this.city = 'daegu',
     this.stage,
   });
-  final String city;
   final Progression progress;
   final int? stage;
 
@@ -403,7 +402,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   Map<String, ui.Image> zombieImages = {};
   ui.Image? backgroundImage;
   Object? error;
-  String selected = '반월당';
+  late String selected;
   String tower = towerNames.first;
   Timer? ticker;
   final watch = Stopwatch();
@@ -445,18 +444,17 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     final loadedZombieImages = <String, ui.Image>{};
     ui.Image? loadedBackgroundImage;
     try {
-      final raw = await rootBundle.loadString(
-        'design/${widget.city}-stations.json',
-      );
-      final railRaw = widget.city == 'daejeon'
-          ? null
-          : await rootBundle.loadString(
+      final data = await loadStageNetwork(operationStage);
+      final isDaegu = stageMapKey(operationStage) == 'daegu';
+      final railRaw = isDaegu
+          ? await rootBundle.loadString(
               '${DaeguTileMap.assetRoot}/rail-geometry.json',
-            );
+            )
+          : null;
       final mapBytes = await rootBundle.load(
-        widget.city == 'daejeon'
-            ? '${DaeguTileMap.assetRoot}/daegu-terrain-texture-concept.png'
-            : '${DaeguTileMap.assetRoot}/overview.webp',
+        isDaegu
+            ? '${DaeguTileMap.assetRoot}/overview.webp'
+            : '${DaeguTileMap.assetRoot}/daegu-terrain-texture-concept.png',
       );
       final mapCodec = await ui.instantiateImageCodec(
         mapBytes.buffer.asUint8List(),
@@ -500,7 +498,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         }
         return;
       }
-      final data = jsonDecode(raw) as Map<String, dynamic>;
       final geometry = DaeguMapGeometry.fromNetwork(
         data,
         railGeometry: railRaw == null
@@ -578,7 +575,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     ticker?.cancel();
     watch.stop();
-    game?.tileMap.dispose();
+    game?.disposeMap();
     transform.dispose();
     for (final towerImage in towerImages.values) {
       towerImage.dispose();
@@ -633,16 +630,15 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _zoomTo100Meters() {
+  void _focusStation({bool keepZoom = false}) {
     final layout = _mapLayout();
     final point = mapGeometry?.stationPoints[selected];
     if (layout == null || point == null) return;
-    final scale =
-        (DaeguTileMap.sourceWidth *
-                DaeguTileMap.metersPerPixel /
-                layout.image.width)
-            .clamp(1.0, 256.0)
-            .toDouble();
+    if (layout.image.width <= 0) return;
+    final scale = keepZoom
+        ? transform.value.getMaxScaleOnAxis()
+        : math.max(1.0, mapGeometry!.widthMeters / layout.image.width);
+    if (keepZoom && scale <= 1) return;
     final scene = Offset(
       (layout.viewport.width - layout.image.width) / 2 +
           point.dx * layout.image.width / DaeguMapGeometry.mapWidth,
@@ -666,8 +662,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       if (layout == null || layout.image.width == 0)
         return const SizedBox.shrink();
       final metersPerScreenPixel =
-          DaeguTileMap.metersPerPixel *
-          DaeguTileMap.sourceWidth /
+          mapGeometry!.widthMeters /
           layout.image.width /
           transform.value.getMaxScaleOnAxis();
       final target = metersPerScreenPixel * 100;
@@ -716,8 +711,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         title: const Text('지도 출처'),
         content: SelectableText(
-          widget.city == 'daejeon'
-              ? '대전교통공사 · 역 위치 © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright'
+          !mapGeometry!.hasTileAtlas
+              ? '${network!['city']} · 노선 및 역 정보\n'
+                    '${network!['station_and_connection_reference']}\n\n'
+                    '역 위치 © OpenStreetMap contributors (ODbL)\n'
+                    'https://www.openstreetmap.org/copyright\n\n'
+                    '역 사이 선로는 연결 관계를 나타내며 배경은 공통 지형 질감입니다.'
               : 'OpenFreeMap · © OpenMapTiles · Data from © OpenStreetMap contributors\n\n'
                     'OpenStreetMap (ODbL)\nhttps://www.openstreetmap.org/copyright\n\n'
                     'OpenMapTiles\nhttps://www.openmaptiles.org/\n\n'
@@ -775,7 +774,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               const SizedBox(height: 14),
               _battleGuideStep(
                 3,
-                '${battle!.targetStationId} 방어',
+                '${battle!.targetLabel} 방어',
                 '감염체는 타워가 있는 역에서 멈춰 타워를 공격합니다. 타워가 부서지면 다시 목표역으로 이동해요. 두 손가락으로 확대하고 보스에 대비하세요.',
               ),
               const SizedBox(height: 16),
@@ -975,11 +974,81 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     ).whenComplete(() => stationDialogOpen = false);
   }
 
+  Future<String?> _pickStation(BuildContext context) {
+    final b = battle!;
+    final stations = network!['stations'] as Map<String, dynamic>;
+    final ids = stations.keys.toList()
+      ..sort((x, y) => b.stationLabel(x).compareTo(b.stationLabel(y)));
+    final lines = {
+      for (final id in ids) id: (stations[id]['lines'] as List).join(' · '),
+    };
+    var results = ids;
+    return showDialog<String>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) => Dialog(
+          backgroundColor: panel,
+          child: SizedBox(
+            width: 420,
+            height: 480,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: TextField(
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: '역명 또는 노선 검색',
+                      suffixIcon: IconButton(
+                        tooltip: '닫기',
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ),
+                    onChanged: (text) {
+                      final query = text.trim().toLowerCase();
+                      update(() {
+                        results = ids.where((id) {
+                          final name = stations[id]['name'] as String;
+                          final label = name.endsWith('역') ? name : '${name}역';
+                          return label.toLowerCase().contains(query) ||
+                              lines[id]!.toLowerCase().contains(query);
+                        }).toList();
+                      });
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: results.isEmpty
+                      ? const Center(child: Text('검색 결과가 없습니다.'))
+                      : ListView.builder(
+                          itemCount: results.length,
+                          itemBuilder: (context, index) {
+                            final id = results[index];
+                            return ListTile(
+                              selected: id == selected,
+                              title: Text(stations[id]['name'] as String),
+                              subtitle: Text(lines[id]!),
+                              trailing: id == b.targetStationId
+                                  ? const Icon(Icons.flag, color: signal)
+                                  : null,
+                              onTap: () => Navigator.pop(context, id),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget stationControls(BuildContext context, StateSetter modalSetState) {
     final stations = network!['stations'] as Map<String, dynamic>;
-    final ids = stations.keys.toList()..sort();
-    final info = stations[selected] as Map<String, dynamic>;
     final b = battle!;
+    final info = stations[selected] as Map<String, dynamic>;
     final ended = b.status != 'playing';
     final canBuild =
         !paused &&
@@ -1030,7 +1099,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              selected,
+                              info['name'] as String,
                               style: const TextStyle(
                                 fontSize: 24,
                                 fontFamily: 'BlackHanSans',
@@ -1048,16 +1117,14 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
-                      PopupMenuButton<String>(
-                        tooltip: '다른 역 선택',
-                        icon: const Icon(Icons.list_alt),
-                        initialValue: selected,
-                        itemBuilder: (_) => [
-                          for (final id in ids)
-                            PopupMenuItem(value: id, child: Text(id)),
-                        ],
-                        onSelected: (id) {
+                      IconButton(
+                        tooltip: '다른 역 검색',
+                        icon: const Icon(Icons.search),
+                        onPressed: () async {
+                          final id = await _pickStation(context);
+                          if (id == null || !mounted || !context.mounted) return;
                           setState(() => selected = id);
+                          _focusStation(keepZoom: true);
                           modalSetState(() {});
                         },
                       ),
@@ -1256,7 +1323,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     final ended = b.status != 'playing';
     return Scaffold(
       appBar: AppBar(
-        title: Text('${data['city']} · ${b.targetStationId} 방어선'),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('${stageRegionName(operationStage)} · ${b.targetLabel} 방어선'),
+        ),
         actions: [
           IconButton(
             onPressed: ended ? null : () => _showBattleGuide(),
@@ -1385,7 +1455,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                               ),
                             ),
                             TextButton(
-                              onPressed: _zoomTo100Meters,
+                              onPressed: () => _focusStation(),
                               child: const Text(
                                 '100m',
                                 style: TextStyle(fontSize: 11),
@@ -1439,7 +1509,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 child: InteractiveViewer(
                                   transformationController: transform,
                                   minScale: 1,
-                                  maxScale: 256,
+                                  maxScale: math.max(
+                                    256.0,
+                                    mapGeometry!.widthMeters / 160,
+                                  ),
                                   boundaryMargin: const EdgeInsets.all(80),
                                   child: Center(
                                     child: AspectRatio(
@@ -1625,6 +1698,37 @@ class DaeguGame extends FlameGame {
   String? stationAt(Offset point, {required double radius}) =>
       geometry.nearestStation(point, radius: radius);
 
+  ui.Picture? _railPicture;
+  double? _railScale;
+  double? _railZoom;
+  ui.ImageShader? _ground;
+
+  void disposeMap() {
+    _railPicture?.dispose();
+    _ground?.dispose();
+    tileMap.dispose();
+  }
+
+  void _drawRails(Canvas canvas, double objectZoom, double screenScale) {
+    for (final type in const [
+      'underground',
+      'unknown',
+      'surface',
+      'elevated',
+    ]) {
+      final path = _rails[type];
+      if (path != null) {
+        _drawRailOverlay(
+          canvas,
+          path,
+          type == 'underground' ? (geometry.hasTileAtlas ? .42 : .65) : 1,
+          objectZoom,
+          screenScale,
+        );
+      }
+    }
+  }
+
   void _drawRailOverlay(
     Canvas canvas,
     Path path,
@@ -1635,7 +1739,28 @@ class DaeguGame extends FlameGame {
     const density = DaeguMapGeometry.sourcePixelsPerUnit;
     const ballast = Color(0xff211b16);
     const rust = Color(0xff6d523a);
-    if (network['city'] != '대전' && screenScale / density >= .16) {
+    // Leave space between parallel tracks on dense regional overviews.
+    if (!geometry.hasTileAtlas &&
+        screenScale * 1000 / geometry.metersPerUnit < 12) {
+      final pen = Paint()
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..style = PaintingStyle.stroke;
+      canvas.drawPath(
+        path,
+        pen
+          ..color = ballast.withValues(alpha: opacity)
+          ..strokeWidth = 3.5 / screenScale,
+      );
+      canvas.drawPath(
+        path,
+        pen
+          ..color = const Color(0xffe2c196).withValues(alpha: opacity)
+          ..strokeWidth = 1.4 / screenScale,
+      );
+      return;
+    }
+    if (geometry.hasTileAtlas && screenScale / density >= .16) {
       canvas.drawPath(
         path,
         Paint()
@@ -1862,6 +1987,14 @@ class DaeguGame extends FlameGame {
     super.render(canvas);
     canvas.save();
     canvas.scale(size.x / mapWidth, size.y / mapHeight);
+    final zoom = zoomScale();
+    final objectZoom = math.max(1.0, zoom / 2);
+    final screenScale = size.x / mapWidth * zoom;
+    if (screenScale <= 0) {
+      canvas.restore();
+      return;
+    }
+    const bounds = Rect.fromLTWH(0, 0, mapWidth, mapHeight);
     canvas.drawImageRect(
       backgroundImage,
       Rect.fromLTWH(
@@ -1870,38 +2003,54 @@ class DaeguGame extends FlameGame {
         backgroundImage.width.toDouble(),
         backgroundImage.height.toDouble(),
       ),
-      const Rect.fromLTWH(0, 0, mapWidth, mapHeight),
+      bounds,
       Paint()..filterQuality = FilterQuality.high,
     );
-    final zoom = zoomScale();
-    final objectZoom = math.max(1.0, zoom / 2);
-    if (network['city'] != '대전')
+    if (geometry.hasTileAtlas) {
       tileMap.render(
         canvas,
         visible: visibleMapRect(),
         mapWidth: mapWidth,
-        screenPixelsPerUnit: size.x / mapWidth * zoom,
+        screenPixelsPerUnit: screenScale,
       );
-    final screenScale = size.x / mapWidth * zoom;
-    for (final type in const [
-      'underground',
-      'unknown',
-      'surface',
-      'elevated',
-    ]) {
-      final path = _rails[type];
-      if (path != null) {
-        _drawRailOverlay(
-          canvas,
-          path,
-          type == 'underground' ? .42 : 1,
-          objectZoom,
-          screenScale,
-        );
-      }
+    } else {
+      // Anchor the detail texture to map metres so it stays put while panning.
+      final unit = 1 / geometry.metersPerUnit;
+      _ground ??= ui.ImageShader(
+        backgroundImage,
+        TileMode.mirror,
+        TileMode.mirror,
+        (Matrix4.identity()..scaleByDouble(unit, unit, 1, 1)).storage,
+        filterQuality: FilterQuality.medium,
+      );
+      canvas.drawRect(
+        bounds,
+        Paint()
+          ..shader = _ground
+          ..color = const Color(0x88ffffff),
+      );
+      canvas.drawRect(bounds, Paint()..color = const Color(0x650e1714));
     }
+    if (geometry.hasTileAtlas) {
+      _drawRails(canvas, objectZoom, screenScale);
+    } else {
+      // Reuse the rails between frames. Panning does not change rail width.
+      if (_railScale != screenScale || _railZoom != objectZoom) {
+        _railPicture?.dispose();
+        final recorder = ui.PictureRecorder();
+        _drawRails(Canvas(recorder), objectZoom, screenScale);
+        _railPicture = recorder.endRecording();
+        _railScale = screenScale;
+        _railZoom = objectZoom;
+      }
+      canvas.drawPicture(_railPicture!);
+    }
+    final visible = visibleMapRect().inflate(
+      math.max(120 / screenScale, 120 / objectZoom),
+    );
     if (zoom >= 3.5) {
       for (final entry in geometry.stationPoints.entries) {
+        if (!visible.contains(entry.value)) continue;
         _drawStationStructure(
           canvas,
           entry.value,
@@ -2270,7 +2419,10 @@ class DaeguGame extends FlameGame {
       }
     }
     final stationObstacleRects = <String, Rect>{};
-    for (final entry in positions.entries) {
+    final stationEntries = positions.entries
+        .where((entry) => visible.contains(points[entry.key]!))
+        .toList();
+    for (final entry in stationEntries) {
       final station = network['stations'][entry.key] as Map<String, dynamic>;
       final lines = station['lines'] as List;
       final radius = lines.length > 1
@@ -2287,19 +2439,16 @@ class DaeguGame extends FlameGame {
       stationObstacleRects[entry.key] = obstacle;
     }
     final usedLabelRects = <Rect>[...zombieOverlayRects];
-    final stationEntries = positions.entries.toList()
-      ..sort((a, b) {
-        int priority(String name) {
-          final station = network['stations'][name] as Map<String, dynamic>;
-          if (name == selected()) return 0;
-          if (placements.containsKey(name)) return 1;
-          if ((station['lines'] as List).length > 1) return 2;
-          if (station['degree'] == 1) return 3;
-          return 4;
-        }
-
-        return priority(a.key).compareTo(priority(b.key));
-      });
+    int priority(String name) {
+      final station = network['stations'][name] as Map<String, dynamic>;
+      if (name == battle.targetStationId) return -1;
+      if (name == selected()) return 0;
+      if (placements.containsKey(name)) return 1;
+      if ((station['lines'] as List).length > 1) return 2;
+      if (station['degree'] == 1) return 3;
+      return 4;
+    }
+    stationEntries.sort((a, b) => priority(a.key).compareTo(priority(b.key)));
     Rect fitLabelRect(Rect rect) {
       final dx = rect.left < 0
           ? -rect.left
@@ -2426,11 +2575,19 @@ class DaeguGame extends FlameGame {
         );
       }
 
-      final showName = geometry.shouldShowStationName(entry.key);
-      if (showName) {
+      final important = isSelected || placed != null ||
+          entry.key == battle.targetStationId;
+      final dense = points.length > 200;
+      if (dense && !important && zoom < 4 &&
+          stationLines.length < (zoom < 2 ? 3 : 2) &&
+          !battle.origins.contains(entry.key)) {
+        continue;
+      }
+      if (geometry.shouldShowStationName(entry.key)) {
+        final name = battle.stationLabel(entry.key);
         final labelText = placed != null
-            ? '${entry.key} · Lv.${battle.towerLevels[placed] ?? 1}'
-            : entry.key;
+            ? '$name · Lv.${battle.towerLevels[placed] ?? 1}'
+            : name;
         final renderScale = size.x / mapWidth * zoom / objectZoom;
         final labelPixels = (10 + (zoomScale() - 1) * 1.4)
             .clamp(10.0, 17.0)
@@ -2441,7 +2598,9 @@ class DaeguGame extends FlameGame {
             text: labelText,
             style: TextStyle(
               color: Colors.white,
-              fontSize: labelPixels * .5 / renderScale,
+              fontSize: (geometry.hasTileAtlas
+                  ? labelPixels * .5
+                  : important ? 12.0 : math.min(11.0, labelPixels)) / renderScale,
               fontWeight: FontWeight.w700,
               shadows: [
                 Shadow(color: Colors.black, blurRadius: 1 / renderScale),
@@ -2483,6 +2642,10 @@ class DaeguGame extends FlameGame {
           }
         }
         if (labelAt == null) {
+          if (!important && !geometry.hasTileAtlas) {
+            painter.dispose();
+            continue;
+          }
           labelRect = fitLabelRect(
             Rect.fromLTWH(
               p.dx + offsets.first.dx - padding,
@@ -2508,6 +2671,7 @@ class DaeguGame extends FlameGame {
           );
           painter.paint(canvas, labelAt);
         }
+        painter.dispose();
       }
     }
     canvas.restore();

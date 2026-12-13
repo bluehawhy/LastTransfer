@@ -116,14 +116,25 @@ StageEnvironment stageEnvironment(int stage) {
   };
 }
 
-const _stageRegions = ['광주', '대전', '부산광역시', '대구', '인천', '서울특별시', '부산권', '수도권'];
+const _stageRegions = [
+  (name: '광주', key: 'gwangju'),
+  (name: '대전', key: 'daejeon'),
+  (name: '부산광역시', key: 'busan-city'),
+  (name: '대구', key: 'daegu'),
+  (name: '인천', key: 'incheon'),
+  (name: '서울특별시', key: 'seoul-city'),
+  (name: '부산권', key: 'busan'),
+  (name: '수도권', key: 'capital'),
+];
 
-String stageRegionName(int stage) =>
-    _stageRegions[(stage - 1) % _stageRegions.length];
+int _regionIndex(int stage) => (stage - 1) % _stageRegions.length;
+
+String stageRegionName(int stage) => _stageRegions[_regionIndex(stage)].name;
+String stageMapKey(int stage) => _stageRegions[_regionIndex(stage)].key;
 
 String stageTargetStation(int stage) {
   final campaign = (stage - 1) ~/ 40;
-  final mapIndex = (stage - 1) % _stageRegions.length;
+  final mapIndex = _regionIndex(stage);
   const targets = [
     ['화정', '시청', '서면', '반월당', '석남', '동대문역사문화공원', '서면', '종로3가'],
     ['농성', '시청', '동래', '청라언덕', '부평구청', '종로3가', '덕천', '서울역'],
