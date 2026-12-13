@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-const ink = Color(0xff26372d);
-const panel = Color(0xfff2ecdd);
+const ink = Color(0xff222719);
+const panel = Color(0xfff9edd7);
 const line = Color(0xffc9bea7);
-const signal = Color(0xff315b43);
-const mist = Color(0xff6c756a);
-const danger = Color(0xffbd6042);
+const signal = Color(0xff1b4025);
+const mist = Color(0xff615c4d);
+const danger = Color(0xff993e13);
 
 class StageEnvironment {
   const StageEnvironment({
@@ -116,16 +116,7 @@ StageEnvironment stageEnvironment(int stage) {
   };
 }
 
-const _stageRegions = [
-  '광주',
-  '대전',
-  '부산광역시',
-  '대구',
-  '인천',
-  '서울특별시',
-  '부산권',
-  '수도권',
-];
+const _stageRegions = ['광주', '대전', '부산광역시', '대구', '인천', '서울특별시', '부산권', '수도권'];
 
 String stageRegionName(int stage) =>
     _stageRegions[(stage - 1) % _stageRegions.length];
@@ -137,7 +128,7 @@ String stageTargetStation(int stage) {
     ['화정', '시청', '서면', '반월당', '석남', '동대문역사문화공원', '서면', '종로3가'],
     ['농성', '시청', '동래', '청라언덕', '부평구청', '종로3가', '덕천', '서울역'],
     ['상무', '시청', '연산', '명덕', '인천시청', '서울역', '동래', '공덕'],
-    ['작전 목표', '작전 목표', '교대', '거제', '인천시청', '홍대입구', '교대', '신도림'],
+    ['상무', '정부청사', '교대', '명덕', '인천시청', '홍대입구', '교대', '신도림'],
   ];
   return targets[campaign][mapIndex];
 }
@@ -205,7 +196,7 @@ class StageBackdrop extends StatelessWidget {
 ThemeData gameTheme() => ThemeData(
   brightness: Brightness.light,
   useMaterial3: true,
-  scaffoldBackgroundColor: const Color(0xffe9e2d2),
+  scaffoldBackgroundColor: const Color(0xfff4e6ce),
   colorScheme: const ColorScheme.light(
     primary: signal,
     onPrimary: Color(0xfff7f2e7),
@@ -214,11 +205,15 @@ ThemeData gameTheme() => ThemeData(
     error: danger,
   ),
   appBarTheme: const AppBarTheme(
-    backgroundColor: Color(0xffe9e2d2),
+    backgroundColor: Color(0xfff4e6ce),
     foregroundColor: ink,
     centerTitle: false,
     elevation: 0,
-    titleTextStyle: TextStyle(fontFamily: 'BlackHanSans', fontSize: 20),
+    titleTextStyle: TextStyle(
+      color: ink,
+      fontFamily: 'BlackHanSans',
+      fontSize: 20,
+    ),
   ),
   dividerColor: line,
   filledButtonTheme: FilledButtonThemeData(
@@ -296,7 +291,12 @@ class Eyebrow extends StatelessWidget {
 }
 
 class GamePanel extends StatelessWidget {
-  const GamePanel({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.accent});
+  const GamePanel({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.accent,
+  });
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? accent;
@@ -307,26 +307,51 @@ class GamePanel extends StatelessWidget {
       color: panel,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: accent ?? line),
-      boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4))],
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x12000000),
+          blurRadius: 10,
+          offset: Offset(0, 4),
+        ),
+      ],
     ),
     child: child,
   );
 }
 
 class ResourceChip extends StatelessWidget {
-  const ResourceChip({super.key, required this.icon, required this.value, this.color = signal});
+  const ResourceChip({
+    super.key,
+    required this.icon,
+    required this.value,
+    this.color = signal,
+  });
   final IconData icon;
   final String value;
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(8), border: Border.all(color: line)),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, color: color, size: 16),
-      const SizedBox(width: 6),
-      Text(value, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w800)),
-    ]),
+    decoration: BoxDecoration(
+      color: panel,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: line),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: color, size: 16),
+        const SizedBox(width: 6),
+        Text(
+          value,
+          style: const TextStyle(
+            color: ink,
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ],
+    ),
   );
 }
 

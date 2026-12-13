@@ -1,12 +1,9 @@
 import 'dart:math' as math;
 
 class Zombie {
-  Zombie(
-    this.path, {
-    this.kind = ZombieKind.commuter,
-    double? hitPoints,
-  }) : hp = hitPoints ?? (kind == ZombieKind.boss ? 24 : 2),
-       maxHp = hitPoints ?? (kind == ZombieKind.boss ? 24 : 2);
+  Zombie(this.path, {this.kind = ZombieKind.commuter, double? hitPoints})
+    : hp = hitPoints ?? (kind == ZombieKind.boss ? 24 : 2),
+      maxHp = hitPoints ?? (kind == ZombieKind.boss ? 24 : 2);
   final List<String> path;
   int edge = 0;
   double progress = 0;
@@ -51,7 +48,9 @@ class Battle {
       graph[pair[1]]!.add(pair[0] as String);
     }
     origins =
-        graph.keys.where((id) => id != targetStationId && graph[id]!.length == 1).toList()
+        graph.keys
+            .where((id) => id != targetStationId && graph[id]!.length == 1)
+            .toList()
           ..sort();
   }
 
@@ -64,6 +63,7 @@ class Battle {
   final placements = <String, String>{};
   final towerHealth = <String, double>{};
   int coins = 120;
+  int earnedCoins = 0;
   final double duration;
   final Map<String, int> towerLevels;
   final void Function(int)? onCoinsChanged;
@@ -100,6 +100,7 @@ class Battle {
     switch (reward) {
       case BossReward.coins:
         coins += 100;
+        earnedCoins += 100;
         onCoinsChanged?.call(coins);
         message = '보상: 코인 100개';
         break;
@@ -158,7 +159,9 @@ class Battle {
       }
       final aligned = pair[0] == from;
       final length = distance(from, to);
-      final progress = length <= 0 ? 0.0 : (zombie.progress / length).clamp(0, 1);
+      final progress = length <= 0
+          ? 0.0
+          : (zombie.progress / length).clamp(0, 1);
       final fraction = aligned ? progress : 1 - progress;
       for (final profile in (edge['track_profile'] as Map).values) {
         final type = profile['type'] as String;
@@ -279,8 +282,7 @@ class Battle {
         }
         bossesSpawned++;
         bossDeadline = bossSpawnTimes[bossesSpawned - 1] + bossTimeLimit;
-        message =
-            '보스 $bossesSpawned/4 출현! ${bossTimeLimit.ceil()}초 안에 처치하세요.';
+        message = '보스 $bossesSpawned/4 출현! ${bossTimeLimit.ceil()}초 안에 처치하세요.';
       }
       _attackTimer += step;
       if (_attackTimer >= 1) {
@@ -306,7 +308,9 @@ class Battle {
         }
         final killed = zombies.where((z) => z.hp <= 0).toList();
         final defeatedBosses = killed.where((zombie) => zombie.boss).length;
-        coins += killed.fold<int>(0, (sum, z) => sum + (z.boss ? 0 : 15));
+        final reward = killed.where((z) => !z.boss).length * 15;
+        earnedCoins += reward;
+        coins += reward;
         if (defeatedBosses > 0) {
           bossesDefeated += defeatedBosses;
           pendingBossRewards += defeatedBosses;
@@ -326,7 +330,11 @@ class Battle {
             zombie.towerAttackTimer += step;
             while (zombie.towerAttackTimer >= towerAttackInterval) {
               zombie.towerAttackTimer -= towerAttackInterval;
-              final damage = zombie.boss ? 25.0 : zombie.crawler ? 8.0 : 10.0;
+              final damage = zombie.boss
+                  ? 25.0
+                  : zombie.crawler
+                  ? 8.0
+                  : 10.0;
               final remaining = (towerHealth[targetStation] ?? 0) - damage;
               if (remaining <= 0) {
                 final destroyedTower = placements.remove(targetStation);
@@ -377,10 +385,7 @@ class Battle {
         }
       }
       final arrived = zombies
-          .where(
-            (z) =>
-                z.edge == z.path.length - 1 && z.attackingTower == null,
-          )
+          .where((z) => z.edge == z.path.length - 1 && z.attackingTower == null)
           .toList();
       if (arrived.any((z) => z.boss)) lives = 0;
       lives -= arrived.where((z) => !z.boss).length;

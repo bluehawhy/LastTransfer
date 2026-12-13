@@ -25,6 +25,7 @@ flutter:
     - design/daegu-stations.json
     - prototype/daegu-terrain.png
     - prototype/landmarks.json
+    - assets/ui/campaign.webp
     - assets/stages/
     - assets/towers/
     - assets/zombies/
