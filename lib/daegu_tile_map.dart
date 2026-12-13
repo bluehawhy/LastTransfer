@@ -65,6 +65,13 @@ class DaeguTileMap {
       return distance(a).compareTo(distance(b));
     });
     _wanted = {for (final tile in tiles) tile.key: tile};
+    // Keep the map visually coherent while a new view is loading: the
+    // overview stays visible until every tile for this viewport is ready.
+    _pump();
+    if (tiles.any((tile) => !_cache.containsKey(tile.key))) {
+      _trim();
+      return;
+    }
     // Keep terrain, water, roads, and buildings as separate georeferenced
     // assets. Draw them in depth order so every zoom uses the same map layout.
     final overviewBlendPaint = ui.Paint()
@@ -115,7 +122,8 @@ class DaeguTileMap {
       canvas.save();
       canvas.translate(destination.left, destination.top);
       canvas.scale(unit / 1024);
-      canvas.drawPicture(layers.district);
+      final district = layers.district;
+      if (district != null) canvas.drawPicture(district);
       canvas.restore();
     }
     _trim();
@@ -145,8 +153,17 @@ class DaeguTileMap {
             _loadLayer(layer, tile),
         ], cleanUp: (image) => image.dispose()),
       );
-      final district = await art.district(tile.x, tile.y);
-      if (_disposed || !_wanted.containsKey(tile.key) || district == null) {
+      ui.Picture? district;
+      try {
+        district = await art.district(tile.x, tile.y);
+      } on FlutterError catch (error) {
+        // Vector city details are supplemental. Missing detail data must not
+        // discard the complete raster tile (ground, water, roads, buildings).
+        debugPrint('Daegu vector tile ${tile.x}_${tile.y} skipped: $error');
+      } on FormatException catch (error) {
+        debugPrint('Daegu vector tile ${tile.x}_${tile.y} invalid: $error');
+      }
+      if (_disposed || !_wanted.containsKey(tile.key)) {
         district?.dispose();
         for (final image in images) {
           image.dispose();
@@ -209,12 +226,12 @@ class DaeguTileMap {
 
 class _TileImages {
   const _TileImages(this.images, this.district);
-  final ui.Picture district;
+  final ui.Picture? district;
   final List<ui.Image> images;
   int get byteCount =>
       images.fold(0, (sum, image) => sum + image.width * image.height * 4);
   void dispose() {
-    district.dispose();
+    district?.dispose();
     for (final image in images) {
       image.dispose();
     }
