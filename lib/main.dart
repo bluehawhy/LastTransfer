@@ -462,61 +462,6 @@ class CampaignProgressStrip extends StatelessWidget {
   }
 }
 
-class CampaignProgressStrip extends StatelessWidget {
-  const CampaignProgressStrip({
-    super.key,
-    required this.stage,
-    required this.activeTier,
-  });
-
-  final int stage;
-  final int activeTier;
-
-  @override
-  Widget build(BuildContext context) {
-    const names = ['노멀', '중급', '고급', '하드코어'];
-    return Row(
-      children: [
-        for (var index = 0; index < names.length; index++)
-          Expanded(
-            child: Container(
-              margin: EdgeInsets.only(right: index == names.length - 1 ? 0 : 6),
-              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-              decoration: BoxDecoration(
-                color: index == activeTier ? signal : panel,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: index == activeTier ? signal : line),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    names[index],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: index == activeTier ? Colors.white : ink,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${index * 40 + 1}–${(index + 1) * 40}',
-                    style: TextStyle(
-                      color: index == activeTier ? Colors.white70 : mist,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _StageOperationCard extends StatelessWidget {
   const _StageOperationCard({
     required this.stage,
