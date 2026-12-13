@@ -225,21 +225,21 @@ ThemeData gameTheme() => ThemeData(
     style: FilledButton.styleFrom(
       minimumSize: const Size(48, 52),
       textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
   ),
   outlinedButtonTheme: OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(48, 48),
       side: const BorderSide(color: line),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: ink,
+    fillColor: panel,
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(10),
       borderSide: const BorderSide(color: line),
     ),
     enabledBorder: OutlineInputBorder(
@@ -296,12 +296,7 @@ class Eyebrow extends StatelessWidget {
 }
 
 class GamePanel extends StatelessWidget {
-  const GamePanel({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(18),
-    this.accent,
-  });
+  const GamePanel({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.accent});
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? accent;
@@ -310,41 +305,28 @@ class GamePanel extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: panel,
-      border: Border(top: BorderSide(color: accent ?? line, width: 2)),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: accent ?? line),
+      boxShadow: const [BoxShadow(color: Color(0x12000000), blurRadius: 10, offset: Offset(0, 4))],
     ),
     child: child,
   );
 }
 
 class ResourceChip extends StatelessWidget {
-  const ResourceChip({
-    super.key,
-    required this.icon,
-    required this.value,
-    this.color = signal,
-  });
+  const ResourceChip({super.key, required this.icon, required this.value, this.color = signal});
   final IconData icon;
   final String value;
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-    decoration: BoxDecoration(
-      color: panel,
-      borderRadius: BorderRadius.circular(6),
-      border: Border.all(color: line),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: color, size: 16),
-        const SizedBox(width: 6),
-        Text(
-          value,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-        ),
-      ],
-    ),
+    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(8), border: Border.all(color: line)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, color: color, size: 16),
+      const SizedBox(width: 6),
+      Text(value, style: const TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w800)),
+    ]),
   );
 }
 
