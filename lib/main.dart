@@ -2543,7 +2543,7 @@ class DaeguGame extends FlameGame {
       if (battle.isHidden(zombie)) continue;
       final p = zombiePoint(zombie);
       final body = zombie.boss ? danger : const Color(0xffd9edaa);
-      final scale = zombie.boss ? 2.0 : 1.35;
+      final scale = zombie.boss ? 2.6 : 2.0;
       final visibilityColor = zombie.boss
           ? danger
           : const Color(0xffddf59c);
@@ -2981,22 +2981,22 @@ class DaeguGame extends FlameGame {
         final labelPixels = (10 + (zoomScale() - 1) * 1.4)
             .clamp(10.0, 17.0)
             .toDouble();
-        final padding = 4 / renderScale;
+        final padding = 2 / renderScale;
         final painter = TextPainter(
           text: TextSpan(
             text: labelText,
             style: TextStyle(
               color: Colors.white,
-              fontSize: labelPixels / renderScale,
+              fontSize: labelPixels * .5 / renderScale,
               fontWeight: FontWeight.w700,
               shadows: [
-                Shadow(color: Colors.black, blurRadius: 2 / renderScale),
+                Shadow(color: Colors.black, blurRadius: 1 / renderScale),
               ],
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        final gap = 8 / renderScale;
+        final gap = 4 / renderScale;
         final offsets = <Offset>[
           if (placed != null)
             Offset(-painter.width / 2, -58 - painter.height - gap),
@@ -3044,19 +3044,19 @@ class DaeguGame extends FlameGame {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               labelRect,
-              const Radius.circular(4),
+              const Radius.circular(2),
             ),
             Paint()..color = const Color(0xe60b1116),
           );
           canvas.drawRRect(
             RRect.fromRectAndRadius(
               labelRect,
-              const Radius.circular(4),
+              const Radius.circular(2),
             ),
             Paint()
               ..color = stationColor.withValues(alpha: .9)
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 1 / renderScale,
+              ..strokeWidth = .75 / renderScale,
           );
           painter.paint(canvas, labelAt);
         }
