@@ -349,7 +349,7 @@ class Battle {
           continue;
         }
 
-        var movement = (zombie.boss ? .14 : .35) * step;
+        var movement = (zombie.boss ? .07 : .175) * step;
         while (movement > 0 && zombie.edge < zombie.path.length - 1) {
           final speed = isUnderground(zombie) && zombie.crawler ? 1.25 : 1.0;
           final scaledMovement = movement * speed;

@@ -2230,7 +2230,7 @@ class DaeguGame extends FlameGame {
         path,
         Paint()
           ..color = ballast.withValues(alpha: .96 * opacity)
-          ..strokeWidth = 19 / density
+          ..strokeWidth = 27 / density
           ..strokeJoin = StrokeJoin.round
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke,
@@ -2242,7 +2242,7 @@ class DaeguGame extends FlameGame {
       path,
       Paint()
         ..color = ballast.withValues(alpha: .94 * opacity)
-        ..strokeWidth = 25 / objectZoom
+        ..strokeWidth = 35 / objectZoom
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke,
@@ -2251,7 +2251,7 @@ class DaeguGame extends FlameGame {
       path,
       Paint()
         ..color = rust.withValues(alpha: .9 * opacity)
-        ..strokeWidth = 13 / objectZoom
+        ..strokeWidth = 18 / objectZoom
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke,
@@ -2261,7 +2261,7 @@ class DaeguGame extends FlameGame {
     final rightRail = Path();
     final sleeperSpacing = (14 / screenScale).clamp(1.5, 48.0).toDouble();
     for (final metric in path.computeMetrics()) {
-      final railOffset = 3.0 / objectZoom;
+      final railOffset = 3.7 / objectZoom;
       for (final side in [-1.0, 1.0]) {
         final rail = side < 0 ? leftRail : rightRail;
         var first = true;
@@ -2291,7 +2291,7 @@ class DaeguGame extends FlameGame {
               sleeper,
               Paint()
                 ..color = const Color(0xff171512).withValues(alpha: .94 * opacity)
-                ..strokeWidth = 2.4 / objectZoom
+                ..strokeWidth = 2.9 / objectZoom
                 ..strokeCap = StrokeCap.round,
             );
           }
@@ -2306,7 +2306,7 @@ class DaeguGame extends FlameGame {
     }
     final railPaint = Paint()
       ..color = const Color(0xffb5a184).withValues(alpha: .9 * opacity)
-      ..strokeWidth = 1.35 / objectZoom
+      ..strokeWidth = 1.65 / objectZoom
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
@@ -2325,7 +2325,7 @@ class DaeguGame extends FlameGame {
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(bearing);
-    canvas.scale(1 / objectZoom);
+    canvas.scale(1.18 / objectZoom);
     final shadow = Paint()..color = const Color(0xaa05090b);
     final concrete = Paint()..color = const Color(0xff77766e);
     final roof = Paint()..color = const Color(0xff283238);

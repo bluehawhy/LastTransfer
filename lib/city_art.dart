@@ -80,16 +80,27 @@ class CityArt {
     );
     final paint = Paint()..filterQuality = FilterQuality.medium;
     for (final List b in data[1]) {
-      final footprint = Path()..addPolygon(_points(b, 5), true);
+      final center = Offset(b[0].toDouble(), b[1].toDouble());
+      const apartmentScale = 1.12;
+      final footprint = Path()
+        ..addPolygon([
+          for (final point in _points(b, 5))
+            center + (point - center) * apartmentScale,
+        ], true);
       canvas.save();
       canvas.clipPath(footprint);
-      canvas.translate(b[0].toDouble(), b[1].toDouble());
+      canvas.translate(center.dx, center.dy);
       canvas.rotate(b[4].toDouble());
       final w = b[2].toDouble(), h = b[3].toDouble();
       canvas.drawImageRect(
         roof,
         src,
-        Rect.fromLTWH(-w / 2, -h / 2, w, h),
+        Rect.fromLTWH(
+          -w * apartmentScale / 2,
+          -h * apartmentScale / 2,
+          w * apartmentScale,
+          h * apartmentScale,
+        ),
         paint,
       );
       canvas.restore();
@@ -120,7 +131,7 @@ class CityArt {
           mesh.add([
             for (var i = 0; i <= steps; i++)
               metric.getTangentForOffset(metric.length * i / steps)!.position,
-          ], 10 / pixelsPerUnit);
+          ], 13.5 / pixelsPerUnit);
         }
         mesh.flush();
         return rec.endRecording();
