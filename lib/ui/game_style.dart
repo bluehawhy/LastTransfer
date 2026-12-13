@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-const ink = Color(0xff0b1116);
-const panel = Color(0xff141e25);
-const line = Color(0xff2a3a43);
-const signal = Color(0xffd6f46b);
-const mist = Color(0xff95a9ad);
+const ink = Color(0xff191917);
+const panel = Color(0xff252521);
+const line = Color(0xff504e46);
+const signal = Color(0xffedbe65);
+const mist = Color(0xffc1bdb0);
 const danger = Color(0xffff785e);
 
 class StageEnvironment {
@@ -183,7 +183,7 @@ ThemeData gameTheme() => ThemeData(
   colorScheme: const ColorScheme.dark(
     primary: signal,
     onPrimary: ink,
-    secondary: Color(0xff73d9c4),
+    secondary: Color(0xffa4baae),
     surface: panel,
     error: danger,
   ),
@@ -192,32 +192,32 @@ ThemeData gameTheme() => ThemeData(
     foregroundColor: Colors.white,
     centerTitle: false,
     elevation: 0,
-    titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+    titleTextStyle: TextStyle(fontFamily: 'BlackHanSans', fontSize: 20),
   ),
   dividerColor: line,
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       minimumSize: const Size(48, 52),
       textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     ),
   ),
   outlinedButtonTheme: OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       minimumSize: const Size(48, 48),
       side: const BorderSide(color: line),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
     fillColor: ink,
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(4),
       borderSide: const BorderSide(color: line),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(4),
       borderSide: const BorderSide(color: line),
     ),
   ),
@@ -245,7 +245,7 @@ String towerAssetPath(String name) => switch (name) {
 String zombieAssetPath(String kind) => 'assets/zombies/$kind.png';
 String towerRole(String name) {
   final range = switch (name) {
-    '전자기 교란기' || '조명탄 발사대' => 2,
+    '경비 초소' || '전자기 교란기' || '조명탄 발사대' => 2,
     '신호 감시탑' || '관통 포대' => 3,
     _ => 1,
   };
@@ -261,8 +261,8 @@ class Eyebrow extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: TextStyle(
-      fontSize: 10,
-      letterSpacing: 2.1,
+      fontSize: 12,
+      letterSpacing: .3,
       fontWeight: FontWeight.w800,
       color: color,
     ),
@@ -284,8 +284,7 @@ class GamePanel extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: panel,
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: accent?.withValues(alpha: .5) ?? line),
+      border: Border(top: BorderSide(color: accent ?? line, width: 2)),
     ),
     child: child,
   );
@@ -436,7 +435,7 @@ class _StationPainter extends CustomPainter {
       text: const TextSpan(
         text: '반월당  →',
         style: TextStyle(
-          color: Color(0xffd6f46b),
+          color: Color(0xffedbe65),
           fontSize: 24,
           fontWeight: FontWeight.w800,
         ),

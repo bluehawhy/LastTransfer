@@ -62,45 +62,18 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
                 shrinkWrap: true,
                 children: [
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Eyebrow('LAST TRANSFER'),
-                  ResourceChip(
-                    icon: Icons.sensors,
-                    value: '방어 신호 수신',
-                    color: mist,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 30),
+              const Text('대구 도시철도', style: TextStyle(color: signal, fontSize: 16, fontWeight: FontWeight.w700)),
+              const Divider(color: signal, thickness: 3, height: 22),
               const Text(
-                '지상은 무너졌다.\n마지막 노선은 아직 살아 있다.',
-                style: TextStyle(color: mist, height: 1.6),
+                '최후의 환승역',
+                style: TextStyle(fontFamily: 'BlackHanSans', fontSize: 46, height: 1.12),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: MediaQuery.sizeOf(context).height * .19),
               const Text(
-                '최후의\n환승역',
-                style: TextStyle(
-                  fontSize: 58,
-                  height: 1.07,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -3,
-                ),
+                '역에 타워를 세워 반월당으로 오는 감염체를 막으세요.',
+                style: TextStyle(fontSize: 16, height: 1.5),
               ),
-              const SizedBox(height: 205),
-              const Eyebrow('SURVIVE THE LAST LINE'),
-              const SizedBox(height: 10),
-              const Text(
-                '역을 요새로, 노선을 방어선으로.',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                '밀려오는 감염체를 저지하고 반월당을 지켜내세요.',
-                style: TextStyle(color: mist, height: 1.6),
-              ),
-              const SizedBox(height: 26),
+              const SizedBox(height: 18),
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
@@ -173,13 +146,13 @@ class _MainMenuState extends State<MainMenu> {
             child: ListView(
               padding: const EdgeInsets.all(22),
               children: [
-            const Eyebrow('OPERATION / DAEGU'),
+            const Eyebrow('대구 도시철도'),
             const SizedBox(height: 10),
             const Text(
-              '오늘도, 이 역을 지킨다.',
+              '작전 현황',
               style: TextStyle(
                 fontSize: 28,
-                fontWeight: FontWeight.w800,
+                fontFamily: 'BlackHanSans',
                 letterSpacing: -1,
               ),
             ),
@@ -195,7 +168,7 @@ class _MainMenuState extends State<MainMenu> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Eyebrow('LIVE ROUTE / ${stageEnvironment(widget.progress.stage).railType}'),
+                      Eyebrow('${stageEnvironment(widget.progress.stage).railType}'),
                       const SizedBox(height: 8),
                       const Text(
                         '마지막 열차가\n방어선을 향해 들어온다',
@@ -352,7 +325,7 @@ class _StageScreenState extends State<StageScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Eyebrow('CAMPAIGN / ${titles[tier]}'),
+                Eyebrow('${titles[tier]}'),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -812,7 +785,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
             child: ListView(
               padding: const EdgeInsets.all(22),
               children: [
-            const Eyebrow('ARSENAL / DEFENSE SYSTEMS'),
+            const Eyebrow('보유 타워'),
             const SizedBox(height: 12),
             const Text(
               '방어선을 더 단단하게.',
@@ -946,7 +919,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListView(
               padding: const EdgeInsets.all(22),
               children: [
-            const Eyebrow('SYSTEM'),
+            const Eyebrow('게임 설정'),
             const SizedBox(height: 18),
             GamePanel(
               child: SwitchListTile(
@@ -1477,7 +1450,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           backgroundColor: panel,
           insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(5),
             side: const BorderSide(color: line),
           ),
           child: SizedBox(
@@ -1540,8 +1513,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                             Text(
                               selected,
                               style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
+                                fontSize: 24,
+                                fontFamily: 'BlackHanSans',
                               ),
                             ),
                             Text(
@@ -1681,7 +1654,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '${towerRole(tower)} · 사거리 ${b.towerRange(tower)}역',
+                    towerRole(tower),
                     style: const TextStyle(
                       color: mist,
                       fontSize: 11,
