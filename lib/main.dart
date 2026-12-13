@@ -2566,7 +2566,7 @@ class DaeguGame extends FlameGame {
       final sprite =
           walkSprite ??
           zombieImages[
-            zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter',
+            zombie.boss ? 'boss' : zombie.crawler ? 'crawler' : 'commuter'
           ];
       final walkFrame =
           ((battle.elapsed * 12).floor() + zombie.path.length * 2) % 24;
