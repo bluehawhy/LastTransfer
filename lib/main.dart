@@ -990,6 +990,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   bool paused = false;
+  bool stationDialogOpen = false;
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed && mounted) {
@@ -1115,7 +1116,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         lastTick = now;
         var openReward = false;
         setState(() {
-          if (!paused) battle!.update(dt);
+          if (!paused && !stationDialogOpen) battle!.update(dt);
           if (battle!.pendingBossRewards > 0 && !rewardDialogOpen) {
             rewardDialogOpen = true;
             paused = true;
@@ -1283,7 +1284,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               _battleGuideStep(
                 1,
                 '역을 눌러 선택',
-                '지도에서 역 표식을 누르면 역 정보와 건설 가능한 타워가 열립니다.',
+                '역을 누르면 전투가 잠시 멈춥니다. 타워를 건설하거나 창을 닫으면 전투가 이어집니다.',
               ),
               const SizedBox(height: 14),
               _battleGuideStep(
@@ -1465,6 +1466,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   }
 
   Future<void> showStationSheet() async {
+    if (stationDialogOpen) return;
+    stationDialogOpen = true;
     final size = MediaQuery.sizeOf(context);
     await showDialog<void>(
       context: context,
@@ -1484,7 +1487,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           ),
         ),
       ),
-    );
+    ).whenComplete(() => stationDialogOpen = false);
   }
 
   Widget stationControls(BuildContext context, StateSetter modalSetState) {
@@ -1494,10 +1497,11 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     final b = battle!;
     final ended = b.status != 'playing';
     final canBuild = !paused && !ended && !placements.containsKey(selected) && placements.length < 12 && b.coins >= 30;
+    final installed = placements[selected];
     final buildLabel = placements.containsKey(selected)
         ? '${placements[selected]} 배치 완료'
         : placements.length >= 12 ? '배치 한도 도달 · 12 / 12'
-        : b.coins < 30 ? '건설 코인 부족 · 30 필요' : '이 역에 건설 · 30 코인';
+        : b.coins < 30 ? '건설까지 ${30 - b.coins}코인 부족' : '$tower 건설 · 30코인';
     return Container(
       decoration: const BoxDecoration(
         color: panel,
@@ -1550,6 +1554,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                           ],
                         ),
                       ),
+                      IconButton(tooltip: '지도로 돌아가기', icon: const Icon(Icons.close), onPressed: () => Navigator.of(context).pop()),
                       PopupMenuButton<String>(
                         tooltip: '다른 역 선택',
                         icon: const Icon(Icons.list_alt),
@@ -1568,6 +1573,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8),
+                  Text('전투 일시정지 중 · 보유 ${b.coins}코인', style: const TextStyle(color: mist)),
                   if (selected == '반월당')
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
@@ -1580,6 +1587,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   const SizedBox(height: 14),
+                  if (installed != null) ...[
+                    Text('$installed · Lv.${widget.progress.levels[installed] ?? 1}'),
+                    Text('내구도 ${b.towerHealth[selected]?.ceil() ?? 0} / ${Battle.towerMaxHealth.ceil()} · 사거리 ${b.towerRange(installed)}역'),
+                  ] else ...[
                   Row(
                     children: [
                       const Expanded(child: Eyebrow('배치할 타워')),
@@ -1670,20 +1681,13 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '${towerRole(tower)} · 사거리 내 선로 구간 공격',
+                    '${towerRole(tower)} · 사거리 ${b.towerRange(tower)}역',
                     style: const TextStyle(
                       color: mist,
                       fontSize: 11,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    b.message,
-                    style: const TextStyle(
-                      color: mist,
-                      fontSize: 11,
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -1693,7 +1697,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
             child: SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: canBuild
+                onPressed: installed != null ? () => Navigator.of(context).pop() : canBuild
                     ? () {
                         final placed = b.place(selected, tower);
                         if (placed) {
@@ -1708,7 +1712,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       : Icons.add,
                 ),
                 label: Text(
-                  buildLabel,
+                  installed != null ? '지도로 돌아가기' : buildLabel,
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
