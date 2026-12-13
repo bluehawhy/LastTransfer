@@ -213,9 +213,74 @@ Widget _panel(
   child: child,
 );
 
+// The art board has cream ink on green buttons and dark ink on paper.
+// Use the red channel as coverage to avoid drawing a rectangle around each glyph.
+class _MenuGlyph extends StatelessWidget {
+  const _MenuGlyph(this.region, {this.light = false, this.size = 26});
+  final Rect region;
+  final bool light;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final mask = light
+        ? const ColorFilter.matrix([
+            0,
+            0,
+            0,
+            0,
+            255,
+            0,
+            0,
+            0,
+            0,
+            244,
+            0,
+            0,
+            0,
+            0,
+            219,
+            1.5,
+            0,
+            0,
+            0,
+            -90,
+          ])
+        : const ColorFilter.matrix([
+            0,
+            0,
+            0,
+            0,
+            34,
+            0,
+            0,
+            0,
+            0,
+            39,
+            0,
+            0,
+            0,
+            0,
+            25,
+            -1.5,
+            0,
+            0,
+            1.294,
+            0,
+          ]);
+    return SizedBox.square(
+      dimension: size,
+      child: ColorFiltered(
+        colorFilter: mask,
+        child: _Art(region, fit: BoxFit.contain),
+      ),
+    );
+  }
+}
+
 Widget _action(
   String title,
-  IconData icon,
+  Widget icon,
   VoidCallback? press, {
   bool green = false,
   bool arrow = false,
@@ -262,7 +327,7 @@ Widget _action(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon),
+                    icon,
                     SizedBox(width: size * .4),
                     _label(
                       title,
@@ -289,7 +354,7 @@ Widget _settings(BuildContext context, Progression p) => SizedBox(
   width: 88,
   child: _action(
     '설정',
-    Icons.settings,
+    const Icon(Icons.settings),
     () => _push(context, SettingsScreen(progress: p)),
     height: 39,
     size: 15,
@@ -466,7 +531,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           right: 31,
           child: _action(
             '방어 작전 시작',
-            Icons.train_rounded,
+            const Icon(Icons.train_rounded),
             () => _push(context, MainMenu(progress: progress)),
             green: true,
             arrow: true,
@@ -490,7 +555,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     child: _action(
                       item.$2,
-                      item.$1,
+                      Icon(item.$1),
                       () => _info(context, progress, item.$2),
                       size: 16,
                     ),
@@ -546,7 +611,7 @@ class _MainMenuState extends State<MainMenu> {
     void prepare() => open(StageScreen(progress: p));
     return _Page((h) {
       final short = h < 735;
-      final gap = SizedBox(height: short ? 6 : 11);
+      final gap = SizedBox(height: short ? 12 : 20);
       return Padding(
         padding: EdgeInsets.symmetric(vertical: short ? 6 : 17),
         child: Column(
@@ -645,7 +710,10 @@ class _MainMenuState extends State<MainMenu> {
                               child: FractionallySizedBox(
                                 widthFactor: .68,
                                 heightFactor: 1,
-                                child: _Art(Rect.fromLTRB(653, 168, 863, 312)),
+                                child: _Art(
+                                  Rect.fromLTRB(653, 168, 863, 312),
+                                  fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                             const DecoratedBox(
@@ -680,7 +748,7 @@ class _MainMenuState extends State<MainMenu> {
                                         border: Border.all(color: _cream),
                                       ),
                                       child: _label(
-                                        p.complete ? '캠페인 완료' : '현재 캠페인',
+                                        p.complete ? '전 작전 완료' : '현재 난이도',
                                         16,
                                         color: _cream,
                                       ),
@@ -732,7 +800,21 @@ class _MainMenuState extends State<MainMenu> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    Expanded(flex: 41, child: _station(n)),
+                                    Expanded(
+                                      flex: 41,
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(9),
+                                        child: FittedBox(
+                                          fit: BoxFit.cover,
+                                          alignment: const Alignment(.42, -.5),
+                                          child: SizedBox(
+                                            width: 267,
+                                            height: 140,
+                                            child: _station(n),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                     const SizedBox(width: 14),
                                     Expanded(
                                       flex: 59,
@@ -772,10 +854,7 @@ class _MainMenuState extends State<MainMenu> {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: _label(
-                                      '${_tiers[tier]} 캠페인 진행도',
-                                      15,
-                                    ),
+                                    child: _label('${_tiers[tier]} 진행도', 15),
                                   ),
                                   _label('$index / 40', 16),
                                 ],
@@ -797,115 +876,76 @@ class _MainMenuState extends State<MainMenu> {
                       ),
                     ),
                     gap,
-                    SizedBox(
-                      height: short ? 91 : 114,
-                      child: _panel(
-                        Column(
-                          children: [
-                            _section(Icons.flag, '캠페인', '(총 160 스테이지)'),
-                            const SizedBox(height: 5),
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  for (int i = 0; i < 4; i++)
-                                    Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 1,
-                                        ),
-                                        child: Material(
-                                          color: tier == i
-                                              ? signal
-                                              : const Color(0xfff6e8d0),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                            side: const BorderSide(
-                                              color: _rule,
-                                            ),
-                                          ),
-                                          child: InkWell(
-                                            onTap: () => open(
-                                              StageScreen(
-                                                progress: p,
-                                                initialStage: tier == i
-                                                    ? n
-                                                    : i * 40 + 1,
-                                              ),
-                                            ),
-                                            child: Center(
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  _label(
-                                                    _tiers[i],
-                                                    short ? 14 : 16,
-                                                    color: i == tier
-                                                        ? _cream
-                                                        : _print,
-                                                  ),
-                                                  _label(
-                                                    '${i * 40 + 1} – ${(i + 1) * 40}',
-                                                    short ? 14 : 16,
-                                                    color: i == tier
-                                                        ? _cream
-                                                        : _print,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        pad: short ? 5 : 9,
-                      ),
-                    ),
-                    gap,
                     Row(
                       children: [
                         Expanded(
                           child: _action(
                             '작전 준비',
-                            Icons.sports_motorsports,
+                            const _MenuGlyph(
+                              Rect.fromLTRB(500, 706, 539, 743),
+                              light: true,
+                              size: 39,
+                            ),
                             prepare,
                             green: true,
                             size: 21,
-                            height: short ? 50 : 64,
+                            height: short ? 58 : 70,
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _action(
                             '타워 무기고',
-                            Icons.precision_manufacturing,
+                            const _MenuGlyph(
+                              Rect.fromLTRB(700, 706, 739, 743),
+                              light: true,
+                              size: 39,
+                            ),
                             arsenal,
                             green: true,
                             size: 21,
-                            height: short ? 50 : 64,
+                            height: short ? 58 : 70,
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: short ? 8 : 22),
+                    SizedBox(height: short ? 14 : 24),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 9),
                       child: _panel(
                         SizedBox(
-                          height: short ? 49 : 61,
+                          height: short ? 54 : 61,
                           child: Row(
                             children: [
                               for (final item in [
-                                (Icons.home, '작전 본부'),
-                                (Icons.precision_manufacturing, '타워 연구'),
-                                (Icons.inventory_2, '보급'),
-                                (Icons.groups, '대원'),
+                                (
+                                  const Icon(
+                                    Icons.home,
+                                    size: 24,
+                                    color: _cream,
+                                  ),
+                                  '작전 본부',
+                                ),
+                                (
+                                  const _MenuGlyph(
+                                    Rect.fromLTRB(608, 792, 635, 820),
+                                  ),
+                                  '타워 연구',
+                                ),
+                                (
+                                  const _MenuGlyph(
+                                    Rect.fromLTRB(701, 793, 730, 820),
+                                  ),
+                                  '보급',
+                                ),
+                                (
+                                  const Icon(
+                                    Icons.groups,
+                                    size: 24,
+                                    color: ink,
+                                  ),
+                                  '대원',
+                                ),
                               ])
                                 Expanded(
                                   child: Material(
@@ -923,13 +963,7 @@ class _MainMenuState extends State<MainMenu> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
-                                          Icon(
-                                            item.$1,
-                                            size: 24,
-                                            color: item.$2 == '작전 본부'
-                                                ? _cream
-                                                : ink,
-                                          ),
+                                          item.$1,
                                           _label(
                                             item.$2,
                                             13,
@@ -961,16 +995,16 @@ class _MainMenuState extends State<MainMenu> {
 }
 
 class StageScreen extends StatefulWidget {
-  const StageScreen({super.key, required this.progress, this.initialStage});
+  const StageScreen({super.key, required this.progress});
   final Progression progress;
-  final int? initialStage;
+
   @override
   State<StageScreen> createState() => _StageScreenState();
 }
 
 class _StageScreenState extends State<StageScreen> {
   Progression get p => widget.progress;
-  late int visible = widget.initialStage ?? p.stage;
+  late int visible = p.stage;
   // Edge slots keep the first and last briefings centered.
   late final pages = PageController(
     initialPage: visible,
@@ -1226,7 +1260,7 @@ class _StageScreenState extends State<StageScreen> {
                   width: 91,
                   child: _action(
                     '뒤로',
-                    Icons.arrow_back,
+                    const Icon(Icons.arrow_back),
                     () => Navigator.pop(context),
                     height: 50,
                   ),
@@ -1241,7 +1275,7 @@ class _StageScreenState extends State<StageScreen> {
                         : p.tickets == 0
                         ? '도전권 확인'
                         : '현재 작전 출전',
-                    Icons.train,
+                    const Icon(Icons.train),
                     busy ? null : enter,
                     green: true,
                     arrow: true,
@@ -1558,7 +1592,7 @@ class _ReportPage extends StatelessWidget {
                   : won
                   ? '다음 스테이지'
                   : '재도전 준비',
-              Icons.train,
+              const Icon(Icons.train),
               () => Navigator.pop(context),
               green: true,
               arrow: true,
@@ -1572,7 +1606,7 @@ class _ReportPage extends StatelessWidget {
               width: 226,
               child: _action(
                 '작전 기록 보기',
-                Icons.assignment_outlined,
+                const Icon(Icons.assignment_outlined),
                 () => _info(context, p, '작전 기록'),
               ),
             ),

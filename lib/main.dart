@@ -1530,7 +1530,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                                 const SizedBox(height: 18),
                                                 _action(
                                                   '전투 재개',
-                                                  Icons.play_arrow,
+                                                  const Icon(Icons.play_arrow),
                                                   () => setState(
                                                     () => paused = false,
                                                   ),
@@ -1539,7 +1539,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                                 const SizedBox(height: 10),
                                                 _action(
                                                   '작전 나가기',
-                                                  Icons.arrow_back,
+                                                  const Icon(Icons.arrow_back),
                                                   () => Navigator.pop(context),
                                                 ),
                                               ],
