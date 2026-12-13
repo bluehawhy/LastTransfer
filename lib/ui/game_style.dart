@@ -39,12 +39,12 @@ StageEnvironment stageEnvironment(int stage) {
   return switch (section) {
     0 => const StageEnvironment(
       name: '도시 진입선',
-      location: '반월당 · 도심 외곽',
+      location: '목표역 · 도심 외곽',
       railType: '지상 선로',
-      description: '폐허가 된 도심을 가로질러 반월당으로 이어지는 방어 구간.',
+      description: '폐허가 된 도심을 가로질러 목표역으로 이어지는 방어 구간.',
       image: 'assets/stages/city_approach.webp',
       missions: [
-        StageMission('첫 신호', '반월당으로 이어지는 첫 선로를 확보하세요.'),
+        StageMission('첫 신호', '목표역으로 이어지는 첫 선로를 확보하세요.'),
         StageMission('도심 진입로', '도심 외곽에서 들어오는 감염체를 막으세요.'),
         StageMission('폐쇄 상가', '상가 앞 교차 구간의 방어 지점을 정하세요.'),
         StageMission('신호기 복구', '끊긴 신호 구간을 지키며 방어선을 넓히세요.'),
@@ -52,8 +52,8 @@ StageEnvironment stageEnvironment(int stage) {
         StageMission('대피 통로', '대피로로 향하는 선로를 끝까지 지키세요.'),
         StageMission('관제실 외곽', '관제 시설 주변의 연결 역을 방어하세요.'),
         StageMission('무너진 분기점', '붕괴된 분기점에 몰려드는 무리를 저지하세요.'),
-        StageMission('반월당 전초', '목표역 직전의 마지막 방어 지점을 확보하세요.'),
-        StageMission('반월당 방어전', '도심 구역의 마지막 웨이브를 버티세요.'),
+        StageMission('목표역 전초', '목표역 직전의 마지막 방어 지점을 확보하세요.'),
+        StageMission('목표역 방어전', '도심 구역의 마지막 웨이브를 버티세요.'),
       ],
     ),
     1 => const StageEnvironment(
@@ -433,7 +433,7 @@ class _StationPainter extends CustomPainter {
     );
     final title = TextPainter(
       text: const TextSpan(
-        text: '반월당  →',
+        text: '목표역  →',
         style: TextStyle(
           color: Color(0xffedbe65),
           fontSize: 24,

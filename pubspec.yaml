@@ -21,6 +21,7 @@ flutter:
         - asset: assets/fonts/BlackHanSans-Regular.ttf
   assets:
     - assets/fonts/OFL.txt
+    - design/daejeon-stations.json
     - design/daegu-stations.json
     - prototype/daegu-terrain.png
     - prototype/landmarks.json

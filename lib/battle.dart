@@ -51,10 +51,11 @@ class Battle {
       graph[pair[1]]!.add(pair[0] as String);
     }
     origins =
-        graph.keys.where((id) => id != '반월당' && graph[id]!.length == 1).toList()
+        graph.keys.where((id) => id != targetStationId && graph[id]!.length == 1).toList()
           ..sort();
   }
 
+  String get targetStationId => network['target_candidate'] as String? ?? '반월당';
   final Map<String, dynamic> network;
   final Map<String, List<String>> graph = {};
   late final List<String> origins;
@@ -193,7 +194,7 @@ class Battle {
   }
 
   List<String> pathFrom(String origin) {
-    final distances = <String, double>{'반월당': 0};
+    final distances = <String, double>{targetStationId: 0};
     final next = <String, String>{};
     final remaining = graph.keys.toSet();
     while (remaining.isNotEmpty) {
@@ -216,7 +217,7 @@ class Battle {
       }
     }
     final path = [origin];
-    while (path.last != '반월당' && next.containsKey(path.last)) {
+    while (path.last != targetStationId && next.containsKey(path.last)) {
       path.add(next[path.last]!);
     }
     return path;
@@ -259,7 +260,7 @@ class Battle {
         final spawnIndex = ((_nextSpawn - 1) / zombieSpawnInterval).floor();
         final index = spawnIndex % origins.length;
         final path = pathFrom(origins[index]);
-        if (path.last == '반월당') {
+        if (path.last == targetStationId) {
           final kind = spawnIndex % 4 == 3
               ? ZombieKind.crawler
               : ZombieKind.commuter;
@@ -270,7 +271,7 @@ class Battle {
       if (bossesSpawned < bossSpawnTimes.length &&
           elapsed >= bossSpawnTimes[bossesSpawned]) {
         final path = pathFrom(origins[bossesSpawned % origins.length]);
-        if (path.last == '반월당') {
+        if (path.last == targetStationId) {
           final bossHp = 30 + bossesSpawned * 20;
           zombies.add(
             Zombie(path, kind: ZombieKind.boss, hitPoints: bossHp.toDouble()),
@@ -300,7 +301,7 @@ class Battle {
             zombie.hp -=
                 (1 + (level - 1) * .25) *
                 (1 + towerDamageBonus) *
-                (entry.key == '반월당' ? .3 : 1);
+                (entry.key == targetStationId ? .3 : 1);
           }
         }
         final killed = zombies.where((z) => z.hp <= 0).toList();
@@ -394,7 +395,7 @@ class Battle {
     if (status != 'playing') return;
     if (lives <= 0) {
       status = 'lost';
-      message = '반월당이 점령되었습니다.';
+      message = '$targetStationId 방어에 실패했습니다.';
     } else if (activeZombieCount > zombieLimit) {
       status = 'lost';
       message = '감염체가 $zombieLimit마리를 넘어 작전이 실패했습니다.';

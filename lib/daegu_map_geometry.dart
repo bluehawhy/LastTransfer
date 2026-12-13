@@ -42,9 +42,20 @@ class DaeguMapGeometry {
     Map<String, dynamic>? railGeometry,
   }) {
     final stations = network['stations'] as Map<String, dynamic>;
+    Offset stationPosition(double lon, double lat) {
+      if (network['city'] != '대전') return project(lon, lat);
+      final bounds = network['bounds'] as List;
+      final centerLon = (bounds[0] + bounds[2]) / 2;
+      final centerLat = (bounds[1] + bounds[3]) / 2;
+      const metersPerUnit = sourcePixelsPerUnit * .967699190398124;
+      return Offset(
+        mapWidth / 2 + (lon - centerLon) * 111320 * math.cos(centerLat * math.pi / 180) / metersPerUnit,
+        mapHeight / 2 - (lat - centerLat) * 111320 / metersPerUnit,
+      );
+    }
     final points = <String, Offset>{
       for (final entry in stations.entries)
-        entry.key: project(
+        entry.key: stationPosition(
           (entry.value['lon'] as num).toDouble(),
           (entry.value['lat'] as num).toDouble(),
         ),

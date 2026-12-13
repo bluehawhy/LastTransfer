@@ -62,7 +62,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 padding: const EdgeInsets.fromLTRB(28, 30, 28, 24),
                 shrinkWrap: true,
                 children: [
-              const Text('대구 도시철도', style: TextStyle(color: signal, fontSize: 16, fontWeight: FontWeight.w700)),
+              const Text('도시철도 방어 작전', style: TextStyle(color: signal, fontSize: 16, fontWeight: FontWeight.w700)),
               const Divider(color: signal, thickness: 3, height: 22),
               const Text(
                 '최후의 환승역',
@@ -70,7 +70,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
               SizedBox(height: MediaQuery.sizeOf(context).height * .19),
               const Text(
-                '역에 타워를 세워 반월당으로 오는 감염체를 막으세요.',
+                '역에 타워를 세워 목표역으로 오는 감염체를 막으세요.',
                 style: TextStyle(fontSize: 16, height: 1.5),
               ),
               const SizedBox(height: 18),
@@ -146,7 +146,7 @@ class _MainMenuState extends State<MainMenu> {
             child: ListView(
               padding: const EdgeInsets.all(22),
               children: [
-            const Eyebrow('대구 도시철도'),
+            const Eyebrow('도시철도 방어 작전'),
             const SizedBox(height: 10),
             const Text(
               '작전 현황',
@@ -203,12 +203,12 @@ class _MainMenuState extends State<MainMenu> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    '반월당 방어선',
+                    '도시 방어선',
                     style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '대구 노선망 · 목표역을 지키고 보스를 처치하세요.',
+                    '도시를 선택하고 목표역을 지키세요.',
                     style: TextStyle(color: mist, height: 1.5),
                   ),
                   const SizedBox(height: 18),
@@ -302,6 +302,7 @@ class _StageScreenState extends State<StageScreen> {
   late final PageController _pageController = PageController(
     initialPage: (progress.stage - 1) % 40,
   );
+  String city = 'daegu';
   late int _visibleStage = progress.stage;
 
   @override
@@ -325,6 +326,15 @@ class _StageScreenState extends State<StageScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'daegu', label: Text('대구 · 반월당')),
+                    ButtonSegment(value: 'daejeon', label: Text('대전 · 정부청사')),
+                  ],
+                  selected: {city},
+                  onSelectionChanged: (values) => setState(() => city = values.first),
+                ),
+                const SizedBox(height: 8),
                 Eyebrow('${titles[tier]}'),
                 const SizedBox(height: 12),
                 Row(
@@ -365,7 +375,7 @@ class _StageScreenState extends State<StageScreen> {
                         onEnter: () async {
                           await Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => MapScreen(progress: progress),
+                              builder: (_) => MapScreen(progress: progress, city: city),
                             ),
                           );
                           if (mounted) {
@@ -609,7 +619,7 @@ class _StageOperationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 9),
                     Text(
-                      '배경 시안 · 전투 경로는 현재 대구 시험 지도를 사용합니다.',
+                      '작전 준비에서 방어할 도시를 선택하세요.',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: .72),
                         fontSize: 10,
@@ -938,7 +948,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text('개발 버전', style: TextStyle(fontWeight: FontWeight.w800)),
                   SizedBox(height: 10),
                   Text(
-                    '진행 상황은 앱 종료 시 초기화됩니다.\n현재 대구 지도에서 방어 작전을 플레이할 수 있습니다.\n$_buildLabel',
+                    '진행 상황은 앱 종료 시 초기화됩니다.\n작전 준비에서 도시를 선택할 수 있습니다.\n$_buildLabel',
                     style: TextStyle(color: mist, height: 1.7),
                   ),
                 ],
@@ -954,7 +964,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 }
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.progress});
+  const MapScreen({super.key, required this.progress, this.city = 'daegu'});
+  final String city;
   final Progression progress;
 
   @override
@@ -1003,9 +1014,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     final loadedZombieImages = <String, ui.Image>{};
     ui.Image? loadedBackgroundImage;
     try {
-      final raw = await rootBundle.loadString('design/daegu-stations.json');
-      final railRaw = await rootBundle.loadString('${DaeguTileMap.assetRoot}/rail-geometry.json');
-      final mapBytes = await rootBundle.load('${DaeguTileMap.assetRoot}/overview.webp');
+      final raw = await rootBundle.loadString('design/${widget.city}-stations.json');
+      final railRaw = widget.city == 'daejeon' ? null : await rootBundle.loadString('${DaeguTileMap.assetRoot}/rail-geometry.json');
+      final mapBytes = await rootBundle.load(widget.city == 'daejeon' ? '${DaeguTileMap.assetRoot}/daegu-terrain-texture-concept.png' : '${DaeguTileMap.assetRoot}/overview.webp');
       final mapCodec = await ui.instantiateImageCodec(
         mapBytes.buffer.asUint8List(),
       );
@@ -1050,9 +1061,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       }
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final geometry = DaeguMapGeometry.fromNetwork(
-        data, railGeometry: jsonDecode(railRaw) as Map<String, dynamic>,
+        data, railGeometry: railRaw == null ? null : jsonDecode(railRaw) as Map<String, dynamic>,
       );
       setState(() {
+        selected = data['target_candidate'] as String;
         network = data;
         mapGeometry = geometry;
         battle = Battle(
@@ -1215,7 +1227,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('지도 출처'),
-        content: const SelectableText(
+        content: SelectableText(widget.city == 'daejeon' ? '대전교통공사 · 역 위치 © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright' :
           'OpenFreeMap · © OpenMapTiles · Data from © OpenStreetMap contributors\n\n'
           'OpenStreetMap (ODbL)\nhttps://www.openstreetmap.org/copyright\n\n'
           'OpenMapTiles\nhttps://www.openmaptiles.org/\n\n'
@@ -1268,7 +1280,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               const SizedBox(height: 14),
               _battleGuideStep(
                 3,
-                '반월당 방어',
+                '${battle!.targetStationId} 방어',
                 '감염체는 타워가 있는 역에서 멈춰 타워를 공격합니다. 타워가 부서지면 다시 목표역으로 이동해요. 두 손가락으로 확대하고 보스에 대비하세요.',
               ),
               const SizedBox(height: 16),
@@ -1518,7 +1530,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                               ),
                             ),
                             Text(
-                              '${(info['lines'] as List).join(' · ')}${selected == '반월당' ? ' · 방어 목표' : ''}',
+                              '${(info['lines'] as List).join(' · ')}${selected == b.targetStationId ? ' · 방어 목표' : ''}',
                               style: const TextStyle(
                                 color: mist,
                                 fontSize: 11,
@@ -1548,7 +1560,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 8),
                   Text('전투 일시정지 중 · 보유 ${b.coins}코인', style: const TextStyle(color: mist)),
-                  if (selected == '반월당')
+                  if (selected == b.targetStationId)
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
@@ -1748,7 +1760,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     final ended = b.status != 'playing';
     return Scaffold(
       appBar: AppBar(
-        title: const Text('반월당 방어선'),
+        title: Text('${data['city']} · ${b.targetStationId} 방어선'),
         actions: [
           IconButton(
             onPressed: ended ? null : () => _showBattleGuide(),
@@ -2113,7 +2125,7 @@ class DaeguGame extends FlameGame {
     const density = DaeguMapGeometry.sourcePixelsPerUnit;
     const ballast = Color(0xff211b16);
     const rust = Color(0xff6d523a);
-    if (screenScale / density >= .16) {
+    if (network['city'] != '대전' && screenScale / density >= .16) {
       canvas.drawPath(
         path,
         Paint()
@@ -2347,7 +2359,7 @@ class DaeguGame extends FlameGame {
     );
     final zoom = zoomScale();
     final objectZoom = math.max(1.0, zoom / 2);
-    tileMap.render(
+    if (network['city'] != '대전') tileMap.render(
       canvas,
       visible: visibleMapRect(),
       mapWidth: mapWidth,
@@ -2752,7 +2764,7 @@ class DaeguGame extends FlameGame {
       final station = network['stations'][entry.key] as Map<String, dynamic>;
       final placed = placements[entry.key];
       final isSelected = entry.key == selected();
-      final important = isSelected || entry.key == '반월당';
+      final important = isSelected || entry.key == battle.targetStationId;
       final p = entry.value;
       final stationLines = (station['lines'] as List).cast<String>();
       const stationColor = Color(0xffb5a184);
@@ -2761,7 +2773,7 @@ class DaeguGame extends FlameGame {
           : station['degree'] == 1
           ? 6.0
           : 4.5;
-      if (entry.key == '반월당') {
+      if (entry.key == battle.targetStationId) {
         final pulse = 22 + math.sin(battle.elapsed * 3) * 3;
         canvas.drawCircle(
           p,
