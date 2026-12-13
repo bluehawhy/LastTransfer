@@ -2489,16 +2489,22 @@ class DaeguGame extends FlameGame {
       for (var x = tileX0; x <= tileX1; x++) {
         final tileRoutes = _railPathsByTile['${x}_$y'];
         if (tileRoutes == null) continue;
+        final railsByType = <String, Path>{};
         for (final lineEntry in tileRoutes.values) {
           for (final typeEntry in lineEntry.entries) {
-            _drawRailOverlay(
-              canvas,
-              typeEntry.value,
-              typeEntry.key == 'underground' ? .42 : 1,
-              objectZoom,
-              screenScale,
-            );
+            railsByType
+                .putIfAbsent(typeEntry.key, Path.new)
+                .addPath(typeEntry.value, Offset.zero);
           }
+        }
+        for (final entry in railsByType.entries) {
+          _drawRailOverlay(
+            canvas,
+            entry.value,
+            entry.key == 'underground' ? .42 : 1,
+            objectZoom,
+            screenScale,
+          );
         }
       }
     }
@@ -2582,10 +2588,7 @@ class DaeguGame extends FlameGame {
       if (battle.isHidden(zombie)) continue;
       final p = zombiePoint(zombie);
       final body = zombie.boss ? danger : const Color(0xffd9edaa);
-      final scale = zombie.boss ? 2.6 : 2.0;
-      final visibilityColor = zombie.boss
-          ? danger
-          : const Color(0xffddf59c);
+      final scale = (zombie.boss ? 2.6 : 2.0) * .7;
       final phase = battle.elapsed * (zombie.crawler ? 15 : 10) +
           zombie.path.length * 1.7;
       final stride = math.sin(phase) * 2;
@@ -2629,21 +2632,6 @@ class DaeguGame extends FlameGame {
       canvas.translate(spriteX, p.dy - bob);
       canvas.rotate(lean + math.sin(phase) * .025);
       canvas.scale(facing == 'right' ? -scale : scale, scale);
-      canvas.drawCircle(
-        const Offset(0, -27),
-        25,
-        Paint()
-          ..color = visibilityColor.withValues(alpha: .26)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-      );
-      canvas.drawCircle(
-        const Offset(0, -27),
-        25,
-        Paint()
-          ..color = visibilityColor.withValues(alpha: .95)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.6,
-      );
       canvas.drawOval(
         const Rect.fromLTWH(-13, -1, 26, 8),
         Paint()..color = const Color(0x99000000),
