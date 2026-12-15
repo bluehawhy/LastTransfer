@@ -590,6 +590,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_mapKeys);
     loadMap();
   }
 
@@ -752,6 +753,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_mapKeys);
     _sound?.dispose();
     _sound = null;
     ticker?.cancel();
@@ -808,15 +810,18 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         layout.centered(layout.mapAt(transform.value, layout.center), zoom);
   }
 
-  KeyEventResult _mapKeys(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent || ModalRoute.of(context)?.isCurrent != true) {
-      return KeyEventResult.ignored;
+  bool _mapKeys(KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    if (!mounted || game == null || report != null ||
+        event is! KeyDownEvent || ModalRoute.of(context)?.isCurrent != true ||
+        keyboard.isControlPressed || keyboard.isMetaPressed || keyboard.isAltPressed) {
+      return false;
     }
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.keyP) {
       setState(() => paused = !paused);
     } else if (paused) {
-      return KeyEventResult.ignored;
+      return false;
     } else if (key == LogicalKeyboardKey.keyF) {
       unawaited(_findStation());
     } else if (key == LogicalKeyboardKey.keyM && supportsCityView) {
@@ -828,9 +833,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     } else if (key == LogicalKeyboardKey.minus || key == LogicalKeyboardKey.numpadSubtract) {
       _changeZoom(1 / 1.35);
     } else {
-      return KeyEventResult.ignored;
+      return false;
     }
-    return KeyEventResult.handled;
+    return true;
   }
 
   Rect _visibleMapRect() {
@@ -1936,7 +1941,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       ),
                     ],
                   );
-                  return Focus(autofocus: true, onKeyEvent: _mapKeys, child: map);
+                  return map;
                 },
               ),
             ),
