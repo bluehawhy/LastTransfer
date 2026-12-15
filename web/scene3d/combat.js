@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {clamp, Kit, TAU, texture} from './shapes.js';
 import {crowns, lamps, tower, zombie} from './actors.js';
+import {CharacterPool} from './character-rig.js';
 
 const ember=0xff572f, hot=0xffedb2;
 const zoom=(ppm,base,min,max)=>clamp(ppm*base,min,max);
@@ -17,12 +18,14 @@ export function actorKit() {
     ctx.fillRect(0,0,n,n);
   });
   const overlay={transparent:true,depthWrite:false,depthTest:false};
-  return new Kit().init(3200)
+  const kit=new Kit().init(3200)
     .add('shadow',128,new T.PlaneGeometry(),new T.MeshBasicMaterial({
       transparent:true,depthWrite:false,map:halo.clone(),opacity:.94}))
     .add('spark',1024,new T.BoxGeometry(),new T.MeshBasicMaterial(overlay))
     .add('halo',256,new T.PlaneGeometry(),new T.MeshBasicMaterial({
       ...overlay, map:halo, blending:T.AdditiveBlending, opacity:.85}));
+  kit.characters=new CharacterPool(kit.scene);
+  return kit;
 }
 
 function glow(k,color,x,y,z,r) {
@@ -184,6 +187,7 @@ export class Combat {
       base.origin=tower(k,x,z,size,name,time,level,hp,pulse,yaw,hurt);
       if(hp<1)badges.push([x,z+size*.68,hp,33,hp<.3?0xef6139:0x9ae998]);
     }
+    const priority=k.characters?.select([...units.values()].filter(u=>visible(u.x,u.z)),view.width);
     for(const u of units.values()){
       const {x,z,yaw,size,kind,id,hp,contact,hit,dead}=u;
       if(!visible(x,z))continue;
@@ -193,7 +197,11 @@ export class Combat {
       }
       if(!detail)icon(k,x,z,size,kind,yaw);
       else {
-        zombie(k,x,z,yaw,size,kind,id,this.sample(time,id,kind,contact,hp,hit));
+        const pose=this.sample(time,id,kind,contact,hp,hit);
+        if(priority?.has(id)){
+          k.shape('shadow',0x040911,x,.02,z,size*1.2,size*.84,1,yaw,-Math.PI/2);
+          k.characters.place(u,pose);
+        } else zombie(k,x,z,yaw,size,kind,id,pose);
         const reach=contact>=0?.74:.41;
         occupied.push([x-reach*size,z-1.18*size,x+reach*size,z+.26*size]);
       }
@@ -223,6 +231,7 @@ export class Combat {
           size*(event.destroyed?1.35:.83),t,ember,event.destroyed||source?.kind===2);
       }
     }
+    k.characters?.end();
     k.end();
     return {badges,occupied};
   }

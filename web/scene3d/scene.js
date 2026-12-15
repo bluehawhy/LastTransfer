@@ -238,7 +238,7 @@ export async function createCity(host,world,fail) {
     dispose(){
       disposed=true;cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost',lost);
-      district.dispose();
+      district.dispose();actors.characters.dispose();
       for(const k of [rails,stops,actors])k.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
