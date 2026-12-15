@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js';
+import {facadeTrim,facadeSurface} from './facades.js';
 
 const MIN_DETAIL = 0.115;
 const MAX_CHUNKS = 36;
@@ -92,7 +93,7 @@ function road(faces, glow, row, overview) {
   }
 }
 
-function building(faces, shadows, row, overview) {
+function building(faces, shadows, row, overview, trim) {
   const [type,height,source,...path]=row;
   const h=height<270?height*.5:135+Math.sqrt(height*.5-135);
   if(overview && type===0 && h<9)return;
@@ -104,6 +105,7 @@ function building(faces, shadows, row, overview) {
   }
   if(ring.length<3)return;
   const tint=walls[type][Math.abs(path[0]+17*path[1])%4];
+  const orientation=T.ShapeUtils.isClockWise(ring)?-1:1;
   // Retain exact ground footprint (including concavities); roofs triangulate
   // with Earcut rather than spanning L-shaped blocks with a rectangle.
   const tris=T.ShapeUtils.triangulateShape(ring,[]);
@@ -120,19 +122,45 @@ function building(faces, shadows, row, overview) {
     const a=ring[i],b=ring[(i+1)%ring.length];
     const w=a.distanceTo(b);
     if(w<.5)continue;
-    faces.quad(p(a,0),p(b,0),p(b,h),p(a,h),tint,overview?null:[w,h]);
+    if(trim){
+      const v=type===0?.007:1024.007;
+      const wall=(a,b,c,ua,ub,uc)=>{
+        if(orientation===1)faces.triangle(c,b,a,tint,uc,ub,ua);
+        else faces.triangle(a,b,c,tint,ua,ub,uc);
+      };
+      // The field apron can intersect a real footprint. Do not show the
+      // inside of clipped, unmodeled buildings when the lens is within it.
+      wall(p(a,0),p(b,0),p(b,h),[0,-v],[w,-v],[w,-h-v]);
+      wall(p(a,0),p(b,h),p(a,h),[0,-v],[w,-h-v],[0,-h-v]);
+      facadeTrim(trim,a,b,h,orientation,Math.abs(Math.round(path[0]*31+path[1]*11+i*7)),type);
+    }else faces.quad(p(a,0),p(b,0),p(b,h),p(a,h),tint,overview?null:[w,h]);
     if((b.x-a.x)*sz-(b.y-a.y)*sx>0)
       shadows.quad(p(a,.21),p(b,.21),shadow(b),shadow(a),shade);
   }
 }
 
-function tileMesh(rows,materials,overview) {
+function tileMesh(rows,materials,overview,near) {
   const [roads, buildings]=rows;
   const asphalt=new Faces(),blocks=new Faces(),shadows=new Faces(),glow=new Faces();
+  const close=new Faces(),trim=new Faces();
   for(const row of roads)road(asphalt,glow,row,overview);
-  for(const row of buildings)building(blocks,shadows,row,overview);
+  const detailed=near?new Set(buildings.map(row=>[(row[3]-near[0])**2+(row[4]-near[1])**2,row])
+    .filter(([d])=>d<154**2).sort((a,b)=>a[0]-b[0]).slice(0,17).map(pair=>pair[1])):null;
+  for(const row of buildings){
+    // The stage's fictional train/apron can overlap the real-world atlas
+    // close to its starting point. Omit only those foreground conflicts
+    // from this cinematic pass (never from the tactical map).
+    if(near){
+      const [l,u,r,b]=extent(row,3);
+      const d=Math.hypot(Math.max(l-near[2],near[2]-r,0),Math.max(u-near[3],near[3]-b,0));
+      if(d<23)continue;
+    }
+    if(detailed?.has(row))building(close,shadows,row,false,trim);
+    else building(blocks,shadows,row,overview);
+  }
   const group=new T.Group();
-  for(const mesh of [asphalt.mesh(materials.street),shadows.mesh(materials.shadow),glow.mesh(materials.glow),blocks.mesh(materials.blocks)]) {
+  for(const mesh of [asphalt.mesh(materials.street),shadows.mesh(materials.shadow),glow.mesh(materials.glow),
+    blocks.mesh(materials.blocks),close.mesh(materials.facade),trim.mesh(materials.trim)]) {
     if(!mesh)continue;
     group.add(mesh);
   }
@@ -243,10 +271,11 @@ function vectorSurface(data, materials, distant, frame) {
   return result;
 }
 
-export function mapTiles(world,invalidate) {
+export function mapTiles(world,invalidate,surfaces) {
   const root=new T.Group(), controller=new AbortController();
   const materials={
-    street:material(), blocks:material(),
+    street:material(), blocks:material(),trim:material(),
+    facade:new T.MeshStandardMaterial({vertexColors:true,roughness:.87}),
     water:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),
     shadow:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,depthWrite:false,
       transparent:true,opacity:.18}),
@@ -260,6 +289,7 @@ export function mapTiles(world,invalidate) {
     }),
   };
   lights(materials.blocks);
+  facadeSurface(materials.facade,surfaces);
   const all=new Map(), cached=new Map(), active=new Map(), requested=new Set(), unavailable=new Set();
   let manifest,spec,working=0,wanted=[],closed=false,state='loading';
   const surfaceMeshes=new Map();
@@ -313,7 +343,7 @@ export function mapTiles(world,invalidate) {
   function drop(group) {
     for(const mesh of group.children)mesh.geometry.dispose();
   }
-  function update({x,z,width,height,scale}){
+  function update({x,z,width,height,scale,field}){
     const ppm=scale/world.meters;
     root.position.set(-x*scale,0,-z*scale);root.scale.setScalar(ppm);
     root.clear();active.clear();
@@ -358,10 +388,12 @@ export function mapTiles(world,invalidate) {
     const overview=embedded?false:ppm<.13;
     for(const [i,j,key] of candidates){
       if(!all.has(key))continue;
-      const k=key+'@'+overview;
+      const near=field&&Math.hypot((i+.5)*t-mx,(j+.5)*t-mz)<t*.72+154;
+      const sx=Math.round(mx/64)*64,sz=Math.round(mz/64)*64;
+      const k=key+'@'+overview+(near?'|'+Math.round(mx)+','+Math.round(mz):'');
       let entry=cached.get(k);
       if(!entry){
-        entry=tileMesh(all.get(key),materials,overview);
+        entry=tileMesh(all.get(key),materials,overview,near?[sx-i*t,sz-j*t,mx-i*t,mz-j*t]:null);
         entry.position.set(i*t,0,j*t);
       }else cached.delete(k);
       cached.set(k,entry);

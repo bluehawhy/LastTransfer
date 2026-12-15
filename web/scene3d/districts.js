@@ -22,11 +22,11 @@ function groundMap(ctx,n) {
   }
 }
 
-export function makeDistrict(world,invalidate) {
+export function makeDistrict(world,invalidate,surfaces) {
   const [title,accent,ground,warm,sky]=districts[world.region];
   const scene=new T.Scene();
   scene.add(new T.HemisphereLight(sky,0x55535c,1.66));
-  const sun=new T.DirectionalLight(warm,1.9);
+  const sun=new T.DirectionalLight(warm,2.65);
   sun.position.set(-160,360,190);scene.add(sun);
   const fill=new T.DirectionalLight(0x91bfff,.55);
   fill.position.set(45,70,-80);scene.add(fill);
@@ -35,7 +35,7 @@ export function makeDistrict(world,invalidate) {
   const mat=new T.MeshLambertMaterial({map,color:ground});
   const floor=new T.Mesh(new T.PlaneGeometry(1,1),mat);
   floor.rotation.x=-Math.PI/2;floor.position.y=-2;scene.add(floor);
-  const atlas=mapTiles(world,invalidate);
+  const atlas=mapTiles(world,invalidate,surfaces);
   scene.add(atlas.root);
   function update(view){
     const size=Math.max(view.width,view.height)*1.18;

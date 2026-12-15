@@ -16,6 +16,7 @@ class CityView extends StatefulWidget {
     required this.transform,
     required this.selected,
     required this.paused,
+    this.fieldCamera,
     required this.onReady,
     required this.onFailure,
   });
@@ -24,6 +25,7 @@ class CityView extends StatefulWidget {
   final TransformationController transform;
   final String selected;
   final bool paused;
+  final List<double>? fieldCamera;
   final VoidCallback onReady;
   final VoidCallback onFailure;
 

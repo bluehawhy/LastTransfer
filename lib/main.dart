@@ -483,6 +483,50 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   final transform = TransformationController();
   final mapViewportKey = GlobalKey();
   SceneModel? _city;
+  bool _field = false;
+  double _orbit = 0, _lift = 0, _lens = 1, _pinch = 1;
+
+  void _toggleField() {
+    if (!_cityReady) return;
+    setState(() {
+      _tracking = null;
+      _field = !_field;
+      _orbit = _lift = 0;
+      _lens = 1;
+    });
+  }
+
+  String? _nearbyFight(Battle b) {
+    final targets = b.zombies.where((z) =>
+        z.hp > 0 && z.attackingTower != null && !b.isHidden(z));
+    return (targets.where((z) => z.boss).firstOrNull ??
+        targets.firstOrNull)?.attackingTower;
+  }
+
+  Widget _fieldControls() => Positioned.fill(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _suspended ? null : showStationSheet,
+      onScaleStart: (_) => _pinch = _lens,
+      onScaleUpdate: (event) {
+        if (_suspended) return;
+        setState(() {
+          _orbit -= event.focalPointDelta.dx * .009;
+          _lift = (_lift + event.focalPointDelta.dy * .009).clamp(-.7, 3).toDouble();
+          _lens = (_pinch * event.scale).clamp(.75, 1.65).toDouble();
+        });
+      },
+    ),
+  );
+
+  void _watchFight(String station) {
+    setState(() {
+      selected = station;
+      _orbit = _lift = 0;
+      _lens = 1;
+    });
+    _focusStation();
+  }
   Zombie? _tracking;
   bool get _cityReady => _mapMode.display == BattleMapDisplay.city3d;
 
@@ -493,6 +537,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     setState(() {
       _tracking = null;
       final use3d = _mapMode.toggle();
+      _field = false;
       game!.showingCity = false;
       _city = use3d ? _cityModel() : null;
       saveCityPreference(use3d);
@@ -508,6 +553,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         _mapMode.ready();
       } else {
         _mapMode.fail();
+        _field = false;
         _tracking = null;
         _city = null;
       }
@@ -521,6 +567,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       model: model,
       transform: transform,
       selected: selected,
+      fieldCamera: _field ? [_orbit, _lift, _lens] : null,
       paused: _suspended,
       onReady: () => _cityStatus(model, ready: true),
       onFailure: () => _cityStatus(model, ready: false),
@@ -531,7 +578,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     final (label, details) = switch (_mapMode.display) {
       BattleMapDisplay.flat => ('평면 지도', '3D 보기로 바꿀 수 있습니다.'),
       BattleMapDisplay.loading3d => ('3D 로딩', '준비되는 동안 평면 지도를 표시합니다.'),
-      BattleMapDisplay.city3d => ('3D 지도', '역 주변을 확대하면 정밀 3D 전투가 보입니다.'),
+      BattleMapDisplay.city3d => _field
+          ? ('현장 시점', '드래그로 시점을 돌리고, 화면을 눌러 선택한 역의 타워를 관리하세요.')
+          : ('3D 지도', '역을 선택한 뒤 현장 시점을 누르면 지상에서 교전을 볼 수 있어요.'),
       BattleMapDisplay.unavailable3d => (
         '3D 불가 · 평면',
         '3D를 표시하지 못해 평면으로 전환했습니다. 지도에서 다시 시도할 수 있습니다.',
@@ -592,7 +641,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         _city == null ? Icons.view_in_ar : Icons.map_outlined,
         _toggleCity,
       ),
-      if (_cityReady) ...[
+      if (_cityReady && !_field) ...[
         const SizedBox(width: 6),
         _viewButton(
           _tracking == null ? '추적' : '추적 해제',
@@ -857,11 +906,16 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   }
 
   void _resetCamera() {
+    if (_field) setState(() => _field = false);
     _tracking = null;
     transform.value = Matrix4.identity();
   }
 
   void _changeZoom(double factor) {
+    if (_field) {
+      setState(() => _lens = (_lens * factor).clamp(.75, 1.65).toDouble());
+      return;
+    }
     final layout = _mapLayout();
     if (layout == null) return;
     final zoom = (transform.value.getMaxScaleOnAxis() * factor).clamp(1.0, _maxMapScale).toDouble();
@@ -886,6 +940,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       unawaited(_findStation());
     } else if (key == LogicalKeyboardKey.keyM && supportsCityView) {
       _toggleCity();
+    } else if (key == LogicalKeyboardKey.keyC && _cityReady) {
+      _toggleField();
     } else if (key == LogicalKeyboardKey.digit0 || key == LogicalKeyboardKey.numpad0) {
       _resetCamera();
     } else if (key == LogicalKeyboardKey.equal || key == LogicalKeyboardKey.numpadAdd || event.character == '+') {
@@ -1801,8 +1857,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                             ),
                             if (supportsCityView) _mapViewStatus(),
                             TextButton(
-                              onPressed: () => _focusStation(),
-                              child: const Text('역 확대', style: TextStyle(fontSize: 11)),
+                              onPressed: _field ? showStationSheet : () => _focusStation(),
+                              child: Text(_field ? '역 관리' : '역 확대', style: const TextStyle(fontSize: 11)),
                             ),
                             IconButton(
                               onPressed: _resetCamera,
@@ -1870,7 +1926,27 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 ),
                               ),
                               if (_city case final model?) _cityLayer(model),
+                              if (_field && !ended) _fieldControls(),
                               _viewTools(b),
+                              if (_cityReady && !ended)
+                                Positioned(
+                                  left: 8,
+                                  bottom: 47,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      if (_field)
+                                        if (_nearbyFight(b) case final String station)
+                                          if (station != selected)
+                                            _viewButton('교전 이동', Icons.gps_fixed, () => _watchFight(station)),
+                                      _viewButton(
+                                        _field ? '전술 지도' : '현장 시점',
+                                        _field ? Icons.map_outlined : Icons.videocam_outlined,
+                                        _toggleField,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               if (!_cityReady && game?.regionSurface != null)
                                 const Positioned(
                                   left: 52,
@@ -1899,7 +1975,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                   ],
                                 ),
                               ),
-                              Positioned(right: 8, bottom: 12, child: _mapScaleBar()),
+                              if (!_field) Positioned(right: 8, bottom: 12, child: _mapScaleBar()),
                               Positioned(
                                 left: 4,
                                 bottom: 0,
@@ -1984,8 +2060,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                         child: Text(
-                          supportsCityView && MediaQuery.sizeOf(context).width >= 650
-                              ? 'F 역 찾기 · M 지도 전환 · + / − 확대 · 0 전체 · P 일시정지'
+                          _field
+                              ? '드래그로 시점 회전 · 화면을 눌러 역 관리'
+                              : supportsCityView && MediaQuery.sizeOf(context).width >= 650
+                              ? 'F 역 찾기 · M 지도 전환 · C 현장 · + / − 확대 · 0 전체 · P 일시정지'
                               : '역을 누르거나 역 찾기로 타워 건설',
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 10, color: mist),

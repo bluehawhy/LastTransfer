@@ -40,6 +40,18 @@ test('All outfits are finite weighted meshes on the same 16-bone rig',()=>{
   console.log('triangles per commuter / crawler / boss:',counts);
 });
 
+test('Close rigs increase anatomical detail without affecting the tactical geometry cap',()=>{
+  for(const kind of [0,1,2]){
+    const map=characterMesh(kind),field=characterMesh(kind,0,true);
+    assert.ok(map.index.count<field.index.count);
+    assert.ok(field.index.count/3<9600&&map.index.count/3<8000);
+    const tags=field.getAttribute('surfaceTag');
+    assert.equal(tags.count,field.attributes.position.count);
+    assert.deepEqual([...new Set(tags.array)].sort(),[0,1,2]);
+    field.dispose();map.dispose();
+  }
+});
+
 test('Leg IK places the ankle at the requested ground clearance',()=>{
   for(const [down,forward] of [[.43,0],[.4,.08],[.29,-.24],[.18,.25]]){
     const [angle,knee]=flex(down,forward,.25,.246);

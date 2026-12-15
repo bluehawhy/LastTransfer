@@ -34,7 +34,9 @@ const palettes=[
 ];
 
 class Sculpt {
-  p=[]; indices=[]; c=[]; ji=[]; jw=[];
+  constructor(detail){this.detail=detail;}
+  p=[]; indices=[]; c=[]; ji=[]; jw=[]; tags=[];
+  surface=0;
   color=new T.Color();
 
   vertex(x,y,z,color,b,other=b,blend=0,value=1) {
@@ -43,7 +45,10 @@ class Sculpt {
     this.color.setHex(color);
     const fleck=Math.sin(x*278.3+y*519.7-z*97.11+id*.147)*.084;
     const weave=((id*7)%13-6)*.006;
-    const tint=value*(1+fleck+weave);
+    const skin=this.surface===1;
+    const tone=skin ? 1+.038*Math.sin(37*x+19*y-31*z)+.018*Math.sin(143*z-69*y) : 1+fleck+weave;
+    const tint=value*tone;
+    this.tags.push(this.surface);
     this.c.push(this.color.r*tint,this.color.g*tint,this.color.b*tint);
     this.ji.push(b,other,0,0);
     this.jw.push(1-blend,blend,0,0);
@@ -54,6 +59,7 @@ class Sculpt {
   // smooth interpolated normals around the circumference. Two bones at
   // elbows, waists, and knees let the cloth bend instead of gapping.
   loft(n,rows,defaultColor,bone,{fold=0, contour}={}) {
+    if(!this.detail)n=Math.max(5,Math.round(.77*n));
     const start=this.p.length/3;
     rows.forEach(([cx,y,cz,rx,rz,b=bone,other=b,w=0,color=defaultColor],r)=>{
       for(let j=0;j<n;j++){
@@ -90,9 +96,12 @@ class Sculpt {
 
   // Beveled straps, buckles and armored plates: no block character limbs.
   plate(x,y,z,rx,ry,rz,color,b,slope=0) {
-    this.loft(6,[[x-slope*.88,y-ry,z,rx*.63,rz*.76],
+    const previous=this.surface;
+    this.surface=2;
+    this.loft(8,[[x-slope*.88,y-ry,z,rx*.63,rz*.76],
       [x-slope,y-ry*.77,z,rx,rz],[x+slope,y+ry*.77,z,rx,rz],
       [x+slope*.88,y+ry,z,rx*.63,rz*.76]],color,b);
+    this.surface=previous;
   }
 
   strip(color,b,points,r=.005) {
@@ -116,7 +125,7 @@ class Sculpt {
 
   mesh() {
     const geometry=new T.BufferGeometry();
-    for (const [name,data,size] of [['position',this.p,3],['color',this.c,3],['skinWeight',this.jw,4]])
+    for (const [name,data,size] of [['position',this.p,3],['color',this.c,3],['skinWeight',this.jw,4],['surfaceTag',this.tags,1]])
       geometry.setAttribute(name,new T.Float32BufferAttribute(data,size));
     geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.ji,4));
     geometry.setIndex(this.indices);
@@ -126,37 +135,45 @@ class Sculpt {
 }
 
 function head(s,c,kind) {
-  const b=3, y=.976, wide=kind===2?1.12:1;
+  const b=3, y=.976, wide=kind===2?1.09:1;
+  const g=(v,center,spread)=>Math.exp(-(((v-center)/spread)**2));
   const rows=[
-    [0,.002,.027,.026,.036],[0,.018,.028,.042,.047],[0,.033,.019,.058,.06],
-    [0,.057,.012,.066,.068],[0,.079,.007,.061,.074],
-    [0,.098,.004,.065,.069],[0,.126,0,.062,.061],
-    [0,.146,-.008,.043,.047],[0,.154,-.015,.014,.025],
+    [0,.001,.029,.025,.031],[0,.013,.026,.036,.044],[0,.026,.021,.051,.056],
+    [0,.039,.017,.058,.060],[0,.051,.012,.063,.065],[0,.064,.009,.064,.067],
+    [0,.076,.006,.062,.070],[0,.085,.005,.062,.071],[0,.095,.004,.063,.070],
+    [0,.107,.000,.064,.067],[0,.124,-.005,.061,.061],[0,.141,-.011,.041,.045],
+    [0,.151,-.015,.013,.024],
   ].map(([x,h,z,rx,rz],i)=>[x,y+h,z,rx*wide,rz,b,b,0,i<2?c.cheek:c.skin]);
-  s.loft(20,rows,c.skin,b,{contour(x,h,z,u,v,r){
-    // Pinch the eye sockets and keep the brow ridge distinct in profile.
-    const front=Math.max(0,v);
-    const pinch=r===4&&Math.abs(u)>.23&&Math.abs(u)<.69?.011:0;
-    const brow=r===5&&Math.abs(u)<.72?.007:0;
-    return [x,h,z+front*(brow-pinch)];
+  s.surface=1;
+  s.loft(28,rows,c.skin,b,{contour(x,h,z,u,v){
+    const face=Math.max(0,v)**5, rel=h-y, xAbs=Math.abs(x)/wide;
+    const nose=(.014*g(rel,.071,.023)+.015*g(rel,.057,.009))*g(xAbs,0,.014);
+    const philtrum=.004*g(rel,.041,.009)*g(xAbs,0,.017);
+    const socket=.009*g(rel,.083,.010)*g(xAbs,.027,.011);
+    const cheek=.006*g(rel,.066,.015)*g(xAbs,.039,.015);
+    const brow=.006*g(rel,.096,.008)*g(xAbs,.023,.024);
+    return [x,h,z+face*(nose+philtrum+cheek+brow-socket)];
   }});
-  // Uneven ears, cheekbones, nose bridge, inset eyes and lips are actual
-  // geometry, not decals that disappear when the actor turns.
+  // Sculptural eye socket and lids share the face silhouette. Eye parts
+  // sit behind the outer profile, instead of reading as protruding bulbs.
+  const iris=kind===0?0x717455:kind===1?0x64746a:0x897454;
   for(const side of [-1,1]){
-    s.blob(side*.064*wide,y+.066,-.003,.016,.023,.013,c.skin,b,9);
-    s.blob(side*.071*wide,y+.065,.003,.009,.013,.009,c.cheek,b);
-    s.blob(side*.04*wide,y+.056,.058,.022,.014,.014,c.cheek,b,10);
-    s.blob(side*.026*wide,y+.079,.069,.017,.009,.011,c.hollow,b,12);
-    s.blob(side*.025*wide,y+.079,.079,.009,.005,.005,c.eye,b,10);
-    s.blob(side*.025*wide,y+.079,.083,.003,.004,.003,0x333537,b,7);
-    s.strip(c.hair,b,[[side*.011,y+.093,.081],[side*.029,y+.095,.073],
-      [side*.047,y+.089,.052]],.004+side*.0005);
+    const x=side*.026*wide, eyeY=y+.083+(side===1?.001:0);
+    s.blob(side*.063*wide,y+.064,-.003,.010,.022,.012,c.skin,b,10,6);
+    s.blob(side*.069*wide,y+.065,.004,.005,.012,.004,c.cheek,b,8,5);
+    s.blob(x,eyeY,.065,.013,.005,.0048,c.hollow,b,12,5);
+    s.blob(x+side*.001,eyeY,.0694,.009,.00325,.0013,0x8e8c79,b,12,5);
+    s.blob(x-side*.0005,eyeY,.0707,.0032,.0033,.0008,iris,b,10,4);
+    s.blob(x-side*.0005,eyeY,.0713,.00165,.0020,.0005,0x272824,b,8);
+    s.strip(c.cheek,b,[[x-side*.011,eyeY+.001,.070],[x,eyeY+.0046,.0712],
+      [x+side*.011,eyeY+.0011,.067]],.0014);
+    s.strip(c.hair,b,[[side*.012,y+.098,.082],[side*.029,y+.100,.074],
+      [side*.046,y+.094,.052]],.0019);
+    s.blob(side*.008,y+.054,.095,.0038,.0021,.0017,c.hollow,b,9);
   }
-  s.blob(.002,y+.066,.08,.012,.02,.016,c.skin,b,12);
-  s.blob(.002,y+.052,.091,.009,.006,.011,c.cheek,b,8);
-  s.blob(0,y+.032,.075,.019,.009,.006,c.hollow,b,12);
-  s.blob(.002,y+.033,.08,.012,.002,.003,0xaca68a,b,9);
-  s.blob(.001,y+.026,.073,.015,.004,.006,c.cheek,b);
+  s.blob(.001,y+.035,.077,.014,.0027,.0024,0x5d4b48,b,12,5);
+  s.blob(.002,y+.030,.077,.012,.0024,.0023,c.cheek,b,10,5);
+  s.surface=0;
   // Cropped hair wraps crown and nape; tops stay visible at the isometric
   // angle, so each role uses a distinct hairline and shoulder silhouette.
   if(kind!==2){
@@ -194,7 +211,9 @@ function torso(s,c,kind) {
     const sag=r===8||r===9?-Math.abs(u)*.018:0;
     return [x,y+hem+sag,z];
   }});
+  s.surface=1;
   s.loft(12,[[0,.939,0,.052,.043,2,3,.36],[0,.971,.004,.041,.039,3],[0,1,.004,.034,.032,3]],c.skin,3);
+  s.surface=0;
   for(const side of [-1,1]){
     s.strip(c.fold,2,[[side*.108*w,.913,.061],[side*.054*w,.896,.098],
       [side*.034*w,.934,.057],[side*.039*w,.951,.034]],.008);
@@ -203,7 +222,15 @@ function torso(s,c,kind) {
   }
   s.strip(c.inner,2,[[0,.932,.069],[.018,.888,.106],[.006,.854,.113],
     [-.004,.797,.104]],run?.009:.0055);
-  s.strip(c.fold,1,[[.006,.765,.105],[.014,.729,.096],[-.002,.69,.086]],.003);
+  s.strip(c.fold,1,[[.006,.765,.105],[.014,.729,.096],[-.002,.69,.086]],.002);
+  for(const side of [-1,1]){
+    s.strip(c.fold,1,[[side*.098*w,.776,.07],[side*.104*w,.749,.065],
+      [side*.105*w,.727,.058]],.0018);
+    for(let z=0;z<3;z++){
+      const yy=.806-z*.008;
+      s.strip(c.inner,2,[[side*.091*w,yy,.085],[side*.103*w,yy-.004,.081]],.0014);
+    }
+  }
   if(run){
     s.blob(-.056,.779,-.099,.096,.138,.052,0x343d47,2,13,8,.02);
     s.strip(0x303942,2,[[.085,.909,.055],[.06,.87,.11],[-.056,.803,.117],[-.118,.771,.1]],.013);
@@ -256,16 +283,18 @@ function limbs(s,c,kind) {
     s.loft(12,[[x,.521,.004,.041*w,.03*w,palm],
       [x,.547,.002,.042*w,.035*w,palm],[x,.568,.001,.046*w,.034*w,fore,palm,.35],
       [x,.591,.002,.041*w,.029*w,fore]],kind===0?c.skin:c.inner,fore,{fold:.06});
-    s.blob(x,.511,.012,.043*w,.044,.027*w,boss?c.cheek:c.skin,palm,10,5);
+    s.surface=1;
+    s.blob(x,.512,.008,.037*w,.041,.022*w,boss?c.cheek:c.skin,palm,12,6);
     for(let i=0;i<4;i++){
       const offset=(i-1.5)*.020*w, end=.434+(i===0?.012:i===3?.017:0);
       s.loft(6,[[x+offset,end,.048,.0058*w,.007*w],
         [x+offset,end+.013,.043,.010*w,.01*w],
         [x+offset,.48,.023,.011*w,.011*w],[x+offset,.498,.006,.010*w,.011*w]],
         kind===0?c.skin:c.cheek,palm,{fold:.05});
-      s.plate(x+offset,end+.004,.052,.005*w,.007,.003,0xadab8e,palm);
+      s.blob(x+offset,end+.006,.053,.004*w,.006,.0017,0x978e7e,palm,8,4);
     }
-    s.blob(x-side*.045*w,.496,.031,.015*w,.032,.014,c.skin,palm,10,5,side*.006);
+    s.blob(x-side*.042*w,.494,.029,.012*w,.028,.012,c.skin,palm,10,5,side*.006);
+    s.surface=0;
     if(kind!==0){
       s.plate(x+side*.017,.659,.034,.039*w,.067,.022,c.fold,fore,side*.008);
       s.plate(x+side*.013,.645,.054,.02,.007,.006,c.trim,fore,side*.004);
@@ -312,8 +341,8 @@ function limbs(s,c,kind) {
   }
 }
 
-export function characterMesh(kind,variant=0) {
-  const s=new Sculpt();
+export function characterMesh(kind,variant=0,detail=false) {
+  const s=new Sculpt(detail);
   const c=kind===0&&variant===1?{
     ...palettes[0],skin:0xb59f85,upper:0x7e665c,fold:0x9b8272,
     inner:0xacb7b8,pants:0x414851,hair:0x362e34,trim:0xacbec3,

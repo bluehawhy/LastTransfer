@@ -3,6 +3,8 @@ import {Kit, clamp} from './shapes.js';
 import {makeDistrict} from './districts.js';
 import {motionKernel} from './actors.js';
 import {actorKit, Combat, towerPixels} from './combat.js';
+import {StationView} from './station-view.js';
+import {Surfaces} from './surfaces.js';
 
 const swatches = [0x79aee4,0x8ad588,0xf19854,0x89cddd,0xbd97ea,0xc9c178,0xf39497];
 const css = value => '#'+value.toString(16).padStart(6,'0');
@@ -159,7 +161,9 @@ export async function createCity(host,world,fail) {
   }
   const lost=()=>fail(Error('WebGL context lost'));
   canvas.addEventListener('webglcontextlost',lost);
-  const district=makeDistrict(world,()=>{dirty=true;});
+  const invalidate=()=>{dirty=true;};
+  const surfaces=new Surfaces(invalidate);
+  const district=makeDistrict(world,invalidate,surfaces);
   district.status='loading';
   district.meters=world.meters;
   const rails=new Kit().init(16000)
@@ -172,13 +176,14 @@ export async function createCity(host,world,fail) {
   const eye=new T.OrthographicCamera(-1,1,1,-1,.1,20000);
   // Shear only height in screen space: ground points remain pixel-identical
   // to Flutter hit testing even while zooming, panning or following a unit.
-  const tilt=.71;
+  const tilt=.80;
   eye.position.set(0,8000*Math.cos(tilt),8000*Math.sin(tilt));
   eye.lookAt(0,0,0);
   const view={x:0,z:0,scale:0,width:0,height:0};
   let prev, current, previousPositions=new Map(), received=0;
   let dirty=true, stationKey='', labels=[], raf, ready, disposed=false, lastDraw=-Infinity;
   let lastPaint=-Infinity;
+  let stationView, fieldKey='',inField=false;
 
   function draw(now) {
     if(disposed)return;
@@ -200,8 +205,18 @@ export async function createCity(host,world,fail) {
     const fraction=current.paused||!prev?1:clamp((now-received)/100,0,1);
     const time=prev?prev.clock+(current.clock-prev.clock)*fraction:current.clock;
     const key=current.selected+JSON.stringify(current.towers);
+    const lens=JSON.stringify(current.field??null);
+    if(lens!==fieldKey){dirty=true;fieldKey=lens;}
     if(!dirty&&key===stationKey&&lastPaint===time)return;
     lastDraw=now;lastPaint=time;
+    if(current.field&&combat.byId.has(current.selected)){
+      stationView??=new StationView(world,district,surfaces,actors,combat);
+      stationView.draw(renderer,ctx,current,previousPositions,fraction,view,time,dirty);
+      dirty=false;inField=true;stationKey=key;
+      if(ready){const done=ready;ready=null;done();}
+      return;
+    }
+    if(inField){stationView.leave(renderer);dirty=true;inField=false;}
     if(dirty) {
       district.status=district.update(view);
       railway(rails,world,view,colors);
@@ -238,6 +253,7 @@ export async function createCity(host,world,fail) {
     dispose(){
       disposed=true;cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost',lost);
+      stationView?.dispose(renderer);surfaces.dispose();
       district.dispose();actors.characters.dispose();
       for(const k of [rails,stops,actors])k.dispose();
       renderer.dispose();

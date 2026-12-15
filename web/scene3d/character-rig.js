@@ -95,19 +95,24 @@ function characterMaterial(hit=false) {
   // animation, unlike a world-space noise overlay. Inexpensive derivatives
   // fade the weave when the texel would be smaller than a screen pixel.
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 fiberCoord;\n'+shader.vertexShader;
+    shader.vertexShader='attribute float surfaceTag;\nvarying float finishTag;\nvarying vec3 fiberCoord;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nfiberCoord=position;');
-    shader.fragmentShader='varying vec3 fiberCoord;\n'+shader.fragmentShader;
+      '#include <begin_vertex>\nfiberCoord=position;finishTag=surfaceTag;');
+    shader.fragmentShader='varying float finishTag;\nvarying vec3 fiberCoord;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',
       `#include <color_fragment>
       vec3 fabric=fiberCoord*136.0;
       float density=length(fwidth(fabric));
       float woven=cos(fabric.x+fabric.z)*cos(fabric.y*1.21);
       float wrinkle=sin(19.0*fiberCoord.y+8.7*fiberCoord.x)*sin(24.0*fiberCoord.z-3.6*fiberCoord.y);
-      diffuseColor.rgb*=0.973+0.11*wrinkle+0.074*woven*(1.0-smoothstep(0.6,3.7,density));`);
+      float isSkin=1.0-smoothstep(.14,.4,abs(finishTag-1.0));
+      float isPlate=smoothstep(1.6,1.99,finishTag);
+      float skinMottle=sin(dot(fiberCoord,vec3(72.,118.,48.)))*sin(dot(fiberCoord,vec3(141.,-71.,98.)));
+      float grain=(1.0-smoothstep(.6,3.7,density));
+      float variation=mix(.97+.081*wrinkle+.051*woven*grain,.992+.034*skinMottle,isSkin);
+      diffuseColor.rgb*=mix(variation,.97+.075*wrinkle,isPlate);`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
-      '#include <roughnessmap_fragment>\nroughnessFactor *= 0.86 + 0.12*wrinkle;');
+      '#include <roughnessmap_fragment>\nroughnessFactor *= mix(.99+.052*wrinkle,.69+.054*skinMottle,isSkin)-.14*isPlate;');
   };
   return material;
 }
@@ -118,7 +123,8 @@ export class CharacterPool {
     this.geometries=[];
     this.slots=new Map();
     this.generation=0;
-    this.free=[[],[],[],[]];
+    this.free=Array.from({length:8},()=>[]);
+    this.field=false;
     this.material=null;
     this.hitMaterial=null;
     // A soft cool rim and a weak warm face fill pick out the anatomy against
@@ -130,7 +136,7 @@ export class CharacterPool {
     this.scene.add(cool,warm);
   }
 
-  select(units,width) {
+  select(units,width,field=false) {
     const visible=[];
     for (const u of units) if(!u.dead&&u.size>=closeRigThreshold)visible.push(u);
     visible.sort((a,b)=>(
@@ -140,13 +146,14 @@ export class CharacterPool {
     const picked=visible.slice(0,closeRigLimit(width));
     // Free old slots before allocating to a new wave. Never retain an
     // unbounded number of per-zombie skeletons through a whole campaign.
-    for(const [id,s] of this.slots) if(!picked.some(u=>u.id===id&&u.kind===s.kind)){
+    for(const [id,s] of this.slots) if(this.field!==field||!picked.some(u=>u.id===id&&u.kind===s.kind)){
       s.mesh.removeFromParent();
       s.mesh.visible=false;
-      if(this.free[s.variant].length<3)this.free[s.variant].push(s);
+      if(this.free[s.variant].length<(s.variant>=4?2:3))this.free[s.variant].push(s);
       else s.mesh.skeleton.dispose();
       this.slots.delete(id);
     }
+    this.field=field;
     this.generation++;
     return new Set(picked.map(u=>u.id));
   }
@@ -156,8 +163,8 @@ export class CharacterPool {
     if(!slot){
       this.material??=characterMaterial();
       const palette=kind===0&&(id%3===1)?1:0;
-      const variant=palette?3:kind;
-      const geo=this.geometries[variant]??=characterMesh(kind,palette);
+      const variant=(palette?3:kind)+(this.field?4:0);
+      const geo=this.geometries[variant]??=characterMesh(kind,palette,this.field);
       slot=this.free[variant].pop()??bind(geo,this.material,kind);
       slot.variant=variant;
       this.slots.set(id,slot);
@@ -187,7 +194,7 @@ export class CharacterPool {
     }
     this.slots.clear();
     for (const list of this.free)for(const slot of list)slot.mesh.skeleton.dispose();
-    this.free=[[],[],[],[]];
+    this.free=Array.from({length:8},()=>[]);
     for(const geo of this.geometries)geo?.dispose();
     this.material?.dispose();
     this.hitMaterial?.dispose();

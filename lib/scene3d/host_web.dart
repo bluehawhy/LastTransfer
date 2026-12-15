@@ -102,7 +102,8 @@ class CityViewState extends State<CityView> {
   }
 
   void _frame() => _session?.frame(
-    widget.model.frame(widget.selected, paused: widget.paused).toJS,
+    widget.model.frame(widget.selected, paused: widget.paused,
+        fieldCamera: widget.fieldCamera).toJS,
   );
 
   @override

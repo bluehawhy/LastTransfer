@@ -2,6 +2,9 @@ import * as T from './vendor/three.module.min.js';
 import {clamp, Kit, TAU, texture} from './shapes.js';
 import {crowns, lamps, tower, zombie} from './actors.js';
 import {CharacterPool} from './character-rig.js';
+import {bevel} from './checkpoint-tower.js';
+export const FIELD_UNITS=56;
+const FIELD_TOWER=2.63*FIELD_UNITS;
 
 const ember=0xff572f, hot=0xffedb2;
 const zoom=(ppm,base,min,max)=>clamp(ppm*base,min,max);
@@ -19,6 +22,11 @@ export function actorKit() {
   });
   const overlay={transparent:true,depthWrite:false,depthTest:false};
   const kit=new Kit().init(3200)
+    .add('chamfer',1200,bevel(),new T.MeshLambertMaterial())
+    .add('glass',160,new T.BoxGeometry(),new T.MeshStandardMaterial({
+      roughness:.32,metalness:.15,emissive:0x1b2931,emissiveIntensity:.22}))
+    .add('smoke',36,new T.PlaneGeometry(),new T.MeshBasicMaterial({
+      transparent:true,depthWrite:false,side:T.DoubleSide,map:halo.clone(),opacity:.26}))
     .add('shadow',128,new T.PlaneGeometry(),new T.MeshBasicMaterial({
       transparent:true,depthWrite:false,map:halo.clone(),opacity:.94}))
     .add('spark',1024,new T.BoxGeometry(),new T.MeshBasicMaterial(overlay))
@@ -36,16 +44,17 @@ function burst(k,x,y,z,r,t,color,heavy=false) {
   const f=1-t;
   if(r<15||f<=0)return;
   glow(k,color,x,y,z,r*f*1.26);
-  const n=heavy?11:6;
+  const n=k.eyeYaw==null?(heavy?11:6):(heavy?22:14);
   for(let i=0;i<n;i++){
     const a=(i+.22)*TAU/n, d=r*(.09+.6*t)*(i%2?.79:1);
-    const h=Math.max(.6,r*.03*f), len=r*.23*f;
+    const h=k.eyeYaw==null?Math.max(.6,r*.03*f):(.3+.4*f);
+    const len=r*(k.eyeYaw==null?.23:.09+.07*Math.sin(i))*f;
     const u=Math.sin(a), v=Math.cos(a);
     const height=y+(i%3)*r*.13*Math.sin(t*Math.PI);
     k.beam('spark',i%3?color:hot,x+u*d,height,z+v*d,
       x+u*(d+len),height,z+v*(d+len),h,h);
   }
-  if(heavy)k.shape('ring',color,x,1,z,r*(.65+t),r*(.65+t),r,0,Math.PI/2);
+  if(heavy&&k.eyeYaw==null)k.shape('ring',color,x,1,z,r*(.65+t),r*(.65+t),r,0,Math.PI/2);
 }
 
 // A short stylized streak on the existing hit, never an independent
@@ -55,7 +64,7 @@ function streak(k,source,u,t,name,color) {
   const [ax,ay,az]=source, {x,z,size,kind}=u;
   const y=size*(kind===1?.39:.68);
   const span=Math.hypot(x-ax,z-az);
-  const r=clamp(size*.085,1.2,5.5)*(1-t);
+  const r=clamp(size*.085,1.2,size>85?1.35:5.5)*(1-t);
   const arc=name==='전자기 교란기', signal=name==='신호 감시탑';
   const flare=name==='조명탄 발사대';
   const parts=arc?7:flare?6:signal?4:1;
@@ -88,7 +97,7 @@ function streak(k,source,u,t,name,color) {
 
 function layout(row,previous,fraction,view,ppm,dead=false) {
   const [id,kind,ux,uz,heading,phase,hp,lane,station]=row;
-  const size=zoom(ppm,48,11,85)*(kind===2?1.48:1);
+  const size=(view.field?1.68*FIELD_UNITS:zoom(ppm,48,11,85))*(kind===2?1.48:1);
   const move=previous&&phase<0&&previous[5]<0?1-fraction:0;
   let x=(ux+((previous?.[2]??ux)-ux)*move-view.x)*view.scale;
   let z=(uz+((previous?.[3]??uz)-uz)*move-view.z)*view.scale;
@@ -102,9 +111,9 @@ function layout(row,previous,fraction,view,ppm,dead=false) {
     // Only the visual rig moves. Route positions and station taps stay put.
     const fan=[0,-.79,.79,-1.58,1.58,-2.36,2.36,Math.PI][lane%8];
     yaw+=fan;
-    if(ppm>=.47&&Math.abs(Math.sin(yaw))<.52)
+    if(!view.field&&ppm>=.47&&Math.abs(Math.sin(yaw))<.52)
       yaw+=(Math.sin(yaw*2)<0?-1:1)*.6;
-    const d=.48*towerPixels(ppm)+(.62+.48*Math.floor(lane/8))*size;
+    const d=.48*(view.field?FIELD_TOWER:towerPixels(ppm))+(.62+.48*Math.floor(lane/8))*size;
     x-=Math.sin(yaw)*d;
     z-=Math.cos(yaw)*d;
   }
@@ -153,9 +162,10 @@ export class Combat {
   }
 
   draw(k,current,previous,fraction,view,time) {
-    const ppm=view.scale/this.meters, size=towerPixels(ppm);
+    const ppm=view.scale/this.meters, size=view.field?FIELD_TOWER:towerPixels(ppm);
     const detail=ppm>=.47, badges=[], occupied=[];
-    const visible=(x,z)=>Math.abs(x)<view.width/2+145&&Math.abs(z)<view.height/2+195;
+    const visible=view.field?(x,z)=>Math.abs(x)<22*FIELD_UNITS&&Math.abs(z)<22*FIELD_UNITS:
+      (x,z)=>Math.abs(x)<view.width/2+145&&Math.abs(z)<view.height/2+195;
     const units=new Map();
     const add=(row,dead)=>units.set(row[0],layout(row,previous.get(row[0]),fraction,view,ppm,dead));
     for(const row of current.units)add(row,false);
@@ -185,9 +195,10 @@ export class Combat {
       const hurt=event?clamp(1-(time-event.time)/.3,0,1):0;
       if(detail)k.shape('shadow',0x040a0f,x+size*.11,.01,z,size*2.34,size*1.94,1,0,-Math.PI/2);
       base.origin=tower(k,x,z,size,name,time,level,hp,pulse,yaw,hurt);
-      if(hp<1)badges.push([x,z+size*.68,hp,33,hp<.3?0xef6139:0x9ae998]);
+      if(hp<1)badges.push(view.field?[x,z,hp,39,hp<.3?0xef6139:0x9ae998,size*1.34]:
+        [x,z+size*.68,hp,33,hp<.3?0xef6139:0x9ae998]);
     }
-    const priority=k.characters?.select([...units.values()].filter(u=>visible(u.x,u.z)),view.width);
+    const priority=k.characters?.select([...units.values()].filter(u=>visible(u.x,u.z)),view.width,!!view.field);
     for(const u of units.values()){
       const {x,z,yaw,size,kind,id,hp,contact,hit,dead}=u;
       if(!visible(x,z))continue;
@@ -205,7 +216,8 @@ export class Combat {
         const reach=contact>=0?.74:.41;
         occupied.push([x-reach*size,z-1.18*size,x+reach*size,z+.26*size]);
       }
-      if(hp<1||kind===2)badges.push([x,z+size*.31,hp,kind===2?44:21,0xff8156]);
+      if(hp<1||kind===2)badges.push(view.field?[x,z,hp,kind===2?44:21,0xff8156,size*(kind===1?.73:1.28)]:
+        [x,z+size*.31,hp,kind===2?44:21,0xff8156]);
     }
     if(detail){
       for(const {station,u,t,style} of active){

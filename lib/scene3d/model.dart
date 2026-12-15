@@ -103,7 +103,7 @@ class SceneModel {
     ];
   }
 
-  String frame(String selected, {required bool paused}) {
+  String frame(String selected, {required bool paused, List<double>? fieldCamera}) {
     final units = <List<Object>>[];
     final attackers = <String, int>{};
     for (final z in battle.zombies) {
@@ -125,6 +125,7 @@ class SceneModel {
       'clock': battle.elapsed,
       'paused': paused,
       'selected': selected,
+      if (fieldCamera != null) 'field': fieldCamera,
       'units': units,
       if (defeated.isNotEmpty)
         'defeated': [for (final z in defeated) _unit(z, _lanes[z] ?? 0)],

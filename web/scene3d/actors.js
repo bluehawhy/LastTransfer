@@ -1,3 +1,5 @@
+import {fieldTower} from './checkpoint-tower.js';
+
 export async function motionKernel() {
   const response = await fetch(new URL('./motion.wasm',import.meta.url));
   if (!response.ok) throw Error('Motion asset unavailable');
@@ -125,6 +127,9 @@ export function tower(k, x,z,size, name,time,level,hp,pulse,heading=0,hurt=0) {
     } else k.shape(type,color,x+X*size,Y*size,z+Z*size,w*size,h*size,d*size,yaw,pitch,roll);
   };
   const post=(X,Y,Z,w,h,d,color=steel)=>p('box',color,X,Y,Z,w,h,d);
+  if(size>115){
+    fieldTower(p,on=>{crown=on;},name,time,level,hp,light);
+  }else{
   p('drum',ink,0,.04,0,1.14,.08,1.14);
   p('drum',white,0,.09,0,1.02,.11,1.02);
   p('ring',light,0,.15,0,1.01,1.01,1.01,0,Math.PI/2);
@@ -201,8 +206,14 @@ export function tower(k, x,z,size, name,time,level,hp,pulse,heading=0,hurt=0) {
       }
   }
   crown=false;
-  if(hurt>.1)p('ring',ember,0,.18,0,1.26-hurt*.2,1.26-hurt*.2,1,0,Math.PI/2);
-  if (hp<.45)for(let i=0;i<3;i++){
+  }
+  if(hurt>.1&&size<=115)p('ring',ember,0,.18,0,1.26-hurt*.2,1.26-hurt*.2,1,0,Math.PI/2);
+  if(hp<.45&&size>115){
+    for(let i=0;i<8;i++){
+      const t=(time*.54+i/8)%1, r=(.15+.43*t)*Math.sin(Math.PI*t)**.37;
+      p('smoke',0x57524b,-.23+.49*t,1.018+t*.8,.055+t*.10,r,r,1,k.eyeYaw??0,0,t+i);
+    }
+  }else if (hp<.45)for(let i=0;i<3;i++){
     const t=(time*.62+i/3)%1;
     p('round',0x4c5254,-.23+t*.28,1+t*.7,0,.25*t,.35*t,.24*t);
   }
