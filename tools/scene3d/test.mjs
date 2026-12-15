@@ -10,10 +10,10 @@ const {sample, memory} = instance.exports;
 const pose = (t, id=1, type=0, contact=-1, hp=1) =>
   [...new Float32Array(memory.buffer, sample(t, id, type, contact, hp), 12)];
 
-test('All regions have distinct landmarks and ground schemes', () => {
+test('All regions have distinct light and ground palettes', () => {
   assert.deepEqual(Object.keys(districts),
     ['gwangju','daejeon','busan-city','daegu','incheon','seoul-city','busan','capital']);
-  for (const field of [2,6,7]) {
+  for (const field of [1,2,3,4]) {
     assert.equal(new Set(Object.values(districts).map(d=>d[field])).size, 8);
   }
 });

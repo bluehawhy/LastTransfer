@@ -431,7 +431,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           : null;
     });
     if (enable && transform.value.getMaxScaleOnAxis() <= 1.01) {
-      _focusStation(metersPerPixel: 3.4);
+      _focusStation(metersPerPixel: 2.4);
     }
     if (failed) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -808,9 +808,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         title: const Text('지도 출처'),
         content: SelectableText(
           _city != null
-              ? '${network!['city']} · 3D 테마 지형은 실제 건물 지도가 아닙니다.\n'
+              ? '${network!['city']} · OpenStreetMap 기반 도시 상세(역과 선로 주변)\n'
                     '${network!['station_and_connection_reference'] ?? ''}\n'
                     '© OpenStreetMap contributors (ODbL)\n'
+                    '건물 높이와 도로 폭은 태그가 없으면 추정합니다.\n'
                     'https://www.openstreetmap.org/copyright'
               : !mapGeometry!.hasTileAtlas
               ? '${network!['city']} · 노선 및 역 정보\n'

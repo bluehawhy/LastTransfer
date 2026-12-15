@@ -10,7 +10,7 @@ function railway(kit, world, view, colors) {
   kit.start();
   const {x,z,scale,width,height}=view;
   const halfW=width/2+60, halfH=height/2+60;
-  const bed=clamp(scale/world.meters*27,2,58);
+  const bed=clamp(scale/world.meters*15,1.75,42);
   for (const [line, track, points] of world.routes) {
     const tunnel=track==='underground', raised=track==='elevated';
     const color=colors.get(line);
@@ -24,7 +24,7 @@ function railway(kit, world, view, colors) {
           Math.min(az,bz)<halfH && Math.max(az,bz)>-halfH && len>.0001){
         const yaw=Math.atan2(dx,dz), mx=(ax+bx)/2, mz=(az+bz)/2;
         kit.shape(tunnel?'subway':'box',tunnel?0x132932:0x373d3e,mx,top, mz,bed,1.7,len+.6,yaw);
-        if(bed>7) {
+        if(bed>5&&!tunnel) {
           for (const side of [-1,1]) {
             kit.shape('box',0xa9b3ac,mx+side*.21*bed*dz/len,top+1.5,
               mz-side*.21*bed*dx/len,bed*.059,1,len+.5,yaw);
@@ -39,7 +39,7 @@ function railway(kit, world, view, colors) {
               kit.shape('box',0x7a7870,rx,top*.5,rz,.9*bed,top,.12*bed,yaw);
           }
         }
-        if (bed<5)kit.shape('light',color,mx,top+1.2,mz,1.1,.25,len+.33,yaw);
+        if (bed<5)kit.shape('light',color,mx,top+1.2,mz,tunnel?1.05:1.3,.25,len+.33,yaw);
         else for(const side of [-1,1]) {
           kit.shape('light',color,mx+side*.444*bed*dz/len,top+.98,
             mz-side*.444*bed*dx/len,Math.max(.62,.045*bed),.4,len+.2,yaw);
@@ -51,10 +51,10 @@ function railway(kit, world, view, colors) {
   kit.end();
 }
 
-function stations(kit, world, live, view, accent) {
+function stations(kit, world, live, view) {
   const {width,height,x,z,scale}=view;
   const labels=[];
-  const ppm=scale/world.meters, size=clamp(66*ppm,8,106);
+  const ppm=scale/world.meters, size=clamp(36*ppm,8,76);
   const towerIds=new Set(live.towers.map(row=>row[0]));
   kit.start();
   for(const [id,name,sx,sz,yaw,degree] of world.stations) {
@@ -131,6 +131,10 @@ function overlay(ctx, labels, view, district, badges) {
   ctx.font='bold 11px sans-serif';ctx.textAlign='right';ctx.fillStyle=css(district.accent);
   ctx.shadowColor='#051116';ctx.shadowBlur=4;
   if(width>303)ctx.fillText(district.title,width-12,29);
+  const status={loading:'도시 상세 불러오는 중',zoom:'확대하면 OSM 도시 상세 표시',
+    unavailable:'도시 상세 사용 불가',outside:'도시 데이터 범위 밖'}[district.status];
+  if(status){ctx.font='10px sans-serif';ctx.fillText(status,width-12,45);}
+
   ctx.font='10px sans-serif';ctx.fillStyle='#f2f7f8';ctx.textAlign='center';
   ctx.fillText('© OpenStreetMap contributors',width/2,height-10);
   ctx.shadowBlur=0;
@@ -149,11 +153,12 @@ export async function createCity(host,world,fail) {
   }
   const lost=()=>fail(Error('WebGL context lost'));
   canvas.addEventListener('webglcontextlost',lost);
-  const district=makeDistrict(world);
+  const district=makeDistrict(world,()=>{dirty=true;});
+  district.status='loading';
   district.meters=world.meters;
   const rails=new Kit().init(16000)
     .add('subway',4600,new T.BoxGeometry(),new T.MeshLambertMaterial({
-      transparent:true, opacity:.67,depthWrite:false}));
+      transparent:true, opacity:.38,depthWrite:false}));
   const stops=new Kit().init(3000), actors=new Kit().init(3200);
   const colors = new Map();
   for(const [name] of world.routes)if(!colors.has(name))colors.set(name,swatches[colors.size%swatches.length]);
@@ -177,7 +182,7 @@ export async function createCity(host,world,fail) {
     const width=host.clientWidth,height=host.clientHeight;
     if(!width||!height)return;
     if(view.width!==width||view.height!==height){
-      const ratio=Math.min(window.devicePixelRatio||1,1.75);
+      const ratio=Math.min(window.devicePixelRatio||1,1.5);
       renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);
       hud.width=Math.round(width*ratio);hud.height=Math.round(height*ratio);
       ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -194,18 +199,18 @@ export async function createCity(host,world,fail) {
     if(!dirty&&key===stationKey&&lastPaint===time)return;
     lastDraw=now;lastPaint=time;
     if(dirty) {
-      district.update(view);
+      district.status=district.update(view);
       railway(rails,world,view,colors);
     }
     if(dirty||stationKey!==key){
-      labels=stations(stops,world,current,view,district.accent);
+      labels=stations(stops,world,current,view);
       stationKey=key;
     }
     dirty=false;
     const badges=[];
     const point=(a,b)=>[(a-x)*scale,(b-z)*scale];
     const onScreen=(a,b)=>Math.abs(a)<width/2+130&&Math.abs(b)<height/2+180;
-    const towerSize=clamp(61*ppm,16,92);
+    const towerSize=clamp(45*ppm,18,76);
     const pulses=new Map(current.shots.map(([station,,progress])=>[station,1-progress]));
     actors.start();
     for(const [station,name,hp,level] of current.towers){
@@ -219,7 +224,7 @@ export async function createCity(host,world,fail) {
       const old=previousPositions.get(id);
       const u=old&&contact<0&&old[5]<0?fraction:1;
       let [a,b]=point((old?.[2]??ux)*(1-u)+ux*u,(old?.[3]??uz)*(1-u)+uz*u);
-      const size=clamp(38*ppm,8,62)*(kind===2?1.58:1);
+      const size=clamp(30*ppm,11,59)*(kind===2?1.58:1);
       if(contact>=0){
         const dist=.59*towerSize+.29*size+Math.floor(lane/3)*size*.57;
         const side=[0,-1,1][lane%3]*size*.44;
@@ -237,7 +242,10 @@ export async function createCity(host,world,fail) {
     }
     actors.end();
     renderer.clear();
-    for(const k of [district.kit,rails,stops,actors]){
+    renderer.render(district.scene,eye);
+    // Gameplay objects remain readable, even where a game rail chord runs
+    // through a real OSM building and when a tower is behind an apartment.
+    for(const k of [rails,stops,actors]){
       renderer.clearDepth();renderer.render(k.scene,eye);
     }
     overlay(ctx,labels,view,district,badges);
@@ -258,7 +266,8 @@ export async function createCity(host,world,fail) {
     dispose(){
       disposed=true;cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost',lost);
-      for(const k of [district.kit,rails,stops,actors])k.dispose();
+      district.dispose();
+      for(const k of [rails,stops,actors])k.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();hud.remove();
