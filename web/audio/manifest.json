@@ -1,0 +1,82 @@
+{
+  "score": {
+    "gwangju": {
+      "file": "gwangju.mp3",
+      "title": "무등, 마지막 새벽",
+      "bpm": 76,
+      "beats": 4,
+      "samples": 1671552,
+      "rate": 44100
+    },
+    "daejeon": {
+      "file": "daejeon.mp3",
+      "title": "엑스포 제어선",
+      "bpm": 102,
+      "beats": 4,
+      "samples": 1245312,
+      "rate": 44100
+    },
+    "busan-city": {
+      "file": "busan-city.mp3",
+      "title": "광안 방벽",
+      "bpm": 110,
+      "beats": 4,
+      "samples": 1154304,
+      "rate": 44100
+    },
+    "daegu": {
+      "file": "daegu.mp3",
+      "title": "달구벌 철제 터널",
+      "bpm": 89,
+      "beats": 4,
+      "samples": 1427328,
+      "rate": 44100
+    },
+    "incheon": {
+      "file": "incheon.mp3",
+      "title": "송도 수로의 안개",
+      "bpm": 72,
+      "beats": 3,
+      "samples": 1322496,
+      "rate": 44100
+    },
+    "seoul-city": {
+      "file": "seoul-city.mp3",
+      "title": "남산 아래, 환승",
+      "bpm": 116,
+      "beats": 4,
+      "samples": 1094400,
+      "rate": 44100
+    },
+    "busan": {
+      "file": "busan.mp3",
+      "title": "김해 야적장",
+      "bpm": 84,
+      "beats": 4,
+      "samples": 1511424,
+      "rate": 44100
+    },
+    "capital": {
+      "file": "capital.mp3",
+      "title": "마지막 광역 배차",
+      "bpm": 94,
+      "beats": 5,
+      "samples": 1688832,
+      "rate": 44100
+    }
+  },
+  "fx": {
+    "dispatch": "fx-dispatch.mp3",
+    "build": "fx-build.mp3",
+    "upgrade": "fx-upgrade.mp3",
+    "unlock": "fx-unlock.mp3",
+    "hit": "fx-hit.mp3",
+    "breach": "fx-breach.mp3",
+    "tower-lost": "fx-tower-lost.mp3",
+    "boss-arrival": "fx-boss-arrival.mp3",
+    "boss-down": "fx-boss-down.mp3",
+    "reward": "fx-reward.mp3",
+    "clear": "fx-clear.mp3",
+    "failed": "fx-failed.mp3"
+  }
+}

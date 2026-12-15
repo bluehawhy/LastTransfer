@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:async';
 
+import 'audio/game_sound.dart';
 import 'progression.dart';
 import 'stage_network.dart';
 import 'scene3d/host.dart';
@@ -290,9 +291,10 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                           level == 10
                                       ? null
                                       : () => setState(() {
-                                          level == null
+                                          final changed = level == null
                                               ? widget.progress.unlock(name)
                                               : widget.progress.upgrade(name);
+                                          if (changed) playMenuSound(level == null ? 'unlock' : 'upgrade');
                                         }),
                                   child: Text(
                                     level == 10
@@ -324,6 +326,24 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  SoundPreferences _sound = SoundPreferences.load();
+
+  void _changeSound({bool? enabled, double? music, double? effects}) {
+    setState(() => _sound = _sound.update(
+      enabled: enabled, music: music, effects: effects,
+    ));
+  }
+
+  Widget _volume(String title, double value, ValueChanged<double> change, {bool preview = false}) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('$title · ${(value * 100).round()}%'),
+        Slider(
+          value: value, divisions: 20, label: '${(value * 100).round()}%',
+          onChanged: _sound.enabled ? change : null,
+          onChangeEnd: _sound.enabled && preview ? (_) => playMenuSound('reward') : null,
+        ),
+      ]);
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('설정')),
@@ -340,12 +360,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Eyebrow('게임 설정'),
                 const SizedBox(height: 18),
                 GamePanel(
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('사운드'),
-                    subtitle: const Text('사운드 추가 예정'),
-                    value: widget.progress.sound,
-                    onChanged: null,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('사운드'),
+                        subtitle: Text(audioAvailable
+                            ? '배경음과 효과음을 재생합니다.'
+                            : '이 버전의 사운드는 웹에서 지원합니다.'),
+                        value: audioAvailable && _sound.enabled,
+                        onChanged: audioAvailable ? (enabled) => _changeSound(enabled: enabled) : null,
+                      ),
+                      if (audioAvailable) ...[
+                        _volume('배경음', _sound.music, (value) => _changeSound(music: value)),
+                        _volume('효과음', _sound.effects, (value) => _changeSound(effects: value), preview: true),
+                      ],
+                    ],
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -389,8 +420,22 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   late final int operationStage = widget.stage ?? widget.progress.stage;
-  bool paused = false;
-  bool stationDialogOpen = false;
+  bool _paused = false;
+  bool _stationDialogOpen = false;
+  OperationSound? _sound;
+
+  bool get paused => _paused;
+  set paused(bool value) {
+    _paused = value;
+    _syncSound();
+  }
+  bool get stationDialogOpen => _stationDialogOpen;
+  set stationDialogOpen(bool value) {
+    _stationDialogOpen = value;
+    _syncSound();
+  }
+  void _syncSound() => _sound?.sync(paused: paused || stationDialogOpen);
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed && mounted) {
@@ -525,6 +570,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       math.max(0, b.lives),
     );
     widget.progress.finish(report!);
+    _sound?.finish(report!.won);
     ticker?.cancel();
     watch.stop();
   }
@@ -629,6 +675,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           if (mounted) unawaited(_showBattleGuide(firstRun: true));
         });
       }
+      _sound = OperationSound(stageMapKey(operationStage));
+      _syncSound();
       ticker = Timer.periodic(const Duration(milliseconds: 100), (_) {
         if (!mounted || battle == null) return;
         final now = watch.elapsedMilliseconds;
@@ -636,7 +684,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         lastTick = now;
         var openReward = false;
         setState(() {
-          if (!paused && !stationDialogOpen) battle!.update(dt);
+          if (!paused && !stationDialogOpen) {
+            final b = battle!;
+            final before = audioAvailable ? AudioBattleFrame.of(b) : null;
+            b.update(dt);
+            if (before != null) _sound?.observe(before, b);
+          }
           if (battle!.status == 'playing' &&
               battle!.pendingBossRewards > 0 &&
               !rewardDialogOpen) {
@@ -664,6 +717,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _sound?.dispose();
+    _sound = null;
     ticker?.cancel();
     watch.stop();
     game?.disposeMap();
@@ -1034,7 +1089,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     );
     if (!mounted) return;
     setState(() {
-      if (reward != null) b.claimBossReward(reward);
+      if (reward != null) {
+        b.claimBossReward(reward);
+        if (b.status == 'playing') _sound?.play('reward');
+      }
       _finishIfNeeded();
       rewardDialogOpen = false;
       paused = false;
@@ -1353,6 +1411,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                     ? () {
                         final placed = b.place(selected, tower);
                         if (placed) {
+                          _sound?.play('build');
                           setState(() {});
                           Navigator.of(context).pop();
                         }
@@ -1731,6 +1790,18 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                                   green: true,
                                                 ),
                                                 const SizedBox(height: 10),
+                                                if (audioAvailable) ...[
+                                                  _action(
+                                                    '사운드 설정',
+                                                    const Icon(Icons.volume_up_outlined),
+                                                    () => Navigator.of(context).push(
+                                                      MaterialPageRoute<void>(
+                                                        builder: (_) => SettingsScreen(progress: widget.progress),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 10),
+                                                ],
                                                 _action(
                                                   '작전 나가기',
                                                   const Icon(Icons.arrow_back),
