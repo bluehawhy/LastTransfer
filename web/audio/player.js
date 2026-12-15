@@ -14,7 +14,7 @@
   let prefs=defaults;
   try {prefs=validPrefs(JSON.parse(localStorage.getItem(prefsKey)));} catch (_) {}
   let context, bg, fx, compressor, manifest;
-  let operation=null, theme=null, revision=0, generation=0, pending=null;
+  let operation=null, theme=null, lastTheme=null, revision=0, generation=0, pending=null;
   let paused=true, hidden=document.hidden, cueSequence=0, nowPlaying, position=0, releaseAt=0;
   let lastHit=-Infinity, lastBossDown=-Infinity, importantUntil=-Infinity, ending=false, primed=null;
   const activeCues=new Set(), clips=new Map();
@@ -67,10 +67,10 @@
   async function clip(name, music=false){
     const index=await catalog();
     const spec=music?index.score[name]:{file:index.fx[name]};
-    if(!spec?.file)throw Error('Unknown score or cue');
+    if(!spec?.file||(music&&name!==theme))throw Error('Inactive score or unknown cue');
     if(!clips.has(spec.file)){
       const res=asset(spec.file).then(r=>r.arrayBuffer()).then(data=>context.decodeAudioData(data))
-        .catch(err=>{clips.delete(spec.file);throw err;});
+        .catch(err=>{if(clips.get(spec.file)===res)clips.delete(spec.file);throw err;});
       clips.set(spec.file,res);
     }
     return {spec,buffer:await clips.get(spec.file)};
@@ -227,6 +227,10 @@
       if(id===operation)return;
       generation++;queued=null;stopMusic(false);stopCues();pending=null;position=0;
       operation=id;theme=themes.has(region)?region:null;
+      // AudioBuffers hold decoded PCM, not the small MP3 bytes. Retain the
+      // most recent theme for retries, not all eight as the campaign advances.
+      if(lastTheme!==null && lastTheme!==theme)clips.delete(lastTheme+'.mp3');
+      lastTheme=theme;
       paused=true;ending=false;
       lastHit=lastBossDown=importantUntil=-Infinity;
       warm(id);
