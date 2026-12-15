@@ -1,0 +1,130 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:ui';
+
+import '../battle.dart';
+import '../daegu_map_geometry.dart';
+
+/// Read-only projection of the active game, not a second simulation.
+/// Coordinates are the same map units as stationAt and the Flame painter.
+class SceneModel {
+  SceneModel(this.region, this.geometry, this.battle);
+
+  final String region;
+  final DaeguMapGeometry geometry;
+  final Battle battle;
+  final _ids = Expando<int>();
+  int _nextId = 0;
+  int _id(Zombie z) => _ids[z] ??= ++_nextId;
+
+  late final String world = jsonEncode({
+    'region': region,
+    'meters': geometry.metersPerUnit,
+    'width': DaeguMapGeometry.mapWidth,
+    'height': DaeguMapGeometry.mapHeight,
+    'target': battle.targetStationId,
+    'origins': battle.origins,
+    'stations': [
+      for (final s in geometry.stationPoints.entries)
+        [
+          s.key,
+          battle.stationLabel(s.key),
+          s.value.dx,
+          s.value.dy,
+          geometry.stationBearings[s.key] ?? 0,
+          battle.graph[s.key]!.length,
+        ],
+    ],
+    'routes': [
+      for (final line in geometry.routePaths.entries)
+        for (final type in line.value.entries)
+          for (final section in type.value.computeMetrics())
+            if (section.length > 0) [line.key, type.key, _points(section)],
+    ],
+  });
+
+  // Non-Daegu edges are straight; retain bends in the existing OSM paths.
+  List<double> _points(PathMetric metric) {
+    final steps = geometry.hasTileAtlas ? (metric.length / .6).ceil() : 1;
+    final points = <double>[];
+    for (var i = 0; i <= steps; i++) {
+      final p = metric.getTangentForOffset(metric.length * i / steps)!.position;
+      points
+        ..add(p.dx)
+        ..add(p.dy);
+    }
+    return points;
+  }
+
+  ({Offset position, double yaw}) pose(Zombie z) {
+    if (z.path.length < 2) {
+      return (position: geometry.stationPoints[z.path.first]!, yaw: 0);
+    }
+    final attack = z.attackingTower != null;
+    final edge = (z.edge - (attack && z.edge > 0 ? 1 : 0)).clamp(
+      0,
+      z.path.length - 2,
+    );
+    final from = z.path[edge], to = z.path[edge + 1];
+    final distance = battle.distance(from, to);
+    final end = z.edge >= z.path.length - 1 || (attack && z.edge > 0);
+    final t = end
+        ? 1.0
+        : distance == 0
+        ? 0.0
+        : (z.progress / distance).clamp(0.0, 1.0).toDouble();
+    final delta =
+        geometry.pointAlongConnection(from, to, t + .015) -
+        geometry.pointAlongConnection(from, to, t - .015);
+    return (
+      position: attack
+          ? geometry.stationPoints[z.attackingTower!]!
+          : geometry.pointAlongConnection(from, to, t),
+      yaw: math.atan2(delta.dx, delta.dy),
+    );
+  }
+
+  String frame(String selected, {required bool paused}) {
+    final units = <List<Object>>[];
+    final attackers = <String, int>{};
+    for (final z in battle.zombies) {
+      if (z.hp <= 0 || battle.isHidden(z)) continue;
+      final p = pose(z);
+      final station = z.attackingTower;
+      final lane = station == null
+          ? 0
+          : attackers.update(station, (n) => n + 1, ifAbsent: () => 0);
+      units.add([
+        _id(z),
+        z.kind.index,
+        p.position.dx,
+        p.position.dy,
+        p.yaw,
+        station == null ? -1.0 : z.towerAttackTimer,
+        z.hp / z.maxHp,
+        lane,
+      ]);
+    }
+    return jsonEncode({
+      'clock': battle.elapsed,
+      'paused': paused,
+      'selected': selected,
+      'units': units,
+      'towers': [
+        for (final t in battle.placements.entries)
+          [
+            t.key,
+            t.value,
+            (battle.towerHealth[t.key] ?? Battle.towerMaxHealth) /
+                Battle.towerMaxHealth,
+            battle.towerLevels[t.value] ?? 1,
+          ],
+      ],
+      'shots': [
+        for (final s in battle.shots)
+          if (!battle.isHidden(s.target))
+            [s.station, _id(s.target), s.progress],
+      ],
+    });
+  }
+}

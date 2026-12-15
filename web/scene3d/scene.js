@@ -1,0 +1,267 @@
+import * as T from './vendor/three.module.min.js';
+import {Kit, clamp} from './shapes.js';
+import {makeDistrict} from './districts.js';
+import {motionKernel, tower, zombie} from './actors.js';
+
+const swatches = [0x79aee4,0x8ad588,0xf19854,0x89cddd,0xbd97ea,0xc9c178,0xf39497];
+const css = value => '#'+value.toString(16).padStart(6,'0');
+
+function railway(kit, world, view, colors) {
+  kit.start();
+  const {x,z,scale,width,height}=view;
+  const halfW=width/2+60, halfH=height/2+60;
+  const bed=clamp(scale/world.meters*27,2,58);
+  for (const [line, track, points] of world.routes) {
+    const tunnel=track==='underground', raised=track==='elevated';
+    const color=colors.get(line);
+    const top=raised?bed*.26:1;
+    let ax=(points[0]-x)*scale, az=(points[1]-z)*scale;
+    for(let i=2;i<points.length;i+=2) {
+      const bx=(points[i]-x)*scale, bz=(points[i+1]-z)*scale;
+      const dx=bx-ax, dz=bz-az, len=Math.hypot(dx,dz);
+      if(len<3 && i<points.length-2)continue;
+      if (Math.min(ax,bx)<halfW && Math.max(ax,bx)>-halfW &&
+          Math.min(az,bz)<halfH && Math.max(az,bz)>-halfH && len>.0001){
+        const yaw=Math.atan2(dx,dz), mx=(ax+bx)/2, mz=(az+bz)/2;
+        kit.shape(tunnel?'subway':'box',tunnel?0x132932:0x373d3e,mx,top, mz,bed,1.7,len+.6,yaw);
+        if(bed>7) {
+          for (const side of [-1,1]) {
+            kit.shape('box',0xa9b3ac,mx+side*.21*bed*dz/len,top+1.5,
+              mz-side*.21*bed*dx/len,bed*.059,1,len+.5,yaw);
+          }
+          const count=Math.min(Math.ceil(len/(bed*.39)),72);
+          for(let j=0;j<count;j++) {
+            const u=(j+.5)/count;
+            const rx=ax+u*dx, rz=az+u*dz;
+            if(Math.abs(rx)>halfW||Math.abs(rz)>halfH)continue;
+            kit.shape('box',0x786455,rx,top+.8,rz,.76*bed,.48,.085*bed,yaw);
+            if(raised && j%5===0)
+              kit.shape('box',0x7a7870,rx,top*.5,rz,.9*bed,top,.12*bed,yaw);
+          }
+        }
+        if (bed<5)kit.shape('light',color,mx,top+1.2,mz,1.1,.25,len+.33,yaw);
+        else for(const side of [-1,1]) {
+          kit.shape('light',color,mx+side*.444*bed*dz/len,top+.98,
+            mz-side*.444*bed*dx/len,Math.max(.62,.045*bed),.4,len+.2,yaw);
+        }
+      }
+      ax=bx;az=bz;
+    }
+  }
+  kit.end();
+}
+
+function stations(kit, world, live, view, accent) {
+  const {width,height,x,z,scale}=view;
+  const labels=[];
+  const ppm=scale/world.meters, size=clamp(66*ppm,8,106);
+  const towerIds=new Set(live.towers.map(row=>row[0]));
+  kit.start();
+  for(const [id,name,sx,sz,yaw,degree] of world.stations) {
+    const px=(sx-x)*scale, pz=(sz-z)*scale;
+    if(Math.abs(px)>width/2+90||Math.abs(pz)>height/2+110)continue;
+    const target=id===world.target, selected=id===live.selected, built=towerIds.has(id);
+    const origin=world.origins.includes(id);
+    const hot=selected||target||origin||built;
+    const glow=target?0xffc66a:origin?0xff7759:built?0x9bffb6:0xc7e5de;
+    const h=size*(hot?1.15:1);
+    const w=hot?Math.max(15,h):h;
+    if (hot || size>10) {
+      kit.shape('ring',selected?0xffefb5:glow,px,1,pz,w*1.26,w*1.26,w*1.26,0,Math.PI/2);
+    }
+    if (size<11&&!built) {
+      kit.shape('light',glow,px,2,pz,hot?7:3,1,hot?7:3,Math.PI/4);
+    } else if(!built) {
+      kit.shape('box',0x555f61,px,w*.042,pz,w,w*.085,w*.58,yaw);
+      kit.shape('box',0x172b31,px,w*.164,pz,w*.73,w*.26,w*.41,yaw);
+      kit.shape('box',0xb8bdb3,px,w*.305,pz,w*.94,w*.065,w*.57,yaw);
+      kit.shape('light',glow,px,w*.254,pz,w*.875,w*.035,w*.537,yaw);
+      for(let a=-1;a<=1;a++) {
+        kit.shape('box',0x718285,px+Math.cos(yaw)*a*w*.29,w*.355,
+          pz-Math.sin(yaw)*a*w*.29,w*.12,w*.038,w*.38,yaw);
+      }
+    }
+    labels.push({id,name,px,pz,origin,target,selected,built,glow,degree,
+      rank:selected?6:target?5:built?4:origin?3:degree>2?2:1,
+      lift:built?Math.max(w*.86,32):w*.46});
+  }
+  kit.end();
+  return labels.sort((a,b)=>b.rank-a.rank);
+}
+
+function overlay(ctx, labels, view, district, badges) {
+  const {width,height}=view;
+  ctx.clearRect(0,0,width,height);
+  const fade=ctx.createRadialGradient(width*.49,height*.47,width*.11,width*.51,height*.46,
+    Math.hypot(width,height)*.63);
+  fade.addColorStop(0,'#08121b00');fade.addColorStop(1,'#0412199d');
+  ctx.fillStyle=fade;ctx.fillRect(0,0,width,height);
+  const forbidden=[[0,0,195,53],[0,height-55,65,height],[width-130,height-57,width,height]];
+  ctx.textBaseline='middle';ctx.textAlign='center';
+  const ppm=view.scale/district.meters;
+  const taken=[];
+  function pill(x,y,label,fg,bg,bold=false) {
+    ctx.font=(bold?'bold 12px':'11px')+' sans-serif';
+    const w=ctx.measureText(label).width+14;
+    const left=clamp(x-w/2,1,width-w-1);
+    const box=[left,y-11,left+w,y+11];
+    for(const [l,t,r,b] of [...forbidden,...taken])
+      if(left+w>l&&left<r&&y-11<b&&y+11>t)return false;
+    ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(left,y-10,w,20,5);ctx.fill();
+    ctx.fillStyle=fg;ctx.fillText(label,left+w/2,y+.2);
+    taken.push(box);
+    return true;
+  }
+  for(const {px,pz,name,rank,origin,target,built,lift,glow} of labels){
+    const x=px+width/2,y=pz+height/2;
+    if(x<0||x>width||y<0||y>height)continue;
+    if(rank<3&&ppm<.034&&taken.length>12)continue;
+    const label=(target?'◆ ':origin?'▼ ':'')+name;
+    const bg=target?'#ffe1a6':built?'#123d35f5':'#0b171eea';
+    const color=target?'#1b2528':css(glow);
+    const ly=y-lift-12;
+    if(ly<15||!pill(x,ly,label,color,bg,rank>=3)){
+      if(rank>=3 && y+40<height)pill(x,y+24,label,color,bg,true);
+    }
+  }
+  for (const [x,y,f,w,color] of badges) {
+    ctx.fillStyle='#10191a';ctx.fillRect(x+width/2-w/2-1,y+height/2-1,w+2,5);
+    ctx.fillStyle=css(color);ctx.fillRect(x+width/2-w/2,y+height/2,f*w,3);
+  }
+  ctx.font='bold 11px sans-serif';ctx.textAlign='right';ctx.fillStyle=css(district.accent);
+  ctx.shadowColor='#051116';ctx.shadowBlur=4;
+  if(width>303)ctx.fillText(district.title,width-12,29);
+  ctx.font='10px sans-serif';ctx.fillStyle='#f2f7f8';ctx.textAlign='center';
+  ctx.fillText('© OpenStreetMap contributors',width/2,height-10);
+  ctx.shadowBlur=0;
+}
+
+export async function createCity(host,world,fail) {
+  const sample=await motionKernel();
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+  renderer.autoClear=false;
+  renderer.setClearColor(0x213035);
+  const canvas=renderer.domElement, hud=document.createElement('canvas');
+  const ctx=hud.getContext('2d');
+  for(const layer of [canvas,hud]) {
+    layer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    host.append(layer);
+  }
+  const lost=()=>fail(Error('WebGL context lost'));
+  canvas.addEventListener('webglcontextlost',lost);
+  const district=makeDistrict(world);
+  district.meters=world.meters;
+  const rails=new Kit().init(16000)
+    .add('subway',4600,new T.BoxGeometry(),new T.MeshLambertMaterial({
+      transparent:true, opacity:.67,depthWrite:false}));
+  const stops=new Kit().init(3000), actors=new Kit().init(3200);
+  const colors = new Map();
+  for(const [name] of world.routes)if(!colors.has(name))colors.set(name,swatches[colors.size%swatches.length]);
+  const byId=new Map(world.stations.map(s=>[s[0],s]));
+  const eye=new T.OrthographicCamera(-1,1,1,-1,.1,20000);
+  // Shear only height in screen space: ground points remain pixel-identical
+  // to Flutter hit testing even while zooming, panning or following a unit.
+  const tilt=.71;
+  eye.position.set(0,8000*Math.cos(tilt),8000*Math.sin(tilt));
+  eye.lookAt(0,0,0);
+  const view={x:0,z:0,scale:0,width:0,height:0};
+  let prev, current, previousPositions=new Map(), received=0;
+  let dirty=true, stationKey='', labels=[], raf, ready, disposed=false, lastDraw=-Infinity;
+  let lastPaint=-Infinity;
+
+  function draw(now) {
+    if(disposed)return;
+    raf=requestAnimationFrame(loop);
+    if(!current||view.scale<=0||document.hidden)return;
+    if(now-lastDraw<30)return;
+    const width=host.clientWidth,height=host.clientHeight;
+    if(!width||!height)return;
+    if(view.width!==width||view.height!==height){
+      const ratio=Math.min(window.devicePixelRatio||1,1.75);
+      renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);
+      hud.width=Math.round(width*ratio);hud.height=Math.round(height*ratio);
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      Object.assign(view,{width,height});dirty=true;
+      eye.left=-width*.5;eye.right=width*.5;
+      eye.top=height*.5*Math.cos(tilt);eye.bottom=-eye.top;
+      eye.updateProjectionMatrix();
+    }
+    const {x,z,scale}=view;
+    const ppm=scale/world.meters;
+    const fraction=current.paused||!prev?1:clamp((now-received)/100,0,1);
+    const time=prev?prev.clock+(current.clock-prev.clock)*fraction:current.clock;
+    const key=current.selected+JSON.stringify(current.towers);
+    if(!dirty&&key===stationKey&&lastPaint===time)return;
+    lastDraw=now;lastPaint=time;
+    if(dirty) {
+      district.update(view);
+      railway(rails,world,view,colors);
+    }
+    if(dirty||stationKey!==key){
+      labels=stations(stops,world,current,view,district.accent);
+      stationKey=key;
+    }
+    dirty=false;
+    const badges=[];
+    const point=(a,b)=>[(a-x)*scale,(b-z)*scale];
+    const onScreen=(a,b)=>Math.abs(a)<width/2+130&&Math.abs(b)<height/2+180;
+    const towerSize=clamp(61*ppm,16,92);
+    const pulses=new Map(current.shots.map(([station,,progress])=>[station,1-progress]));
+    actors.start();
+    for(const [station,name,hp,level] of current.towers){
+      const s=byId.get(station), [a,b]=point(s[2],s[3]);
+      if(!onScreen(a,b))continue;
+      tower(actors,a,b,towerSize,name,time,level,hp,pulses.get(station)||0);
+      if(hp<1)badges.push([a,b+towerSize*.68,hp,33,hp<.3?0xef6139:0x9ae998]);
+    }
+    for(const unit of current.units){
+      const [id,kind,ux,uz,yaw,contact,hp,lane]=unit;
+      const old=previousPositions.get(id);
+      const u=old&&contact<0&&old[5]<0?fraction:1;
+      let [a,b]=point((old?.[2]??ux)*(1-u)+ux*u,(old?.[3]??uz)*(1-u)+uz*u);
+      const size=clamp(38*ppm,8,62)*(kind===2?1.58:1);
+      if(contact>=0){
+        const dist=.59*towerSize+.29*size+Math.floor(lane/3)*size*.57;
+        const side=[0,-1,1][lane%3]*size*.44;
+        a+=Math.cos(yaw)*side-Math.sin(yaw)*dist;
+        b-=Math.sin(yaw)*side+Math.cos(yaw)*dist;
+      }
+      if(!onScreen(a,b))continue;
+      if(size<10){
+        actors.shape('light',0xff6b4c,a,4,b,5,6,5,.7);
+      } else {
+        const pose=sample(time,id,kind,contact,hp);
+        zombie(actors,a,b,yaw,size,kind,id,pose);
+      }
+      if(hp<1||kind===2)badges.push([a,b+size*.28,hp,kind===2?44:21,0xf17949]);
+    }
+    actors.end();
+    renderer.clear();
+    for(const k of [district.kit,rails,stops,actors]){
+      renderer.clearDepth();renderer.render(k.scene,eye);
+    }
+    overlay(ctx,labels,view,district,badges);
+    if(ready){const done=ready;ready=null;done();}
+  }
+  function loop(now){try{draw(now);}catch(e){fail(e);}}
+  return {
+    start(onReady){ready=onReady;raf=requestAnimationFrame(loop);},
+    frame(next){
+      if(!current||current.clock!==next.clock||current.paused!==next.paused){
+        prev=current;
+        previousPositions=new Map((prev?.units||[]).map(u=>[u[0],u]));
+        received=performance.now();
+      }
+      current=next;
+    },
+    camera(x,z,scale){Object.assign(view,{x,z,scale});dirty=true;},
+    dispose(){
+      disposed=true;cancelAnimationFrame(raf);
+      canvas.removeEventListener('webglcontextlost',lost);
+      for(const k of [district.kit,rails,stops,actors])k.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();hud.remove();
+    },
+  };
+}

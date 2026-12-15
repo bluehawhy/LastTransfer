@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'progression.dart';
 import 'stage_network.dart';
+import 'scene3d/host.dart';
+import 'scene3d/model.dart';
 import 'daegu_map_geometry.dart';
 import 'daegu_tile_map.dart';
 import 'ui/game_style.dart';
@@ -414,6 +416,94 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   Map<String, String> get placements => battle!.placements;
   final transform = TransformationController();
   final mapViewportKey = GlobalKey();
+  SceneModel? _city;
+  Zombie? _tracking;
+  bool _cityReady = false;
+
+  void _toggleCity({bool failed = false}) {
+    final enable = !failed && _city == null;
+    setState(() {
+      _tracking = null;
+      _cityReady = false;
+      game!.showingCity = false;
+      _city = enable
+          ? SceneModel(stageMapKey(operationStage), mapGeometry!, battle!)
+          : null;
+    });
+    if (enable && transform.value.getMaxScaleOnAxis() <= 1.01) {
+      _focusStation(metersPerPixel: 3.4);
+    }
+    if (failed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('3D 지도를 표시할 수 없어 평면 지도를 유지합니다.')),
+      );
+    }
+  }
+
+  void _trackUnit() {
+    final b = battle!;
+    final visible = b.zombies.where((z) => z.hp > 0 && !b.isHidden(z));
+    setState(() {
+      _tracking = _tracking != null ? null :
+          visible.where((z) => z.boss).firstOrNull ?? visible.firstOrNull;
+    });
+    _follow();
+  }
+
+  void _follow() {
+    final z = _tracking;
+    if (_city == null || z == null) return;
+    if (!battle!.zombies.contains(z) || battle!.isHidden(z) || z.hp <= 0) {
+      _tracking = null;
+      return;
+    }
+    _focusStation(focus: _city!.pose(z).position);
+  }
+
+  Widget _viewTools(Battle b) => Positioned(
+    top: 8,
+    left: 8,
+    child: Row(children: [
+      _viewButton(
+        _city == null ? '3D' : '평면',
+        _city == null ? Icons.view_in_ar : Icons.map_outlined,
+        () => _toggleCity(),
+      ),
+      if (_cityReady) ...[
+        const SizedBox(width: 6),
+        _viewButton(
+          _tracking == null ? '감염체 추적' : '추적 해제',
+          Icons.gps_fixed,
+          _tracking != null || b.zombies.any((z) => z.hp > 0 && !b.isHidden(z))
+              ? _trackUnit : null,
+        ),
+      ],
+      if (_city != null && !_cityReady)
+        const Padding(
+          padding: EdgeInsets.all(8),
+          child: SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+    ]),
+  );
+
+  Widget _viewButton(String label, IconData icon, VoidCallback? action) =>
+      TextButton.icon(
+        onPressed: action,
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white54,
+          backgroundColor: const Color(0xe6101720),
+          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          minimumSize: const Size(48, 38),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        icon: Icon(icon, size: 16),
+        label: Text(label),
+      );
   DaeguGame? game;
 
   @override
@@ -556,6 +646,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           }
           _finishIfNeeded();
         });
+        if (!paused && !stationDialogOpen) _follow();
         if (openReward) _showBossRewardDialog();
       });
     } catch (e) {
@@ -630,14 +721,19 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _focusStation({bool keepZoom = false}) {
+  void _focusStation({
+    bool keepZoom = false,
+    Offset? focus,
+    double metersPerPixel = 1,
+  }) {
+    if (focus == null) _tracking = null;
     final layout = _mapLayout();
-    final point = mapGeometry?.stationPoints[selected];
+    final point = focus ?? mapGeometry?.stationPoints[selected];
     if (layout == null || point == null) return;
     if (layout.image.width <= 0) return;
     final scale = keepZoom
         ? transform.value.getMaxScaleOnAxis()
-        : math.max(1.0, mapGeometry!.widthMeters / layout.image.width);
+        : math.max(1.0, mapGeometry!.widthMeters / layout.image.width / metersPerPixel);
     if (keepZoom && scale <= 1) return;
     final scene = Offset(
       (layout.viewport.width - layout.image.width) / 2 +
@@ -711,7 +807,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         title: const Text('지도 출처'),
         content: SelectableText(
-          !mapGeometry!.hasTileAtlas
+          _city != null
+              ? '${network!['city']} · 3D 테마 지형은 실제 건물 지도가 아닙니다.\n'
+                    '${network!['station_and_connection_reference'] ?? ''}\n'
+                    '© OpenStreetMap contributors (ODbL)\n'
+                    'https://www.openstreetmap.org/copyright'
+              : !mapGeometry!.hasTileAtlas
               ? '${network!['city']} · 노선 및 역 정보\n'
                     '${network!['station_and_connection_reference']}\n\n'
                     '역 위치 © OpenStreetMap contributors (ODbL)\n'
@@ -942,6 +1043,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   void selectAt(Offset point, {required double hitRadius}) {
     final station = game?.stationAt(point, radius: hitRadius);
     if (station == null || paused || battle?.status != 'playing') return;
+    _tracking = null;
     setState(() => selected = station);
     showStationSheet();
   }
@@ -1489,8 +1591,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 width: 32,
                                 height: 32,
                               ),
-                              onPressed: () =>
-                                  transform.value = Matrix4.identity(),
+                              onPressed: () {
+                                _tracking = null;
+                                transform.value = Matrix4.identity();
+                              },
                               tooltip: '지도 위치 초기화',
                               icon: const Icon(
                                 Icons.center_focus_strong,
@@ -1508,6 +1612,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                               Positioned.fill(
                                 child: InteractiveViewer(
                                   transformationController: transform,
+                                  onInteractionStart: (_) => _tracking = null,
                                   minScale: 1,
                                   maxScale: math.max(
                                     256.0,
@@ -1555,6 +1660,21 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                   ),
                                 ),
                               ),
+                              if (_city != null)
+                                Positioned.fill(
+                                  child: CityView(
+                                    model: _city!,
+                                    transform: transform,
+                                    selected: selected,
+                                    paused: paused || stationDialogOpen,
+                                    onReady: () => setState(() {
+                                      _cityReady = true;
+                                      game!.showingCity = true;
+                                    }),
+                                    onFailure: () => _toggleCity(failed: true),
+                                  ),
+                                ),
+                              if (supportsCityView) _viewTools(b),
                               Positioned(
                                 right: 4,
                                 bottom: 24,
@@ -1670,6 +1790,7 @@ class DaeguGame extends FlameGame {
   final double Function() zoomScale;
   final Rect Function() visibleMapRect;
   final tileMap = DaeguTileMap();
+  bool showingCity = false;
   Battle battle;
   final Map<String, ui.Image> towerImages;
   final Map<String, ui.Image> zombieImages;
@@ -1984,6 +2105,7 @@ class DaeguGame extends FlameGame {
 
   @override
   void render(Canvas canvas) {
+    if (showingCity) return;
     super.render(canvas);
     canvas.save();
     canvas.scale(size.x / mapWidth, size.y / mapHeight);
