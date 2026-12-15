@@ -23,6 +23,39 @@ class BattlePause {
   }
 }
 
+enum BattleMapDisplay { flat, loading3d, city3d, unavailable3d }
+
+/// An unset preference defaults to 3D on the web. Failure is scoped to
+/// the current battle, never written over the player's preference.
+class BattleMapMode {
+  BattleMapMode({required bool supports3d, bool? saved3d})
+    : _display = supports3d && saved3d != false
+          ? BattleMapDisplay.loading3d
+          : BattleMapDisplay.flat;
+
+  BattleMapDisplay _display;
+  BattleMapDisplay get display => _display;
+  bool get wants3d => switch (_display) {
+    BattleMapDisplay.loading3d || BattleMapDisplay.city3d => true,
+    _ => false,
+  };
+
+  bool toggle() {
+    _display = wants3d ? BattleMapDisplay.flat : BattleMapDisplay.loading3d;
+    return wants3d;
+  }
+
+  void ready() {
+    if (_display == BattleMapDisplay.loading3d) {
+      _display = BattleMapDisplay.city3d;
+    }
+  }
+
+  void fail() {
+    if (wants3d) _display = BattleMapDisplay.unavailable3d;
+  }
+}
+
 /// Translates the common fit-contain plane without changing its world anchor.
 class BattleViewport {
   BattleViewport(this.viewport, this.map)

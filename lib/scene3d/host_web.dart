@@ -7,6 +7,36 @@ import '../daegu_map_geometry.dart';
 import 'host.dart';
 
 const enabled = true;
+const _mapViewKey = 'last-transfer.map-view.v1';
+
+@JS('window.localStorage')
+external _LocalStorage get _storage;
+
+extension type _LocalStorage(JSObject _) implements JSObject {
+  external JSString? getItem(JSString key);
+  external void setItem(JSString key, JSString value);
+}
+
+bool? readPreference() {
+  // Privacy modes may deny storage without making the 3D renderer unusable.
+  try {
+    return switch (_storage.getItem(_mapViewKey.toJS)?.toDart) {
+      '3d' => true,
+      '2d' => false,
+      _ => null,
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+void savePreference(bool use3d) {
+  try {
+    _storage.setItem(_mapViewKey.toJS, (use3d ? '3d' : '2d').toJS);
+  } catch (_) {
+    // A choice still applies immediately to the current battle.
+  }
+}
 
 @JS('LastTransfer3D.mount')
 external _Session _mount(

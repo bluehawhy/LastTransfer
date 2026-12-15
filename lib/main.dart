@@ -425,7 +425,10 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   late final int operationStage = widget.stage ?? widget.progress.stage;
   final _pause = BattlePause();
   BattleViewport? _laidOutMap;
-  Matrix4? _cameraBefore3d;
+  late final _mapMode = BattleMapMode(
+    supports3d: supportsCityView,
+    saved3d: readCityPreference(),
+  );
   bool _stationDialogOpen = false;
   OperationSound? _sound;
 
@@ -481,31 +484,77 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   final mapViewportKey = GlobalKey();
   SceneModel? _city;
   Zombie? _tracking;
-  bool _cityReady = false;
+  bool get _cityReady => _mapMode.display == BattleMapDisplay.city3d;
 
-  void _toggleCity({bool failed = false}) {
-    final enable = !failed && _city == null;
+  SceneModel _cityModel() =>
+      SceneModel(stageMapKey(operationStage), mapGeometry!, battle!);
+
+  void _toggleCity() {
     setState(() {
       _tracking = null;
-      _cityReady = false;
+      final use3d = _mapMode.toggle();
       game!.showingCity = false;
-      _city = enable
-          ? SceneModel(stageMapKey(operationStage), mapGeometry!, battle!)
-          : null;
+      _city = use3d ? _cityModel() : null;
+      saveCityPreference(use3d);
     });
-    if (enable) {
-      _cameraBefore3d = transform.value.clone();
-      if (transform.value.getMaxScaleOnAxis() <= 1.01) {
-        _focusStation(metersPerPixel: 2.4);
+    // Both renderers share the same station coordinates and camera. Changing
+    // view, even during a slow load, must not discard a user's pan or zoom.
+  }
+
+  void _cityStatus(SceneModel model, {required bool ready}) {
+    if (!mounted || !identical(_city, model)) return;
+    setState(() {
+      if (ready) {
+        _mapMode.ready();
+      } else {
+        _mapMode.fail();
+        _tracking = null;
+        _city = null;
       }
-    }
-    if (failed) {
-      if (_cameraBefore3d != null) transform.value = _cameraBefore3d!;
-      _cameraBefore3d = null;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('3D 지도를 표시할 수 없어 평면 지도를 유지합니다.')),
-      );
-    }
+      game!.showingCity = _cityReady;
+    });
+  }
+
+  Widget _cityLayer(SceneModel model) => Positioned.fill(
+    child: CityView(
+      key: ObjectKey(model),
+      model: model,
+      transform: transform,
+      selected: selected,
+      paused: _suspended,
+      onReady: () => _cityStatus(model, ready: true),
+      onFailure: () => _cityStatus(model, ready: false),
+    ),
+  );
+
+  Widget _mapViewStatus() {
+    final (label, details) = switch (_mapMode.display) {
+      BattleMapDisplay.flat => ('평면 지도', '3D 보기로 바꿀 수 있습니다.'),
+      BattleMapDisplay.loading3d => ('3D 로딩', '준비되는 동안 평면 지도를 표시합니다.'),
+      BattleMapDisplay.city3d => ('3D 지도', '역 주변을 확대하면 정밀 3D 전투가 보입니다.'),
+      BattleMapDisplay.unavailable3d => (
+        '3D 불가 · 평면',
+        '3D를 표시하지 못해 평면으로 전환했습니다. 지도에서 다시 시도할 수 있습니다.',
+      ),
+    };
+    return Tooltip(
+      message: details,
+      child: Semantics(
+        label: '현재 지도: $label',
+        liveRegion: true,
+        child: ExcludeSemantics(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: _mapMode.display == BattleMapDisplay.unavailable3d
+                  ? danger : mist,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _trackUnit() {
@@ -535,9 +584,13 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _viewButton('역 찾기', Icons.search, _suspended ? null : _findStation),
       if (supportsCityView) const SizedBox(width: 6),
       if (supportsCityView) _viewButton(
-        _city == null ? '3D' : '평면',
+        switch (_mapMode.display) {
+          BattleMapDisplay.flat => '3D 보기',
+          BattleMapDisplay.unavailable3d => '3D 재시도',
+          _ => '평면 보기',
+        },
         _city == null ? Icons.view_in_ar : Icons.map_outlined,
-        () => _toggleCity(),
+        _toggleCity,
       ),
       if (_cityReady) ...[
         const SizedBox(width: 6),
@@ -708,12 +761,21 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         mapGeometry = geometry;
         battle = currentBattle;
         game = owner;
+        if (_mapMode.wants3d) _city = _cityModel();
       });
       watch.start();
       if (!widget.progress.hasSeenBattleGuide) {
         paused = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) unawaited(_showBattleGuide(firstRun: true));
+        });
+      } else if (_mapMode.wants3d) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !identical(game, owner) ||
+              !_mapMode.wants3d || transform.value.getMaxScaleOnAxis() > 1.01) {
+            return;
+          }
+          _focusStation(metersPerPixel: 1.25);
         });
       }
       _sound = OperationSound(stageMapKey(operationStage));
@@ -786,8 +848,6 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     final next = BattleViewport(size, _mapSize);
     _laidOutMap = next;
     if (previous == null) return;
-    final fallback = _cameraBefore3d;
-    if (fallback != null) _cameraBefore3d = next.preserve(previous, fallback, _maxMapScale);
     if (transform.value.getMaxScaleOnAxis() <= 1.00001) return;
     final current = transform.value.clone();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1060,7 +1120,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       if (firstRun) _pause.startFromGuide(before);
     });
     _syncSound();
-    if (firstRun) _focusStation(metersPerPixel: 2.4);
+    if (firstRun) {
+      _focusStation(metersPerPixel: _mapMode.wants3d ? 1.25 : 2.4);
+    }
   }
 
   Widget _battleGuideStep(int number, String title, String description) => Row(
@@ -1725,6 +1787,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                             Expanded(
                               child: Text(
                                 '감염체 ${b.activeZombieCount}/${Battle.zombieLimit}  ·  타워 ${placements.length}/12',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 10,
                                   color:
@@ -1735,6 +1799,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                 ),
                               ),
                             ),
+                            if (supportsCityView) _mapViewStatus(),
                             TextButton(
                               onPressed: () => _focusStation(),
                               child: const Text('역 확대', style: TextStyle(fontSize: 11)),
@@ -1804,20 +1869,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                   ),
                                 ),
                               ),
-                              if (_city != null)
-                                Positioned.fill(
-                                  child: CityView(
-                                    model: _city!,
-                                    transform: transform,
-                                    selected: selected,
-                                    paused: _suspended,
-                                    onReady: () => setState(() {
-                                      _cityReady = true;
-                                      game!.showingCity = true;
-                                    }),
-                                    onFailure: () => _toggleCity(failed: true),
-                                  ),
-                                ),
+                              if (_city case final model?) _cityLayer(model),
                               _viewTools(b),
                               if (!_cityReady && game?.regionSurface != null)
                                 const Positioned(

@@ -6,6 +6,8 @@ import 'host_stub.dart'
     as platform;
 
 const supportsCityView = platform.enabled;
+bool? readCityPreference() => platform.readPreference();
+void saveCityPreference(bool use3d) => platform.savePreference(use3d);
 
 class CityView extends StatefulWidget {
   const CityView({

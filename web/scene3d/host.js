@@ -1,7 +1,7 @@
-// The 2D game loads no WebGL code, module graph or wasm until the user opts in.
+// Load the WebGL modules only for an active 3D battle view, not on the home screen.
 window.LastTransfer3D = {
   mount(host, world, ready, failed) {
-    host.style.cssText = 'width:100%;height:100%;pointer-events:none;overflow:hidden;position:relative';
+    host.style.cssText = 'width:100%;height:100%;pointer-events:none;overflow:hidden;position:relative;visibility:hidden';
     let closed = false, view, frame, camera;
     const timeout = setTimeout(() => fail(Error('3D startup timed out')), 15000);
     const dispose = () => {
@@ -26,7 +26,10 @@ window.LastTransfer3D = {
       if (frame) view.frame(frame);
       view.start(() => {
         clearTimeout(timeout);
-        if (!closed) ready();
+        if (!closed) {
+          host.style.visibility = 'visible';
+          ready();
+        }
       });
     }).catch(fail);
     return {

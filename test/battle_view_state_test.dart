@@ -38,4 +38,39 @@ void main() {
     pause.startFromGuide(pause.backgroundCount);
     expect(pause.suspended, isFalse);
   });
+
+  test('web starts in 3D without an explicit flat preference', () {
+    final map = BattleMapMode(supports3d: true);
+    expect(map.display, BattleMapDisplay.loading3d);
+    map.ready();
+    expect(map.display, BattleMapDisplay.city3d);
+    expect(map.wants3d, isTrue);
+    expect(BattleMapMode(supports3d: false).display, BattleMapDisplay.flat);
+    expect(
+      BattleMapMode(supports3d: true, saved3d: false).display,
+      BattleMapDisplay.flat,
+    );
+  });
+
+  test('unavailable 3D stays flat until the player retries', () {
+    final map = BattleMapMode(supports3d: true);
+    map.fail();
+    map.ready();
+    expect(map.display, BattleMapDisplay.unavailable3d);
+    expect(map.wants3d, isFalse);
+    expect(map.toggle(), isTrue);
+    expect(map.display, BattleMapDisplay.loading3d);
+    map.ready();
+    expect(map.display, BattleMapDisplay.city3d);
+    map.fail();
+    expect(map.display, BattleMapDisplay.unavailable3d);
+  });
+
+  test('flat chosen while 3D loads ignores subsequent load events', () {
+    final map = BattleMapMode(supports3d: true);
+    expect(map.toggle(), isFalse);
+    map.ready();
+    map.fail();
+    expect(map.display, BattleMapDisplay.flat);
+  });
 }
