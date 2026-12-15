@@ -1,4 +1,4 @@
-import {fieldTower} from './checkpoint-tower.js';
+import {drawTowerModel,towerArt} from './checkpoint-tower.js';
 
 export async function motionKernel() {
   const response = await fetch(new URL('./motion.wasm',import.meta.url));
@@ -106,107 +106,26 @@ export const lamps={
   '경비 초소':0xffc352,'산탄 포대':0xff7856,'전자기 교란기':0x77ddff,
   '신호 감시탑':0xa5ff95,'선로 차단기':0xffbc67,'관통 포대':0x90bbfa,'조명탄 발사대':0xff7990,
 };
-// In local +Z: the illuminated crown faces the last actual BattleShot.
-export const crowns={
-  '경비 초소':[1,.23], '산탄 포대':[.68,.27], '전자기 교란기':[.96,.04],
-  '신호 감시탑':[1.19,.1], '선로 차단기':[.51,.13],
-  '관통 포대':[.89,.44], '조명탄 발사대':[.87,.12],
-};
-export function tower(k, x,z,size, name,time,level,hp,pulse,heading=0,hurt=0) {
-  const light=hp<.28?ember:lamps[name];
-  const c=Math.cos(heading), s=Math.sin(heading);
+// Sockets are part of the art, not projectile physics.
+export const crowns=Object.fromEntries(Object.entries(towerArt).map(([key,art])=>[key,art.socket]));
+export function tower(k, x,z,size,name,time,level,hp,pulse,heading=0,hurt=0,stationHeading=0) {
+  const art=towerArt[name]??towerArt['조명탄 발사대'];
+  const light=hp<.28?ember:art.tint;
+  const c=Math.cos(heading),s=Math.sin(heading);
+  const fixed=name==='선로 차단기'?stationHeading:0, C=Math.cos(fixed),S=Math.sin(fixed);
   let crown=false;
-  const kick=.084*pulse*pulse, shake=.068*hurt*Math.sin(hurt*11);
+  const kick=.054*pulse*pulse,shake=.053*hurt*Math.sin(hurt*11);
   const p=(type,color,X,Y,Z,w,h,d,yaw=0,pitch=0,roll=0)=>{
     if(crown) {
       Z-=kick;
       X+=shake*Y;
-      Y-=.077*hurt;
+      Y-=.064*hurt;
       k.shape(type,color,x+(X*c+Z*s)*size,Y*size,z+(Z*c-X*s)*size,
         w*size,h*size,d*size,yaw+heading,pitch,roll-shake);
-    } else k.shape(type,color,x+X*size,Y*size,z+Z*size,w*size,h*size,d*size,yaw,pitch,roll);
+    } else k.shape(type,color,x+(X*C+Z*S)*size,Y*size,z+(Z*C-X*S)*size,
+      w*size,h*size,d*size,yaw+fixed,pitch,roll);
   };
-  const post=(X,Y,Z,w,h,d,color=steel)=>p('box',color,X,Y,Z,w,h,d);
-  if(size>115){
-    fieldTower(p,on=>{crown=on;},name,time,level,hp,light);
-  }else{
-  p('drum',ink,0,.04,0,1.14,.08,1.14);
-  p('drum',white,0,.09,0,1.02,.11,1.02);
-  p('ring',light,0,.15,0,1.01,1.01,1.01,0,Math.PI/2);
-  post(0,.23,0,.76,.2,.68);
-  for(const side of [-1,1])for(const back of [-1,1]) {
-    post(side*.33,.26,back*.29,.113,.36,.105,ink);
-    p('light',light,side*.33,.449,back*.29,.08,.035,.069);
-  }
-  for(let i=0;i<Math.min(level,5);i++)
-    p('light',light,(i-2)*.09,.24,.345,.055,.065,.018);
-  if(size>=31) {
-    for(const i of [-1,1]) {
-      post(i*.43,.192,0,.079,.124,.43,ink);
-      for(let j=-1;j<=1;j++)p('light',hurt>.5?ember:light,i*.43,.261,j*.122,.052,.02,.07);
-    }
-    p('drum',ink,0,.35,0,.617,.082,.617);
-  }
-  crown=true;
-  switch (name) {
-    case '경비 초소':
-      post(0,.46,0,.55,.31,.47,0x747d69);
-      post(0,.73,0,.67,.24,.57,ink);
-      for(let i=-1;i<=1;i++)p('light',light,.21*i,.76,.292,.164,.082,.016);
-      for(const i of [-1,1])post(.296*i,.6,.15,.04,.42,.085,white);
-      post(0,.886,0,.81,.087,.692,0x465750);
-      if(size>=31) {
-        post(0,.94,0,.712,.032,.587,0x354540);
-        for(const side of [-1,1]){
-          post(side*.35,.967,0,.038,.034,.58,white);
-          p('light',light,side*.27,.963,.16,.033,.026,.147);
-        }
-        for(let j=-1;j<=1;j++)post(.113,.973,-.155+.051*j,.237,.03,.025,ink);
-        p('drum',ink,0,.976,.213,.233,.085,.233);
-        p('drum',light,0,1.025,.213,.148,.032,.148);
-        p('light',0xffebc1,0,1.04,.213,.068,.029,.068);
-      }
-      post(-.215,1.043,-.1,.026,.35,.026);
-      p('light',ember,-.215,1.228,-.1,.059,.06,.059);
-      break;
-    case '산탄 포대':
-      p('drum',ink,0,.403,0,.74,.23,.74);
-      for(const i of [-1,1]){
-        p('box',0xa66046,.165*i,.60,0,.265,.258,.59,0,-.24);
-        p('light',light,.165*i,.68,.27,.175,.13,.048,0,-.24);
-      }
-      post(0,.735,-.123,.49,.09,.24);
-      break;
-    case '전자기 교란기':
-      p('drum',ink,0,.592,0,.355,.614,.355);
-      for(let i=0;i<4;i++)p('ring',light,0,.45+.127*i,0,.63,.63,.63,0,Math.PI/2);
-      p('round',0xc4f6ff,0,.959,0,.305,.305,.305);
-      p('ring',light,0,.95,0,.65,.65,.65,time,1.2);
-      break;
-    case '신호 감시탑':
-      for(const i of [-1,1])p('box',white,i*.158,.73,0,.064,.856,.079,0,0,i*.223);
-      p('drum',steel,0,1.1,0,.55,.088,.55);
-      p('drum',light,0,1.2,0,.56,.066,.56,0,1.05);
-      p('box',ink,0,1.18,0,.69,.037,.05);
-      break;
-    case '선로 차단기':
-      for(const side of [-1,1])post(.49*side,.417,0,.18,.67,.45);
-      post(0,.498,0,1.1,.27,.21,0xc69234);
-      for(let i=-2;i<=2;i++)p('box',ink,i*.173,.498,.114,.08,.273,.025,0,0,-.38);
-      break;
-    case '관통 포대':
-      p('drum',steel,0,.5,0,.676,.32,.676);
-      p('box',ink,0,.75,0,.42,.265,.98,0,-.38);
-      for(let i=-1;i<=1;i++)p('light',light,i*.095,.835,.01,.032,.081,.856,0,-.38);
-      break;
-    case '조명탄 발사대':
-      for (const i of [-1,1])for(const j of [-1,1]) {
-        p('drum',0x905356,i*.146,.598,j*.146,.239,.557,.239,0,.16);
-        p('drum',light,i*.146,.87,j*.146+.043,.182,.035,.182,0,.16);
-      }
-  }
-  crown=false;
-  }
+  drawTowerModel(p,on=>{crown=on;},name,light,size>=32);
   if(hurt>.1&&size<=115)p('ring',ember,0,.18,0,1.26-hurt*.2,1.26-hurt*.2,1,0,Math.PI/2);
   if(hp<.45&&size>115){
     for(let i=0;i<8;i++){
@@ -218,9 +137,9 @@ export function tower(k, x,z,size, name,time,level,hp,pulse,heading=0,hurt=0) {
     p('round',0x4c5254,-.23+t*.28,1+t*.7,0,.25*t,.35*t,.24*t);
   }
   if(pulse>0) {
-    const [height,radius]=crowns[name]??[.73,.24];
-    const offset=radius-kick;
-    return [x+(offset*s+shake*height*c)*size,(height-.077*hurt)*size,
-      z+(offset*c-shake*height*s)*size];
+    const [height,radius,lateral=0]=art.socket;
+    const offset=radius-kick,side=lateral+shake*height;
+    return [x+(offset*s+side*c)*size,(height-.064*hurt)*size,
+      z+(offset*c-side*s)*size];
   }
 }

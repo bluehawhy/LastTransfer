@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {FIELD_UNITS} from './combat.js';
 import {stationSet} from './station-set.js';
 import {clamp} from './shapes.js';
+import {weatherTowerSurface} from './checkpoint-tower.js';
 
 export function fieldLens(station,[orbit,lift,zoom],width,height){
   const aspect=width/height,v=clamp(1/aspect,.68,1.68),yaw=orbit-station[4]-.32;
@@ -56,11 +57,17 @@ export class StationView{
     this.scene.add(new T.HemisphereLight(0xcbe2ff,0x8b8981,1.67));
     this.steel=new T.MeshStandardMaterial({roughness:.83,metalness:.13});
     surfaces.apply(this.steel,'painted-metal',0xffffff,.085);
+    surfaces.apply(actors.batches.stone.material,'concrete',0xffffff,.145);
     this.steel.onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader
-        .replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=1.64;')
+        .replace('#include <map_fragment>',`#include <map_fragment>
+        #ifdef USE_MAP
+        vec3 wear=texture2D(map,vMapUv).rgb;
+        diffuseColor.rgb=diffuseColor.rgb*(.30/max(wear,vec3(.075)))+diffuseColor.rgb*.49;
+        #endif`)
         .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=.69+.17*roughnessFactor;');
     };
+    weatherTowerSurface(this.steel,'field-metal');
     if(actors.batches.glass)surfaces.fetch('sky',map=>{
       const m=actors.batches.glass.material;
       m.envMap=map;m.envMapIntensity=.36;m.needsUpdate=true;
@@ -69,10 +76,12 @@ export class StationView{
   enter(r){
     this.saved={tm:r.toneMapping,exposure:r.toneMappingExposure,shadow:r.shadowMap.enabled,
       type:r.shadowMap.type,lights:[],batches:[]};
-    for(const b of Object.values(this.actors.batches)){
-      if(!b.material.isMeshLambertMaterial)continue;
+    for(const [name,b] of Object.entries(this.actors.batches)){
+      const metal=b.material.isMeshLambertMaterial;
+      if(!metal&&name!=='stone'&&name!=='sandbag')continue;
       this.saved.batches.push([b,b.material,b.castShadow,b.receiveShadow]);
-      b.material=this.steel;b.castShadow=true;b.receiveShadow=false;
+      if(metal)b.material=this.steel;
+      b.castShadow=true;b.receiveShadow=false;
     }
     for(const l of this.actors.scene.children.filter(o=>o.isLight)){
       this.saved.lights.push([l,l.visible]);l.visible=false;

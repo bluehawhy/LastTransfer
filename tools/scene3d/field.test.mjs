@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import * as T from '../../web/scene3d/vendor/three.module.min.js';
 import {fieldFrame,fieldLens,StationView} from '../../web/scene3d/station-view.js';
-import {bevel} from '../../web/scene3d/checkpoint-tower.js';
+import {bevel,drawTowerModel,towerArt} from '../../web/scene3d/checkpoint-tower.js';
 import {tower,lamps} from '../../web/scene3d/actors.js';
 import {Combat,FIELD_UNITS} from '../../web/scene3d/combat.js';
 import {facadeTrim} from '../../web/scene3d/facades.js';
@@ -42,7 +42,7 @@ test('Field appearances reuse real battle snapshots and never show hidden enemie
   assert.ok(!calls.includes('spark'));
 });
 
-test('Thick multi-profile cabinets are exclusive to field mode',()=>{
+test('All seven sprite-derived models keep identical geometry at tactical and field scales',()=>{
   const g=bevel(); assert.ok(g.getAttribute('position').count<720);
   const render=(name,size)=>{
     const parts=[];
@@ -50,9 +50,40 @@ test('Thick multi-profile cabinets are exclusive to field mode',()=>{
   };
   const types=Object.keys(lamps),parts=types.map(name=>render(name,2.63*FIELD_UNITS));
   assert.equal(new Set(parts.map(x=>JSON.stringify(x))).size,7);
-  assert.ok(parts.every(x=>x.filter(([t])=>t==='chamfer').length>=9));
-  assert.ok(types.every(name=>render(name,102).every(([t])=>t!=='chamfer'&&t!=='glass')));
+  const named=(name,size)=>render(name,size).map(([t,color,x,y,z,w,h,d,yaw,pitch,roll])=>
+    [t,color,...[x,y,z,w,h,d].map(v=>+(v/size).toFixed(6)),yaw,pitch,roll]);
+  for(const name of types)assert.deepEqual(named(name,65),named(name,2.63*FIELD_UNITS));
   g.dispose();
+});
+
+test('Artwork IDs match the exact Dart sprite paths and roster in play',()=>{
+  const lib=new URL('../../lib/',import.meta.url);
+  const style=readFileSync(new URL('ui/game_style.dart',lib),'utf8');
+  const roster=readFileSync(new URL('progression.dart',lib),'utf8');
+  const decl=roster.match(/towerNames\s*=\s*\[([^\]]+)\]/);
+  assert.ok(decl);
+  const names=[...decl[1].matchAll(/'([^']+)'/g)].map(m=>m[1]);
+  assert.deepEqual(Object.keys(towerArt),names);
+  const paths=[...style.matchAll(/(?:'([^']+)'|_)\s*=>\s*'assets\/towers\/([^']+)'/g)];
+  assert.deepEqual(paths.map(m=>[m[1]??names.at(-1),m[2]]),
+    names.map(name=>[name,towerArt[name].sprite]));
+});
+
+test('Recognizable sprite landmarks survive the small-map visual level of detail',()=>{
+  for(const detail of [true,false]){
+    const model=name=>{
+      const records=[];
+      drawTowerModel((...args)=>records.push(args),()=>{},name,towerArt[name].tint,detail);
+      return records;
+    };
+    assert.ok(model('경비 초소').filter(row=>row[0]==='sandbag').length>=6);
+    assert.equal(model('산탄 포대').filter(row=>row[0]==='drum'&&row[4]>.65&&row[3]>.7).length,4);
+    assert.equal(model('전자기 교란기').filter(row=>row[0]==='light'&&row[3]===.933).length,3);
+    assert.ok(model('신호 감시탑').some(row=>row[3]>1.37&&row[5]>.5&&row[6]>.14));
+    assert.equal(model('선로 차단기').filter(row=>row[0]==='chamfer'&&row[2]===0&&row[5]>.8).length,2);
+    assert.ok(model('관통 포대').some(row=>row[4]>.98&&row[3]>.7));
+    assert.equal(model('조명탄 발사대').filter(row=>row[0]==='drum'&&row[6]>.5).length,1);
+  }
 });
 
 test('Facade detailing follows the exact wall, on either footprint winding',()=>{

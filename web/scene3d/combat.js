@@ -2,9 +2,13 @@ import * as T from './vendor/three.module.min.js';
 import {clamp, Kit, TAU, texture} from './shapes.js';
 import {crowns, lamps, tower, zombie} from './actors.js';
 import {CharacterPool} from './character-rig.js';
-import {bevel} from './checkpoint-tower.js';
+import {bevel,towerArt,weatherTowerSurface} from './checkpoint-tower.js';
 export const FIELD_UNITS=56;
 const FIELD_TOWER=2.63*FIELD_UNITS;
+export const actorBatchCapacity=Object.freeze({
+  box:3200,light:3200,round:1600,drum:1600,ring:800,chamfer:1800,stone:720,
+  sandbag:230,glass:160,smoke:36,shadow:128,spark:1024,halo:256,
+});
 
 const ember=0xff572f, hot=0xffedb2;
 const zoom=(ppm,base,min,max)=>clamp(ppm*base,min,max);
@@ -21,16 +25,19 @@ export function actorKit() {
     ctx.fillRect(0,0,n,n);
   });
   const overlay={transparent:true,depthWrite:false,depthTest:false};
-  const kit=new Kit().init(3200)
-    .add('chamfer',1200,bevel(),new T.MeshLambertMaterial())
-    .add('glass',160,new T.BoxGeometry(),new T.MeshStandardMaterial({
+  const n=actorBatchCapacity;
+  const kit=new Kit().init(n.box)
+    .add('chamfer',n.chamfer,bevel(),weatherTowerSurface(new T.MeshLambertMaterial(),'paint'))
+    .add('stone',n.stone,bevel(),weatherTowerSurface(new T.MeshStandardMaterial({roughness:.91,metalness:.03}),'concrete'))
+    .add('sandbag',n.sandbag,new T.SphereGeometry(.5,10,6),weatherTowerSurface(new T.MeshStandardMaterial({roughness:.96,metalness:.01}),'cloth'))
+    .add('glass',n.glass,new T.BoxGeometry(),new T.MeshStandardMaterial({
       roughness:.32,metalness:.15,emissive:0x1b2931,emissiveIntensity:.22}))
-    .add('smoke',36,new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    .add('smoke',n.smoke,new T.PlaneGeometry(),new T.MeshBasicMaterial({
       transparent:true,depthWrite:false,side:T.DoubleSide,map:halo.clone(),opacity:.26}))
-    .add('shadow',128,new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    .add('shadow',n.shadow,new T.PlaneGeometry(),new T.MeshBasicMaterial({
       transparent:true,depthWrite:false,map:halo.clone(),opacity:.94}))
-    .add('spark',1024,new T.BoxGeometry(),new T.MeshBasicMaterial(overlay))
-    .add('halo',256,new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    .add('spark',n.spark,new T.BoxGeometry(),new T.MeshBasicMaterial(overlay))
+    .add('halo',n.halo,new T.PlaneGeometry(),new T.MeshBasicMaterial({
       ...overlay, map:halo, blending:T.AdditiveBlending, opacity:.85}));
   kit.characters=new CharacterPool(kit.scene);
   return kit;
@@ -194,8 +201,8 @@ export class Combat {
       const event=this.damage.get(station);
       const hurt=event?clamp(1-(time-event.time)/.3,0,1):0;
       if(detail)k.shape('shadow',0x040a0f,x+size*.11,.01,z,size*2.34,size*1.94,1,0,-Math.PI/2);
-      base.origin=tower(k,x,z,size,name,time,level,hp,pulse,yaw,hurt);
-      if(hp<1)badges.push(view.field?[x,z,hp,39,hp<.3?0xef6139:0x9ae998,size*1.34]:
+      base.origin=tower(k,x,z,size,name,time,level,hp,pulse,yaw,hurt,Math.PI/2-s[4]);
+      if(hp<1)badges.push(view.field?[x,z,hp,39,hp<.3?0xef6139:0x9ae998,size*((towerArt[name]?.height??1.18)+.16)]:
         [x,z+size*.68,hp,33,hp<.3?0xef6139:0x9ae998]);
     }
     const priority=k.characters?.select([...units.values()].filter(u=>visible(u.x,u.z)),view.width,!!view.field);
@@ -227,9 +234,9 @@ export class Combat {
         if(!visible(x,z)&&!visible(u.x,u.z))continue;
         const yaw=base?.yaw??Math.atan2(u.x-x,u.z-z);
         const name=style??base?.name;
-        const [height,radius]=crowns[name]??[.73,.24];
-        const d=size*(radius-.084*(1-t)**2);
-        const origin=base?.origin??[x+d*Math.sin(yaw),size*height,z+d*Math.cos(yaw)];
+        const [height,radius,left=0]=crowns[name]??[.73,.24];
+        const d=size*(radius-.054*(1-t)**2), l=left*size,S=Math.sin(yaw),C=Math.cos(yaw);
+        const origin=base?.origin??[x+d*S+l*C,size*height,z+d*C-l*S];
         streak(k,origin,u,t,name,lamps[name]??hot);
       }
       for(const [key,event] of this.damage){

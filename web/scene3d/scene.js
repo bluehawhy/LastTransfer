@@ -5,6 +5,7 @@ import {motionKernel} from './actors.js';
 import {actorKit, Combat, towerPixels} from './combat.js';
 import {StationView} from './station-view.js';
 import {Surfaces} from './surfaces.js';
+import {towerArt} from './checkpoint-tower.js';
 
 const swatches = [0x79aee4,0x8ad588,0xf19854,0x89cddd,0xbd97ea,0xc9c178,0xf39497];
 const css = value => '#'+value.toString(16).padStart(6,'0');
@@ -58,7 +59,7 @@ function stations(kit, world, live, view) {
   const {width,height,x,z,scale}=view;
   const labels=[];
   const ppm=scale/world.meters, size=clamp(36*ppm,8,76);
-  const towerIds=new Set(live.towers.map(row=>row[0]));
+  const towerIds=new Map(live.towers.map(([id,name])=>[id,name]));
   kit.start();
   for(const [id,name,sx,sz,yaw,degree] of world.stations) {
     const px=(sx-x)*scale, pz=(sz-z)*scale;
@@ -86,7 +87,7 @@ function stations(kit, world, live, view) {
     }
     labels.push({id,name,px,pz,origin,target,selected,built,glow,degree,
       rank:selected?6:target?5:built?4:origin?3:degree>2?2:1,
-      lift:built?Math.max(towerPixels(ppm)*1.23,32):w*.46});
+      lift:built?Math.max(towerPixels(ppm)*(towerArt[towerIds.get(id)]?.height??1.23),32):w*.46});
   }
   kit.end();
   return labels.sort((a,b)=>b.rank-a.rank);

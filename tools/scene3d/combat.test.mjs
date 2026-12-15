@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {Combat} from '../../web/scene3d/combat.js';
+import {Combat,actorBatchCapacity,FIELD_UNITS} from '../../web/scene3d/combat.js';
 import {lamps, tower} from '../../web/scene3d/actors.js';
 
 const wasm=readFileSync(new URL('../../web/scene3d/motion.wasm',import.meta.url));
@@ -128,7 +128,9 @@ test('Fifty simultaneous detailed rigs and twelve towers fit the instance budget
     shots:stations.flatMap(([id],i)=>[1,2,3].map(j=>[id,i*3+j,.12,names[1]])),
   });
   c.update(frame);
-  const {parts}=render(c,frame);
-  const limits={box:3200,light:3200,round:1600,drum:1600,ring:800,spark:1024,halo:256,shadow:128};
-  for(const [name] of parts)assert.ok(--limits[name]>=0,name);
+  for(const camera of [view,{...view,field:true,scale:FIELD_UNITS}]){
+    const {parts}=render(c,frame,camera);
+    const limits={...actorBatchCapacity};
+    for(const [name] of parts)assert.ok(--limits[name]>=0,name);
+  }
 });
