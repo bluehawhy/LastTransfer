@@ -26,19 +26,19 @@ class DaeguTileMap {
   int _bytes = 0;
   bool _disposed = false;
 
-  void render(
+  bool render(
     ui.Canvas canvas, {
     required ui.Rect visible,
     required double mapWidth,
     required double screenPixelsPerUnit,
   }) {
-    if (_disposed) return;
+    if (_disposed) return false;
     final pixelsPerUnit = sourceWidth / mapWidth;
     final screenScale = screenPixelsPerUnit / pixelsPerUnit;
     if (screenScale < .16) {
       _wanted = {};
       _trim();
-      return;
+      return false;
     }
     // Keep the 1 m/px source detail available before close zoom. In particular,
     // a 100 m view should never be upscaled from the 257 px preview decode.
@@ -70,7 +70,7 @@ class DaeguTileMap {
     _pump();
     if (tiles.any((tile) => !_cache.containsKey(tile.key))) {
       _trim();
-      return;
+      return false;
     }
     // Keep terrain, water, roads, and buildings as separate georeferenced
     // assets. Draw them in depth order so every zoom uses the same map layout.
@@ -128,6 +128,7 @@ class DaeguTileMap {
     }
     _trim();
     _pump();
+    return true;
   }
 
   void _pump() {

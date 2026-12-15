@@ -159,10 +159,95 @@ function lights(mesh) {
   };
 }
 
+// Shared raw geography: the public Flutter asset is also bundled in native
+// builds. document.baseURI retains the app's configured web subpath.
+const overviewAsset = region => new URL('assets/assets/maps/surface/'+region+'.json.gz', document.baseURI);
+
+async function readPack(res) {
+  // Some hosts decode these assets in transit, so accept both representations.
+  const raw=new Uint8Array(await res.arrayBuffer());
+  if(raw[0]!==31||raw[1]!==139)return JSON.parse(new TextDecoder().decode(raw));
+  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
+
+function areaPath(points) {
+  const ring=[];
+  for(let i=0;i<points.length;i+=2){
+    if(!ring.length||ring.at(-1).x!==points[i]||ring.at(-1).y!==points[i+1])
+      ring.push(new T.Vector2(points[i],points[i+1]));
+  }
+  return ring;
+}
+
+function extent(path, offset) {
+  let left=Infinity, top=Infinity, right=-Infinity, bottom=-Infinity;
+  for(let i=offset;i+1<path.length;i+=2){
+    left=Math.min(left,path[i]);right=Math.max(right,path[i]);
+    top=Math.min(top,path[i+1]);bottom=Math.max(bottom,path[i+1]);
+  }
+  return [left,top,right,bottom];
+}
+
+function surfaceExtents(data){
+  return {
+    water:data.water.map(row=>[extent(row[0],0),row]),
+    streams:data.streams.map(row=>[extent(row,1),row]),
+    roads:data.roads.map(row=>[extent(row,2),row]),
+  };
+}
+
+function vectorSurface(data, materials, distant, frame) {
+  const water=new Faces(), streets=new Faces(), lighting=new Faces();
+  const river=c(0x497b87), stream=c(0x64939d);
+  const visible=([l,t,r,b])=>l<frame[2]&&r>frame[0]&&t<frame[3]&&b>frame[1];
+  for(const [bounds,loops] of data.water){
+    if(!visible(bounds))continue;
+    const rings=loops.map(areaPath).filter(r=>r.length>=3);
+    if(!rings.length)continue;
+    const [outline,...holes]=rings;
+    const triangles=T.ShapeUtils.triangulateShape(outline,holes);
+    const points=[outline,...holes].flat();
+    for(const [a,b,d] of triangles){
+      const pos=i=>[points[i].x,-.25,points[i].y];
+      water.triangle(pos(d),pos(b),pos(a),river);
+    }
+  }
+  for(const [bounds,row] of data.streams){
+    if(!visible(bounds))continue;
+    const [width,...path]=row;
+    for(let i=2;i<path.length;i+=2){
+      const a=path[i-2],b=path[i-1],x=path[i],z=path[i+1];
+      const n=Math.hypot(x-a,z-b);
+      if(n<.01)continue;
+      const w=Math.max(width*.25,distant?(width>=18?21:10):2);
+      const dx=(z-b)*w/n,dz=(a-x)*w/n;
+      water.quad([a-dx,-.24,b-dz],[x-dx,-.24,z-dz],[x+dx,-.24,z+dz],[a+dx,-.24,b+dz],stream);
+    }
+  }
+  for(const [bounds,row] of data.roads){
+    if(!visible(bounds))continue;
+    const [type,width,...path]=row;
+    for(let i=2;i<path.length;i+=2)
+      road(streets,lighting,[type,distant?Math.max(width,type===3?78:54):width,
+        path[i-2],path[i-1],path[i],path[i+1]],true);
+  }
+  const result=new T.Group();
+  const waterMesh=water.mesh(materials.water), streetMesh=streets.mesh(materials.street);
+  if(waterMesh)result.add(waterMesh);
+  if(streetMesh){
+    // Detailed streets have their own lane marks and lighting; keep this
+    // context surface just below them rather than rendering coplanar geometry.
+    streetMesh.position.y=-.13;
+    result.add(streetMesh);
+  }
+  return result;
+}
+
 export function mapTiles(world,invalidate) {
   const root=new T.Group(), controller=new AbortController();
   const materials={
     street:material(), blocks:material(),
+    water:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),
     shadow:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,depthWrite:false,
       transparent:true,opacity:.18}),
     glow:new T.ShaderMaterial({side:T.DoubleSide,depthWrite:false,transparent:true,
@@ -177,19 +262,16 @@ export function mapTiles(world,invalidate) {
   lights(materials.blocks);
   const all=new Map(), cached=new Map(), active=new Map(), requested=new Set(), unavailable=new Set();
   let manifest,spec,working=0,wanted=[],closed=false,state='loading';
+  const surfaceMeshes=new Map();
+  let surface, embedded=false;
+  let detailMinimum=MIN_DETAIL;
   function loadNext(){
-    if(!spec||closed)return;
+    if(!spec||closed||embedded)return;
     for(const id of wanted) {
       if(working>=MAX_PARALLEL)break;
       if(requested.has(id))continue;
       requested.add(id);working++;
-      json(asset(spec.files[id]),controller.signal).then(async res=>{
-        // Some proxies automatically decode a .gz file; support both byte forms.
-        const raw=new Uint8Array(await res.arrayBuffer());
-        if(raw[0]!==31||raw[1]!==139)return JSON.parse(new TextDecoder().decode(raw));
-        const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
-        return new Response(stream).json();
-      }).then(pack=>{
+      json(asset(spec.files[id]),controller.signal).then(readPack).then(pack=>{
         if(closed)return;
         for(const [key,rows] of Object.entries(pack))all.set(key,rows);
         invalidate();
@@ -197,15 +279,37 @@ export function mapTiles(world,invalidate) {
         .finally(()=>{working--;loadNext();});
     }
   }
-  indexRequest ??= json(asset('index.json')).then(r=>r.json()).catch(e=>{indexRequest=null;throw e;});
-  indexRequest.then(data=>{
+  function basicAtlas(){
     if(closed)return;
-    manifest=data;spec=manifest.regions[world.region];
-    if(!spec || Math.abs(spec.meters/world.meters-1)>.00001){
-      spec=null;throw Error('Atlas projection differs');
+    indexRequest ??= json(asset('index.json')).then(r=>r.json()).catch(e=>{indexRequest=null;throw e;});
+    return indexRequest.then(data=>{
+      if(closed)return;
+      manifest=data;spec=manifest.regions[world.region];
+      if(!spec || Math.abs(spec.meters/world.meters-1)>.00001){
+        spec=null;throw Error('Atlas projection differs');
+      }
+      invalidate();
+    }).catch(()=>{if(!closed){state='unavailable';invalidate();}});
+  }
+  if(world.region!=='gwangju')basicAtlas();
+  json(overviewAsset(world.region),controller.signal).then(readPack).then(data=>{
+    if(closed)return;
+    if(data.version!==1||!Array.isArray(data.water)||!Array.isArray(data.roads)
+      ||!Array.isArray(data.streams)||!data.tiles||!Number.isFinite(data.tile)||data.tile<1
+      ||!Number.isFinite(data.meters)||Math.abs(data.meters/world.meters-1)>.00001){
+      throw Error('Regional surface does not match game coordinates');
+    }
+    surface=surfaceExtents(data);
+    detailMinimum=.075;
+    if(world.region==='gwangju'){
+      embedded=true;
+      const chunks={};
+      for(const [key,rows] of Object.entries(data.tiles)){all.set(key,rows);chunks[key]=0;}
+      manifest={tile:data.tile};
+      spec={chunks,files:[]};
     }
     invalidate();
-  }).catch(()=>{if(!closed){state='unavailable';invalidate();}});
+  }).catch(()=>{if(world.region==='gwangju')basicAtlas();});
   function drop(group) {
     for(const mesh of group.children)mesh.geometry.dispose();
   }
@@ -213,8 +317,28 @@ export function mapTiles(world,invalidate) {
     const ppm=scale/world.meters;
     root.position.set(-x*scale,0,-z*scale);root.scale.setScalar(ppm);
     root.clear();active.clear();
-    if(!spec)return state;
-    if(ppm<MIN_DETAIL){wanted=[];return 'zoom';}
+    if(surface){
+      const distant=ppm<detailMinimum;
+      const size=distant?3840:1280, mx=x*world.meters, mz=z*world.meters;
+      const frame=[
+        Math.floor((mx-width/2/ppm-150)/size)*size,
+        Math.floor((mz-height/2/ppm-150)/size)*size,
+        Math.ceil((mx+width/2/ppm+150)/size)*size,
+        Math.ceil((mz+height/2/ppm+150)/size)*size,
+      ];
+      const key=frame.join(',')+'@'+distant;
+      let mesh=surfaceMeshes.get(key);
+      if(mesh)surfaceMeshes.delete(key);
+      else mesh=vectorSurface(surface,materials,distant,frame);
+      surfaceMeshes.set(key,mesh);
+      root.add(mesh);
+      if(surfaceMeshes.size>3){
+        const oldest=surfaceMeshes.keys().next().value;
+        drop(surfaceMeshes.get(oldest));surfaceMeshes.delete(oldest);
+      }
+    }
+    if(!spec)return surface?'mapped':state;
+    if(ppm<detailMinimum){wanted=[];return 'zoom';}
     const t=manifest.tile,mx=x*world.meters,mz=z*world.meters;
     const left=mx-width/2/ppm-220,right=mx+width/2/ppm+220;
     const top=mz-height/2/ppm-290,bottom=mz+height/2/ppm+280;
@@ -229,7 +353,9 @@ export function mapTiles(world,invalidate) {
     candidates.length=Math.min(MAX_CHUNKS,candidates.length);
     wanted=[...new Set(candidates.map(r=>r[3]))];
     loadNext();
-    const overview=ppm<.215;
+    // Details become legible earlier on Gwangju now that the overview has its
+    // own continuous reference context. Do not drop the surrounding minor roads.
+    const overview=embedded?false:ppm<.13;
     for(const [i,j,key] of candidates){
       if(!all.has(key))continue;
       const k=key+'@'+overview;
@@ -247,13 +373,15 @@ export function mapTiles(world,invalidate) {
       if(active.has(k))continue;
       drop(group);cached.delete(k);
     }
-    if(active.size)return 'mapped';
+    if(active.size||surface)return 'mapped';
     if(wanted.length)return wanted.every(id=>unavailable.has(id))?'unavailable':'loading';
     return 'outside';
   }
   return {root,update,dispose(){
     closed=true;controller.abort();root.clear();
     for(const group of cached.values())drop(group);
+    for(const mesh of surfaceMeshes.values())drop(mesh);
+    surfaceMeshes.clear();
     for(const material of Object.values(materials))material.dispose();
     active.clear();cached.clear();all.clear();
   }};

@@ -36,6 +36,8 @@ flutter:
     - assets/stages/
     - assets/towers/
     - assets/zombies/
+    - assets/maps/surface/
+    - web/scene3d/osm/
     - assets/maps/daegu/
     - assets/maps/daegu/osm/
     - assets/maps/daegu/osm/tiles/

@@ -8,6 +8,7 @@ import 'scene3d/host.dart';
 import 'scene3d/model.dart';
 import 'daegu_map_geometry.dart';
 import 'daegu_tile_map.dart';
+import 'surface/region_surface.dart';
 import 'ui/game_style.dart';
 import 'ui/global_banner.dart';
 
@@ -581,7 +582,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     ui.Image? loadedBackgroundImage;
     try {
       final data = await loadStageNetwork(operationStage);
-      final isDaegu = stageMapKey(operationStage) == 'daegu';
+      final region = stageMapKey(operationStage);
+      final isDaegu = region == 'daegu';
       final railRaw = isDaegu
           ? await rootBundle.loadString(
               '${DaeguTileMap.assetRoot}/rail-geometry.json',
@@ -640,6 +642,14 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
             ? null
             : jsonDecode(railRaw) as Map<String, dynamic>,
       );
+      final surface = await RegionSurface.load(region, geometry.metersPerUnit);
+      if (!mounted) {
+        loadedBackgroundImage.dispose();
+        for (final image in [...loadedTowerImages.values, ...loadedZombieImages.values]) {
+          image.dispose();
+        }
+        return;
+      }
       setState(() {
         selected = data['target_candidate'] as String;
         network = data;
@@ -662,6 +672,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
           battle!,
           towerImages,
           zombieImages,
+          regionSurface: surface,
         );
       });
       if (!widget.progress.startAttempt()) {
@@ -862,7 +873,13 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       builder: (context) => AlertDialog(
         title: const Text('지도 출처'),
         content: SelectableText(
-          _city != null
+          game?.regionSurface != null
+              ? '${network!['city']} · OpenStreetMap 도로·건물·지표 수계 (2026-12-11)\n'
+                    '광역 화면: 주요 도로와 수계 · 역 주변 확대: 도로와 건물 상세\n'
+                    '복개·지하 구간은 지표에서 제외했습니다. 건물 높이·폭은 태그가 없으면 추정합니다.\n'
+                    '© OpenStreetMap contributors (ODbL)\n'
+                    'https://www.openstreetmap.org/copyright'
+              : _city != null
               ? '${network!['city']} · OpenStreetMap 기반 도시 상세(역과 선로 주변)\n'
                     '${network!['station_and_connection_reference'] ?? ''}\n'
                     '© OpenStreetMap contributors (ODbL)\n'
@@ -1735,6 +1752,23 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                   ),
                                 ),
                               if (supportsCityView) _viewTools(b),
+                              if (!_cityReady && game?.regionSurface != null)
+                                const Positioned(
+                                  left: 52,
+                                  bottom: 7,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(color: Color(0xd21b2624)),
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                                        child: Text(
+                                          '© OpenStreetMap contributors',
+                                          style: TextStyle(color: Colors.white, fontSize: 9),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               Positioned(
                                 right: 4,
                                 bottom: 24,
@@ -1849,8 +1883,9 @@ class DaeguGame extends FlameGame {
     this.visibleMapRect,
     this.battle,
     this.towerImages,
-    this.zombieImages,
-  );
+    this.zombieImages, {
+    this.regionSurface,
+  });
 
   static const mapWidth = DaeguMapGeometry.mapWidth;
   static const mapHeight = DaeguMapGeometry.mapHeight;
@@ -1866,6 +1901,7 @@ class DaeguGame extends FlameGame {
   Battle battle;
   final Map<String, ui.Image> towerImages;
   final Map<String, ui.Image> zombieImages;
+  final RegionSurface? regionSurface;
   Map<String, String> get placements => battle.placements;
   Map<String, Offset> get points => geometry.stationPoints;
 
@@ -1899,6 +1935,7 @@ class DaeguGame extends FlameGame {
   void disposeMap() {
     _railPicture?.dispose();
     _ground?.dispose();
+    regionSurface?.dispose();
     tileMap.dispose();
   }
 
@@ -2200,8 +2237,9 @@ class DaeguGame extends FlameGame {
       bounds,
       Paint()..filterQuality = FilterQuality.high,
     );
+    var renderedDaeguTiles = false;
     if (geometry.hasTileAtlas) {
-      tileMap.render(
+      renderedDaeguTiles = tileMap.render(
         canvas,
         visible: visibleMapRect(),
         mapWidth: mapWidth,
@@ -2224,6 +2262,9 @@ class DaeguGame extends FlameGame {
           ..color = const Color(0x88ffffff),
       );
       canvas.drawRect(bounds, Paint()..color = const Color(0x650e1714));
+    }
+    if (!renderedDaeguTiles) {
+      regionSurface?.render(canvas, bounds, visibleMapRect(), screenScale);
     }
     if (geometry.hasTileAtlas) {
       _drawRails(canvas, objectZoom, screenScale);
