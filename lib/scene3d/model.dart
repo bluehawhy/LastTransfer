@@ -14,11 +14,13 @@ class SceneModel {
   final DaeguMapGeometry geometry;
   final Battle battle;
   final _ids = Expando<int>();
+  final _lanes = Expando<int>();
   int _nextId = 0;
   int _id(Zombie z) => _ids[z] ??= ++_nextId;
 
   late final String world = jsonEncode({
     'region': region,
+    'shotDuration': BattleShot.duration,
     'meters': geometry.metersPerUnit,
     'width': DaeguMapGeometry.mapWidth,
     'height': DaeguMapGeometry.mapHeight,
@@ -84,32 +86,48 @@ class SceneModel {
     );
   }
 
+  List<Object> _unit(Zombie z, int lane) {
+    final p = pose(z);
+    return [
+      _id(z),
+      z.kind.index,
+      p.position.dx,
+      p.position.dy,
+      p.yaw,
+      z.attackingTower == null
+          ? -1.0
+          : z.towerAttackTimer / Battle.towerAttackInterval,
+      (z.hp / z.maxHp).clamp(0.0, 1.0),
+      lane,
+      z.attackingTower ?? '',
+    ];
+  }
+
   String frame(String selected, {required bool paused}) {
     final units = <List<Object>>[];
     final attackers = <String, int>{};
     for (final z in battle.zombies) {
       if (z.hp <= 0 || battle.isHidden(z)) continue;
-      final p = pose(z);
       final station = z.attackingTower;
       final lane = station == null
           ? 0
           : attackers.update(station, (n) => n + 1, ifAbsent: () => 0);
-      units.add([
-        _id(z),
-        z.kind.index,
-        p.position.dx,
-        p.position.dy,
-        p.yaw,
-        station == null ? -1.0 : z.towerAttackTimer,
-        z.hp / z.maxHp,
-        lane,
-      ]);
+      _lanes[z] = lane;
+      units.add(_unit(z, lane));
     }
+    // A lethal hit removes its target from zombies before the next frame.
+    // Keep just the final pose for the lifetime of the real visual event.
+    final defeated = <Zombie>{
+      for (final s in battle.shots)
+        if (s.target.hp <= 0 && !battle.isHidden(s.target)) s.target,
+    };
     return jsonEncode({
       'clock': battle.elapsed,
       'paused': paused,
       'selected': selected,
       'units': units,
+      if (defeated.isNotEmpty)
+        'defeated': [for (final z in defeated) _unit(z, _lanes[z] ?? 0)],
       'towers': [
         for (final t in battle.placements.entries)
           [
@@ -123,7 +141,7 @@ class SceneModel {
       'shots': [
         for (final s in battle.shots)
           if (!battle.isHidden(s.target))
-            [s.station, _id(s.target), s.progress],
+            [s.station, _id(s.target), s.progress, s.tower],
       ],
     });
   }

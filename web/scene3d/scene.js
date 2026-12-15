@@ -1,7 +1,8 @@
 import * as T from './vendor/three.module.min.js';
 import {Kit, clamp} from './shapes.js';
 import {makeDistrict} from './districts.js';
-import {motionKernel, tower, zombie} from './actors.js';
+import {motionKernel} from './actors.js';
+import {actorKit, Combat, towerPixels} from './combat.js';
 
 const swatches = [0x79aee4,0x8ad588,0xf19854,0x89cddd,0xbd97ea,0xc9c178,0xf39497];
 const css = value => '#'+value.toString(16).padStart(6,'0');
@@ -83,13 +84,13 @@ function stations(kit, world, live, view) {
     }
     labels.push({id,name,px,pz,origin,target,selected,built,glow,degree,
       rank:selected?6:target?5:built?4:origin?3:degree>2?2:1,
-      lift:built?Math.max(w*.86,32):w*.46});
+      lift:built?Math.max(towerPixels(ppm)*1.23,32):w*.46});
   }
   kit.end();
   return labels.sort((a,b)=>b.rank-a.rank);
 }
 
-function overlay(ctx, labels, view, district, badges) {
+function overlay(ctx, labels, view, district, {badges,occupied}) {
   const {width,height}=view;
   ctx.clearRect(0,0,width,height);
   const fade=ctx.createRadialGradient(width*.49,height*.47,width*.11,width*.51,height*.46,
@@ -99,6 +100,10 @@ function overlay(ctx, labels, view, district, badges) {
   const forbidden=[[0,0,236,57],[0,height-55,65,height],[width-51,height-149,width,height],[width-116,height-48,width,height]];
   ctx.textBaseline='middle';ctx.textAlign='center';
   const ppm=view.scale/district.meters;
+  for(const [l,t,r,b] of occupied)
+    forbidden.push([l+width/2,t+height/2,r+width/2,b+height/2]);
+  for(const [x,y,,w] of badges)
+    forbidden.push([x+width/2-w/2,y+height/2-2,x+width/2+w/2,y+height/2+5]);
   const taken=[];
   function pill(x,y,label,fg,bg,bold=false) {
     ctx.font=(bold?'bold 12px':'11px')+' sans-serif';
@@ -121,7 +126,8 @@ function overlay(ctx, labels, view, district, badges) {
     const color=target?'#1b2528':css(glow);
     const ly=y-lift-12;
     if(ly<15||!pill(x,ly,label,color,bg,rank>=3)){
-      if(rank>=3 && y+40<height)pill(x,y+24,label,color,bg,true);
+      const below=y+(built?lift*.68+14:24);
+      if(rank>=3 && below+13<height)pill(x,below,label,color,bg,true);
     }
   }
   for (const [x,y,f,w,color] of badges) {
@@ -159,10 +165,10 @@ export async function createCity(host,world,fail) {
   const rails=new Kit().init(16000)
     .add('subway',4600,new T.BoxGeometry(),new T.MeshLambertMaterial({
       transparent:true, opacity:.38,depthWrite:false}));
-  const stops=new Kit().init(3000), actors=new Kit().init(3200);
+  const stops=new Kit().init(3000), actors=actorKit();
   const colors = new Map();
   for(const [name] of world.routes)if(!colors.has(name))colors.set(name,swatches[colors.size%swatches.length]);
-  const byId=new Map(world.stations.map(s=>[s[0],s]));
+  const combat=new Combat(world,sample);
   const eye=new T.OrthographicCamera(-1,1,1,-1,.1,20000);
   // Shear only height in screen space: ground points remain pixel-identical
   // to Flutter hit testing even while zooming, panning or following a unit.
@@ -191,8 +197,6 @@ export async function createCity(host,world,fail) {
       eye.top=height*.5*Math.cos(tilt);eye.bottom=-eye.top;
       eye.updateProjectionMatrix();
     }
-    const {x,z,scale}=view;
-    const ppm=scale/world.meters;
     const fraction=current.paused||!prev?1:clamp((now-received)/100,0,1);
     const time=prev?prev.clock+(current.clock-prev.clock)*fraction:current.clock;
     const key=current.selected+JSON.stringify(current.towers);
@@ -207,40 +211,7 @@ export async function createCity(host,world,fail) {
       stationKey=key;
     }
     dirty=false;
-    const badges=[];
-    const point=(a,b)=>[(a-x)*scale,(b-z)*scale];
-    const onScreen=(a,b)=>Math.abs(a)<width/2+130&&Math.abs(b)<height/2+180;
-    const towerSize=clamp(45*ppm,18,76);
-    const pulses=new Map(current.shots.map(([station,,progress])=>[station,1-progress]));
-    actors.start();
-    for(const [station,name,hp,level] of current.towers){
-      const s=byId.get(station), [a,b]=point(s[2],s[3]);
-      if(!onScreen(a,b))continue;
-      tower(actors,a,b,towerSize,name,time,level,hp,pulses.get(station)||0);
-      if(hp<1)badges.push([a,b+towerSize*.68,hp,33,hp<.3?0xef6139:0x9ae998]);
-    }
-    for(const unit of current.units){
-      const [id,kind,ux,uz,yaw,contact,hp,lane]=unit;
-      const old=previousPositions.get(id);
-      const u=old&&contact<0&&old[5]<0?fraction:1;
-      let [a,b]=point((old?.[2]??ux)*(1-u)+ux*u,(old?.[3]??uz)*(1-u)+uz*u);
-      const size=clamp(30*ppm,11,59)*(kind===2?1.58:1);
-      if(contact>=0){
-        const dist=.59*towerSize+.29*size+Math.floor(lane/3)*size*.57;
-        const side=[0,-1,1][lane%3]*size*.44;
-        a+=Math.cos(yaw)*side-Math.sin(yaw)*dist;
-        b-=Math.sin(yaw)*side+Math.cos(yaw)*dist;
-      }
-      if(!onScreen(a,b))continue;
-      if(size<10){
-        actors.shape('light',0xff6b4c,a,4,b,5,6,5,.7);
-      } else {
-        const pose=sample(time,id,kind,contact,hp);
-        zombie(actors,a,b,yaw,size,kind,id,pose);
-      }
-      if(hp<1||kind===2)badges.push([a,b+size*.28,hp,kind===2?44:21,0xf17949]);
-    }
-    actors.end();
+    const encounter=combat.draw(actors,current,previousPositions,fraction,view,time);
     renderer.clear();
     renderer.render(district.scene,eye);
     // Gameplay objects remain readable, even where a game rail chord runs
@@ -248,7 +219,7 @@ export async function createCity(host,world,fail) {
     for(const k of [rails,stops,actors]){
       renderer.clearDepth();renderer.render(k.scene,eye);
     }
-    overlay(ctx,labels,view,district,badges);
+    overlay(ctx,labels,view,district,encounter);
     if(ready){const done=ready;ready=null;done();}
   }
   function loop(now){try{draw(now);}catch(e){fail(e);}}
@@ -260,6 +231,7 @@ export async function createCity(host,world,fail) {
         previousPositions=new Map((prev?.units||[]).map(u=>[u[0],u]));
         received=performance.now();
       }
+      combat.update(next,current);
       current=next;
     },
     camera(x,z,scale){Object.assign(view,{x,z,scale});dirty=true;},
