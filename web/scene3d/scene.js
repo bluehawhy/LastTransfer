@@ -96,7 +96,7 @@ function overlay(ctx, labels, view, district, badges) {
     Math.hypot(width,height)*.63);
   fade.addColorStop(0,'#08121b00');fade.addColorStop(1,'#0412199d');
   ctx.fillStyle=fade;ctx.fillRect(0,0,width,height);
-  const forbidden=[[0,0,195,53],[0,height-55,65,height],[width-130,height-57,width,height]];
+  const forbidden=[[0,0,236,57],[0,height-55,65,height],[width-51,height-149,width,height],[width-116,height-48,width,height]];
   ctx.textBaseline='middle';ctx.textAlign='center';
   const ppm=view.scale/district.meters;
   const taken=[];

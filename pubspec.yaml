@@ -16,11 +16,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
+    - family: Rail UI
+      fonts:
+        - asset: assets/fonts/RailUI-Regular.ttf
     - family: BlackHanSans
       fonts:
         - asset: assets/fonts/BlackHanSans-Regular.ttf
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/OFL-RailUI.txt
     - design/stage-difficulty.json
     - design/gwangju-stations.json
     - design/daejeon-stations.json

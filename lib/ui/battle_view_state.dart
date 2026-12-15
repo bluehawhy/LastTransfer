@@ -1,0 +1,59 @@
+import 'package:flutter/widgets.dart';
+
+/// Dialogs and lifecycle pauses do not overwrite a player's manual pause.
+class BattlePause {
+  bool manual = false;
+  int _dialogs = 0;
+  int backgroundCount = 0;
+  bool get suspended => manual || _dialogs > 0;
+
+  void openDialog() => _dialogs++;
+  void closeDialog() {
+    assert(_dialogs > 0);
+    if (_dialogs > 0) _dialogs--;
+  }
+
+  void background() {
+    backgroundCount++;
+    manual = true;
+  }
+
+  void startFromGuide(int before) {
+    if (before == backgroundCount) manual = false;
+  }
+}
+
+/// Translates the common fit-contain plane without changing its world anchor.
+class BattleViewport {
+  BattleViewport(this.viewport, this.map)
+    : image = applyBoxFit(BoxFit.contain, map, viewport).destination;
+
+  final Size viewport, map, image;
+  double get fit => image.width / map.width;
+  Offset get center => viewport.center(Offset.zero);
+  Offset get _inset => Offset(
+    (viewport.width - image.width) / 2,
+    (viewport.height - image.height) / 2,
+  );
+
+  Offset mapAt(Matrix4 matrix, Offset point) =>
+      ((point - Offset(matrix[12], matrix[13])) / matrix.getMaxScaleOnAxis() -
+          _inset) /
+      fit;
+
+  Matrix4 centered(Offset anchor, double scale) {
+    final p = center - (_inset + anchor * fit) * scale;
+    return Matrix4.identity()
+      ..translateByDouble(p.dx, p.dy, 0, 1)
+      ..scaleByDouble(scale, scale, scale, 1);
+  }
+
+  Matrix4 preserve(BattleViewport old, Matrix4 matrix, double max) {
+    final scale = matrix.getMaxScaleOnAxis();
+    if (scale <= 1.00001 || old.fit <= 0 || fit <= 0) return Matrix4.identity();
+    final next = (scale * old.fit / fit).clamp(1.0, max).toDouble();
+    return next <= 1
+        ? Matrix4.identity()
+        : centered(old.mapAt(matrix, old.center), next);
+  }
+}

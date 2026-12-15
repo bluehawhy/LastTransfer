@@ -205,6 +205,8 @@ class StageBackdrop extends StatelessWidget {
 }
 
 ThemeData gameTheme() => ThemeData(
+  fontFamily: 'Rail UI',
+  fontFamilyFallback: const ['Rail UI'],
   brightness: Brightness.light,
   useMaterial3: true,
   scaffoldBackgroundColor: const Color(0xfff4e6ce),

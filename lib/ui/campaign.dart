@@ -152,7 +152,7 @@ class _Page extends StatelessWidget {
             // Preserve the portrait proportions while allowing short devices to scroll.
             final width = math.min(
               box.maxWidth,
-              math.max(400.0, box.maxHeight * .50),
+              math.min(520.0, math.max(400.0, box.maxHeight * .60)),
             );
             final height = (box.maxHeight * 414 / width)
                 .clamp(576.0, 890.0)
@@ -286,7 +286,10 @@ Widget _action(
   bool arrow = false,
   double size = 16,
   double height = 46,
-}) => SizedBox(
+}) => Semantics(
+  button: true,
+  enabled: press != null,
+  child: SizedBox(
   height: height,
   child: DecoratedBox(
     decoration: BoxDecoration(
@@ -347,6 +350,7 @@ Widget _action(
         ),
       ),
     ),
+  ),
   ),
 );
 
@@ -1072,8 +1076,28 @@ class _StageScreenState extends State<StageScreen> {
     pages.jumpToPage(visible);
   }
 
+  KeyEventResult _browseStages(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent || busy || ModalRoute.of(context)?.isCurrent != true) {
+      return KeyEventResult.ignored;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowLeft:
+        change(visible - 1);
+      case LogicalKeyboardKey.arrowRight:
+        change(visible + 1);
+      case LogicalKeyboardKey.home:
+        change(p.stage);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
   @override
-  Widget build(BuildContext context) => _Page((h) {
+  Widget build(BuildContext context) => Focus(
+    autofocus: true,
+    onKeyEvent: _browseStages,
+    child: _Page((h) {
     final compact = h < 725;
     final active = visible == p.stage && !p.complete;
     return Padding(
@@ -1289,7 +1313,8 @@ class _StageScreenState extends State<StageScreen> {
         ],
       ),
     );
-  });
+    }),
+  );
   Widget _brief(int n, bool current, bool cleared, bool compact) {
     final times = Battle.bossSpawnTimes.map((t) => t.toInt()).join(' / ');
     return Column(
@@ -1632,7 +1657,13 @@ Future<void> _info(BuildContext context, Progression p, String name) async {
               if (name == '보급')
                 _Supply(p)
               else if (name == '작전 기록') ...[
-                if (p.history.isEmpty) const Text('완료하거나 실패한 작전이 여기에 기록됩니다.'),
+                if (p.history.isEmpty)
+                  const ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.menu_book_outlined, color: mist),
+                    title: Text('아직 작전 기록이 없습니다.'),
+                    subtitle: Text('첫 작전을 마치면 결과, 보스 격파 수, 보상이 표시됩니다.'),
+                  ),
                 for (final r in p.history)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -1640,7 +1671,7 @@ Future<void> _info(BuildContext context, Progression p, String name) async {
                       r.won ? Icons.verified : Icons.cancel,
                       color: r.won ? signal : danger,
                     ),
-                    title: Text('${_num(r.stage)} · ${_place(r.stage)}'),
+                    title: Text('${r.won ? '성공' : '실패'} · ${_num(r.stage)} · ${_place(r.stage)}'),
                     subtitle: Text(
                       '${r.reason}\n보스 ${r.bosses} · 내구도 ${r.lives}/5 · +${r.earned}코인',
                     ),
@@ -1661,7 +1692,7 @@ Future<void> _info(BuildContext context, Progression p, String name) async {
                           : Icons.lock_outline,
                     ),
                     title: Text(goal.$2),
-                    subtitle: Text('STAGE ${_num(goal.$1)} 클리어'),
+                    subtitle: Text('${p.stage > goal.$1 || p.complete ? '달성' : '미달성'} · STAGE ${_num(goal.$1)} 클리어'),
                   ),
               ] else if (name == '통계') ...[
                 Text(
