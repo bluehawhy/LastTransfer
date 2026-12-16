@@ -3,7 +3,7 @@ import {FIELD_UNITS} from './combat.js';
 import {stationSet} from './station-set.js';
 import {clamp} from './shapes.js';
 import {weatherTowerSurface} from './checkpoint-tower.js';
-import {banwoldangLens,pilotArtDescription,verifiedConnection} from './banwoldang.js';
+import {pilotLens,pilotArtDescription} from './city-pilot.js';
 
 export function fieldLens(station,[orbit,lift,zoom],width,height){
   const aspect=width/height,v=clamp(1/aspect,.68,1.68),yaw=orbit-station[4]-.32;
@@ -116,13 +116,15 @@ export class StationView{
     if(moved){
       this.station=s;this.offset=0;this.lastTime=time;this.set.set(s,this.district);
     }
+    const pilot=this.district.pilot, targeted=pilot?.isTarget(s[0]);
     if(moved||dirty){
-      const span=s[0]==='반월당'&&this.district.pilot?.state.status==='ready'?980:720;
+      const span=targeted&&pilot.state.status==='ready'?980:720;
       this.district.update({x:s[2],z:s[3],width:span,height:span,
         scale:this.world.meters,field:true,station:s[0]});
     }
-    if(this.district.pilot?.isField(s[0])){
-      this.drawMeasured(r,ctx,current,previous,fraction,view,time,s,moved||dirty);
+    const measured=pilot?.isField(s[0]);
+    if(measured||(targeted&&pilot.profile.keepStreetOnFallback)){
+      this.drawMeasured(r,ctx,current,previous,fraction,view,time,s,moved||dirty,measured?pilot.state.block:null);
       return;
     }
     this.leaveMeasured();
@@ -160,7 +162,7 @@ export class StationView{
     eye.position.y=lens.y;eye.lookAt(x,lens.focus,z);
     r.clear();r.shadowMap.autoUpdate=false;r.render(this.scene,eye);r.shadowMap.autoUpdate=true;
     overlay(ctx,view,eye,badges,s,this.district,
-      s[0]==='반월당'&&this.district.pilot?.state.status==='unavailable'?'상세 데이터 없음 · 기본 현장':'',
+      targeted&&pilot.state.status==='unavailable'?'상세 데이터 없음 · 기본 현장':'',
       current.field[3]===1?'18번 출구 보기 불가':'');
   }
   leaveMeasured(){
@@ -168,14 +170,19 @@ export class StationView{
     this.measured=false;
     this.district.scene.removeFromParent();
     this.district.measuredLight?.(false);
+    this.actors.scene.position.y=0;
     this.set.root.visible=true;
     this.pilotSun.visible=false;
     this.scene.fog=new T.FogExp2(0x7b929c,.028);
     this.scene.background=null;
   }
-  drawMeasured(r,ctx,current,previous,fraction,view,time,s,dirty){
-    const block=this.district.pilot.state.block;
-    const lens=banwoldangLens(block,current.field,view.width,view.height),eye=this.eye;
+  drawMeasured(r,ctx,current,previous,fraction,view,time,s,dirty,block){
+    const pilot=this.district.pilot,profile=pilot.profile;
+    const legacy=block?null:fieldLens(s,current.field,view.width,view.height);
+    const lens=block?pilotLens(block,current.field,view.width,view.height):{
+      ratio:legacy.aspect,atExit:false,fov:legacy.fov,x:legacy.x*1.9,z:legacy.z*1.9,y:legacy.y+.32,
+      targetX:0,targetZ:0,targetY:legacy.focus};
+    const eye=this.eye;
     if(!this.measured){
       this.measured=true;this.scene.add(this.district.scene);
       this.set.root.visible=false;this.pilotSun.visible=true;
@@ -183,6 +190,10 @@ export class StationView{
       this.scene.fog=this.pilotHaze;
     }
     this.scene.background=this.sky;
+    // Align only the artwork's feet/platform to the applied street surface;
+    // simulation, targeting and hit coordinates stay untouched.
+    const actorLift=block&&profile.region==='gwangju'?.28:0;
+    this.actors.scene.position.y=actorLift;
     this.actors.eyeYaw=Math.atan2(lens.x-lens.targetX,lens.z-lens.targetZ);
     const {badges}=this.combat.draw(this.actors,current,previous,fraction,
       fieldFrame(s,view,this.world.meters),time);
@@ -200,23 +211,28 @@ export class StationView{
     r.toneMappingExposure=.98;
     r.clear();r.render(this.scene,eye);
     r.shadowMap.autoUpdate=true;r.toneMappingExposure=1.13;
-    overlay(ctx,view,eye,badges,s,this.district,lens.atExit?'연결통로 위치 주변':pilotArtDescription,
-      lens.atExit?verifiedConnection:'');
-    const ax=block.data.x-block.data.anchor[0],az=block.data.z-block.data.anchor[1];
-    exitOverlay(ctx,view,eye,block.data.exits,ax,az,lens.atExit);
+    const fallbackLabel=pilot.state.status==='unavailable'?'상세 데이터 없음 · 기존 지도':'상세 도시 불러오는 중';
+    const mode=!block?fallbackLabel:lens.atExit?'출구 위치 주변':pilotArtDescription;
+    const note=lens.atExit?(profile.region==='daegu'?profile.notice:block.observed.ref+'번 출구 · '+(block.observed.landmark??'광주 1호선'))
+      :profile.region==='gwangju'?(current.field[3]===1?'출입구 좌표 사용 불가':profile.notice):'';
+    overlay(ctx,view,eye,badges,s,this.district,mode,note,actorLift);
+    if(block){
+      const ax=block.data.x-block.data.anchor[0],az=block.data.z-block.data.anchor[1];
+      exitOverlay(ctx,view,eye,block.data.exits,ax,az,lens.atExit?block.observed:null,profile.region==='gwangju'?1.00:0);
+    }
   }
   dispose(r){
     this.leave(r);this.pilotSun.shadow.dispose();this.sun.shadow.dispose();this.wet.target.dispose();this.backdrop.dispose();
     this.steel.dispose();this.set.dispose();this.scene.clear();
   }
 }
-function overlay(ctx,{width:w,height:h},eye,badges,station,district,mode='',note=''){
+function overlay(ctx,{width:w,height:h},eye,badges,station,district,mode='',note='',lift=0){
   ctx.clearRect(0,0,w,h);ctx.save();
   const fade=ctx.createRadialGradient(.5*w,.47*h,Math.min(w,h)*.28,.5*w,.49*h,Math.hypot(w,h)*.58);
   fade.addColorStop(0,'#08152500');fade.addColorStop(1,'#07152180');
   ctx.fillStyle=fade;ctx.fillRect(0,0,w,h);
   for(const [x,z,hp,len,color,y] of badges){
-    const p=new T.Vector3(x,y,z).multiplyScalar(1/FIELD_UNITS).project(eye);
+    const p=new T.Vector3(x,y,z).multiplyScalar(1/FIELD_UNITS);p.y+=lift;p.project(eye);
     if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>1)continue;
     const a=(p.x+1)*w*.5-len*.5,b=(1-p.y)*h*.5;
     ctx.fillStyle='#071018df';ctx.fillRect(a-1,b-1,len+2,5);
@@ -228,23 +244,21 @@ function overlay(ctx,{width:w,height:h},eye,badges,station,district,mode='',note
   if(w>306)ctx.fillText(mode||district.title+' / 현장',w-13,42,Math.max(130,w-125));
   if(note&&w>306)ctx.fillText(note,w-13,57,Math.max(130,w-125));
   ctx.textAlign='center';ctx.font='10px sans-serif';ctx.fillStyle='#f1f8f8';
-  const attribution=district.pilot?.state.active
-    ?'© OpenStreetMap contributors · Overture Maps · 대구교통공사'
-    :'© OpenStreetMap contributors';
+  const attribution=district.credits();
   ctx.fillText(attribution,w/2,h-7,w-18);ctx.restore();
 }
 
 // GIS waypoint only. Not an assertion that this label/hardware exists on
 // the sidewalk or that the underground access is a freestanding staircase.
-function exitOverlay(ctx,{width,height},eye,exits,ax,az,visited){
+function exitOverlay(ctx,{width,height},eye,exits,ax,az,observed,primaryLift){
   const labels=[];
   for(const e of exits){
     if(!/^\d{1,2}$/.test(e.ref))continue;
     const x=ax+e.p[0],z=az+e.p[1];
-    const primary=visited&&e.ref==='18'&&e.usesAsPassage;
+    const primary=e===observed;
     const distance=Math.hypot(x-eye.position.x,z-eye.position.z);
-    if(distance>82||(visited&&!primary&&distance>35))continue;
-    const p=new T.Vector3(x,primary?2.1:1.36,z).project(eye);
+    if(distance>82||(observed&&!primary&&distance>35))continue;
+    const p=new T.Vector3(x,primary?2.1+primaryLift:1.36,z).project(eye);
     if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>=1)continue;
     labels.push({e,x:(p.x+1)*width*.5,z:(1-p.y)*height*.5,distance,primary});
   }

@@ -494,6 +494,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   bool _landmarkView = false;
   bool get _banwoldangField =>
       _field && selected == '반월당' && stageMapKey(operationStage) == 'daegu';
+  bool get _hwajeongField =>
+      _field && selected == '화정' && stageMapKey(operationStage) == 'gwangju';
+  bool get _pilotField => _banwoldangField || _hwajeongField;
   double _orbit = 0, _lift = 0, _lens = 1, _pinch = 1;
 
   double _lastGestureScale = 1;
@@ -643,7 +646,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       transform: transform,
       selected: selected,
       fieldCamera: _field
-          ? [_orbit, _lift, _lens, if (_banwoldangField && _landmarkView) 1]
+          ? [_orbit, _lift, _lens, if (_pilotField && _landmarkView) 1]
           : null,
       paused: _suspended,
       onReady: () => _cityStatus(model, ready: true),
@@ -2030,9 +2033,13 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                         if (_nearbyFight(b) case final String station)
                                           if (station != selected)
                                             _viewButton('교전 이동', Icons.gps_fixed, () => _watchFight(station)),
-                                      if (_banwoldangField)
+                                      if (_pilotField)
                                         _viewButton(
-                                          _landmarkView ? '역 중심' : '18번 출구 주변',
+                                          _landmarkView
+                                              ? '역 중심'
+                                              : _banwoldangField
+                                              ? '18번 출구 주변'
+                                              : '출입구 보기',
                                           Icons.place_outlined,
                                           () => setState(() {
                                             _landmarkView = !_landmarkView;

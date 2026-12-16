@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {mapTiles} from './city-tiles.js';
 import {aerial} from './aerial.js';
-import {banwoldang} from './banwoldang.js';
+import {districtPilot} from './city-pilot.js';
 
 export const districts = {
   gwangju:      ['광주',        0xffd595, 0x50584f, 0xffd7a6, 0xcde1ed],
@@ -26,19 +26,25 @@ export function makeDistrict(world,invalidate,surfaces) {
   scene.add(ground.floor);
   const atlas=mapTiles(world,invalidate,surfaces,ground.texture);
   scene.add(atlas.root);
-  const pilot=banwoldang(world,invalidate,surfaces);
+  const pilot=districtPilot(world,invalidate,surfaces);
   if(pilot)scene.add(pilot.group);
   function update(view){
     ground.update(view);
     const measured=pilot?.prepare(view);
     // Eliminate the legacy theatrical relief under a coherent street-level
     // frame; otherwise the ground behind a 12 cm curb drops by 55 cm.
-    if(view.field&&measured)ground.floor.position.y=-.028;
+    const underground=view.field&&pilot?.profile.keepStreetOnFallback&&pilot.isTarget(view.station);
+    if(view.field&&(measured||underground))ground.floor.position.y=-.028;
     return atlas.update({...view,pilot:measured});
   }
-  return {title,accent,scene,pilot,update,hasInfrastructure:atlas.hasInfrastructure,
+  function credits(){
+    if(!pilot?.state.active)return '© OpenStreetMap contributors';
+    return '© OpenStreetMap contributors · Overture Maps · '+pilot.profile.credit;
+  }
+  return {title,accent,scene,pilot,update,credits,hasInfrastructure:atlas.hasInfrastructure,
     measuredLight(active){
-      sun.color.set(active?0xdeecf4:warm);sun.intensity=active?2.42:4.85;
+      const fieldTone=world.region==='gwangju'?0xf1e2c7:0xdeecf4;
+      sun.color.set(active?fieldTone:warm);sun.intensity=active?(world.region==='gwangju'?2.15:2.42):4.85;
     },dispose(){
     pilot?.dispose();atlas.dispose();ground.dispose();scene.clear();
   }};

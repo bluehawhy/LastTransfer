@@ -8,6 +8,7 @@ const hues={
   civic:colors([0xa4adac,0xb6ae9d,0x919d9e,0xaca197,0x9c9c91]),
   mixed:colors([0x998d85,0xaeb0a5,0x8e969c,0xa99e8e,0x9d9f90]),
   mall:colors([0xa8aaa4,0x9b9f9c,0xaba59b,0xaeab9a,0x939995]),
+  market:colors([0x9d978c,0xa49883,0x848b83,0xb0a390,0x9a8c7c]),
 };
 const brick=colors([0x90736a,0xa08374,0x806c60,0xa09588,0x8c7470]);
 const roof=colors([0x777a75,0x555d62,0x756f64,0x686b64,0x8c8271]);
@@ -16,9 +17,11 @@ const lintel=color(0x797d71), shutter=color(0x616967), sign=color(0x303c3b);
 const storePane=color(0x344854), blind=color(0x79716a), recess=color(0x242e2e);
 const fadedLit=color(0xa5764c), shutterRibs=color(0x777369);
 
-export function buildingStyle(b){
+export function buildingStyle(b,region){
   const use=b.use??'';
   if(b.publicFloors&&b.landmark==='더현대 대구')return 'mall';
+  if(b.name?.includes('화정동서부시장'))return 'market';
+  if(region==='gwangju'&&/학교|체육관/.test(b.name??''))return 'civic';
   if(/warehouse|industrial|shed|garage|manufactur/.test(use))return 'industrial';
   if(/apartment|dormitory|residential|house|terrace/.test(use))return 'housing';
   if(/retail|commercial|office|shop|mall|hotel|department/.test(use))return 'retail';
@@ -70,7 +73,7 @@ function useMaterial(type){
       shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
         float isWall=step(vWall.y,-.0002);
         float kind=${n}.0;
-        float fl=kind==5.?4.20:mix(3.01,3.63,step(.5,kind));
+        float fl=kind==5.?4.20:kind==6.?3.26:mix(3.01,3.63,step(.5,kind));
         float wide=kind==5.?4.90:kind==1.?3.20:kind==2.?4.92:kind==3.?3.54:2.67;
         vec2 p=vec2(vWall.x,-vWall.y);
         vec2 uv=vec2(p.x/wide,p.y/fl), cell=fract(uv), index=floor(uv);
@@ -92,6 +95,7 @@ function useMaterial(type){
         float mask=smoothstep(-.006,.034,d.x)*smoothstep(-.005,.026,d.y);
         if(kind==5.)mask *= p.y<7.8?.93:(step(.54,rand)*.61);
         if(kind==4.)mask *= .74+.18*rand;
+        if(kind==6.)mask *= p.y>3.36?.28:.46;
         float recess=(1.-smoothstep(.0,.025,min(d.x,d.y)));
         float crossbar=1.-smoothstep(.009,.04,abs(cell.x-.49));
         float transom=1.-smoothstep(.008,.028,abs(cell.y-.63));
@@ -139,7 +143,7 @@ function facade(batch,b,detail,style){
       face(0,w,b.start,b.start+.53,.018,dark);
       face(0,w,b.h-.22,b.h+.16,.09,parapet);ledge(0,w,b.h+.16,.09,parapet);
       if(b.h<4.2||b.start>.9)continue;
-      if(style==='retail'||style==='mall'||style==='mixed'&&(key+i)%3===0){
+      if(style==='retail'||style==='mall'||style==='market'||style==='mixed'&&(key+i)%3===0){
         // Generic use-dependent shopfront modules, never a claimed facade survey.
         const columns=Math.min(13,Math.max(1,Math.round(w/3.6)));
         const bay=w/columns;
@@ -148,7 +152,7 @@ function facade(batch,b,detail,style){
         for(let m=0;m<columns;m++){
           const l=m*bay,r=l+bay;
           face(l+.03,l+.22,.06,tall,.14,lintel);
-          const closed=(m+key+i)%5===0;
+          const closed=style==='market'?(m+key+i)%3!==1:(m+key+i)%5===0;
           face(l+.28,r-.20,.33,2.65,.053,closed?shutter:storePane);
           if(closed){
             for(let y=.4;y<2.59;y+=.177)
@@ -188,13 +192,13 @@ function facade(batch,b,detail,style){
   }
 }
 
-export function measuredBuildings(data) {
+export function measuredBuildings(data,observed) {
   const root=new T.Group(),types=Object.keys(hues);
   const materials=Object.fromEntries(types.map(type=>[type,useMaterial(type)]));
   const fittings=new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.8});
   const cells=new Map(), anchor=[data.anchor[0]-data.x,data.anchor[1]-data.z];
   function cell(key){let c=cells.get(key);if(!c){c={types:{},detail:new Batch(),close:0};cells.set(key,c);}return c;}
-  const secondary=data.exits.find(o=>o.ref==='18'&&o.usesAsPassage)?.p;
+  const secondary=observed?.p;
   const list=data.buildings.map(b=>{
     const [l,t,r,d]=bounds(b.rings[0]);
     const distance=([ax,az])=>Math.hypot(Math.max(l-ax,ax-r,0),Math.max(t-az,az-d,0));
@@ -202,7 +206,7 @@ export function measuredBuildings(data) {
       distance:Math.min(distance(anchor),secondary?distance(secondary)*1.12:Infinity)};
   }).sort((a,b)=>a.distance-b.distance);
   for(const [i,{b,key,distance}] of list.entries()){
-    const style=buildingStyle(b),c=cell(key), batch=c.types[style]??=new Batch();
+    const style=buildingStyle(b,data.profile?.region),c=cell(key), batch=c.types[style]??=new Batch();
     const detailed=i<54&&distance<165;
     if(detailed)c.close++;
     facade(batch,b,detailed?c.detail:null,style);

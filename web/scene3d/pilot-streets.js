@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {Batch,browning,color,colors,retained,solid} from './pilot-mesh.js';
 import {segmentNear} from './pilot-data.js';
 import {streetPaint} from './street-details.js';
+import {foliage} from './urban-props.js';
 
 const major=new Set(['motorway','trunk','primary','secondary','tertiary']);
 const paths=new Set(['pedestrian','footway','path','steps','cycleway']);
@@ -230,10 +231,21 @@ function parkedCar(mesh,x,z,yaw,variant) {
   mesh.quad(p(-w*.42,base+.84,1.18),p(w*.42,base+.84,1.18),p(w*.40,base+h,.73),p(-w*.40,base+h,.73),windshield);
   mesh.quad(p(w*.43,base+.85,-1.52),p(-w*.43,base+.85,-1.52),p(-w*.40,base+h,-.83),p(w*.40,base+h,-.83),windshield);
 }
-function planted(mesh,x,z,key) {
+function planted(mesh,x,z,key,organic) {
   const h=3.4+(key%5)*.23;
   const R=1.05+(key%3)*.30;
   solid(mesh,x,z,.2,.16,.16,h,trunk,trunk);
+  if(organic){
+    // Painted alpha canopies give the nearest Hwajeong silhouette leaf
+    // breakup. The old Banwoldang mesh/appearance remains unchanged.
+    for(let k=0;k<3;k++){
+      const angle=.31+key*.19+k*Math.PI/3,dx=Math.cos(angle)*R*1.17,dz=Math.sin(angle)*R*1.17;
+      organic.quad([x-dx,h-R*.80,z-dz],[x+dx,h-R*.80,z+dz],
+        [x+dx,h+R*1.16,z+dz],[x-dx,h+R*1.16,z-dz],leaf[(key+k)%leaf.length],
+        [[0,0],[1,0],[1,1],[0,1]]);
+    }
+    return;
+  }
   // Three decentered low-poly crown clusters, not geometric cubes.
   for(let m=0;m<3;m++){
     const ox=x+Math.sin(m*2.1)*R*.62,oz=z+Math.cos(m*2.1)*R*.50,cy=h+.30+m*.48,pr=R*(1.07-m*.14);
@@ -246,8 +258,10 @@ function planted(mesh,x,z,key) {
     }
   }
 }
-export function measuredStreets(data,bind,surfaces,buildingMask) {
+export function measuredStreets(data,bind,surfaces,buildingMask,observed) {
   const terrain=new Batch(5.5), paving=new Batch(2.4),paint=new Batch(),fixtures=new Batch(3.6),neon=new Batch();
+  const hwajeong=data.profile?.region==='gwangju';
+  const treeLeaves=hwajeong&&typeof document!=='undefined'?new Batch():null;
   const stats=roadPolys(data.roads,bind,data.signals,data.crossings,terrain,paving,paint,fixtures);
   stats.signals=0;
   const poles=new Set();
@@ -262,7 +276,7 @@ export function measuredStreets(data,bind,surfaces,buildingMask) {
     if(heads(signal,bind,fixtures,neon))stats.signals++;
   }
   const anchor=[data.anchor[0]-data.x,data.anchor[1]-data.z];
-  const secondary=data.exits.find(e=>e.ref==='18'&&e.usesAsPassage)?.p;
+  const secondary=observed?.p;
   const placed=[];
   let details=0,cars=0,trees=0;
   for(const [i,{road,a,b}] of bind.all.entries()){
@@ -288,7 +302,11 @@ export function measuredStreets(data,bind,surfaces,buildingMask) {
       const h=6.21+(i%3)*.37;solid(fixtures,x,z,.23,.111,.111,h,frame,frame,yaw);
       solid(fixtures,x-seg.uz*side*.64,z+seg.ux*side*.64,h,1.44,.13,.11,frame,silver,yaw);
       solid(neon,x-seg.uz*side*1.26,z+seg.ux*side*1.26,h-.12,.27,.30,.115,fadedAmber,fadedAmber,yaw);
-      if(trees<19&&i%3!==0){planted(fixtures,x+seg.ux*2.6,z+seg.uz*2.6,i);trees++;}
+      const tx=x+seg.ux*2.6,tz=z+seg.uz*2.6;
+      // Keep the mapped exit and its guidance readable. This affects only
+      // procedural roadside trees, never the documented park geometry.
+      const blocksExit=hwajeong&&secondary&&Math.hypot(tx-secondary[0],tz-secondary[1])<29;
+      if(trees<19&&i%3!==0&&!blocksExit){planted(fixtures,tx,tz,i,treeLeaves);trees++;}
     }else if(i%7===3)solid(fixtures,x,z,.22,.095,.095,.69,frame,rust,yaw);
     const clearOfCamera=Math.hypot(px-anchor[0],pz-anchor[1])>24&&
       (!secondary||Math.hypot(px-secondary[0],pz-secondary[1])>31);
@@ -306,12 +324,17 @@ export function measuredStreets(data,bind,surfaces,buildingMask) {
   const p=new T.MeshStandardMaterial(base), f=new T.MeshStandardMaterial(base);
   const m=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
   const n=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true});
-  surfaces?.apply(a,'asphalt',0xbcbcbc,.28);surfaces?.apply(p,'pavers',0xa4abb0,.16);
-  browning(a,'pilot-asphalt');browning(p,'pilot-pavers');streetPaint(m);
+  surfaces?.apply(a,'asphalt',hwajeong?0xc3c7ca:0xbcbcbc,hwajeong?.18:.28);surfaces?.apply(p,'pavers',0xa4abb0,.16);
+  browning(a,hwajeong?'pilot-asphalt-gwangju':'pilot-asphalt');browning(p,'pilot-pavers');streetPaint(m);
   const root=retained(new T.Group(),terrain.mesh(a,'pilot:road',true),paving.mesh(p,'pilot:curb and walk',true),
     fixtures.mesh(f,'pilot:furniture',true),paint.mesh(m,'pilot:road paint'),neon.mesh(n,'pilot:signal heads'));
   // Pavement receives existing dynamic actor shadows, but must not cast a
   // whole flat plane into the shadow map.
   for(const mesh of root.children)if(mesh.name==='pilot:road'||mesh.name==='pilot:curb and walk')mesh.castShadow=false;
-  return {root,materials:[a,p,f,m,n],metrics:stats};
+  const materials=[a,p,f,m,n],maps=[];
+  if(treeLeaves?.triangles){
+    const canopy=foliage();materials.push(canopy);maps.push(canopy.map);
+    retained(root,treeLeaves.mesh(canopy,'pilot:textured roadside foliage'));
+  }
+  return {root,materials,maps,metrics:stats};
 }

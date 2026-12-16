@@ -86,7 +86,7 @@ function stations(kit, world, live, view, district) {
     if (size<11&&!built) {
       kit.shape('light',glow,px,2,pz,hot?7:3,1,hot?7:3,Math.PI/4);
     } else if(!built) {
-      if(id==='반월당'&&district.pilot?.state.active)kit.shape('light',glow,px,2,pz,8,1.2,8,Math.PI/4);
+      if(district.pilot?.profile.underground&&district.pilot.isTarget(id)&&district.pilot.state.active)kit.shape('light',glow,px,2,pz,8,1.2,8,Math.PI/4);
       else stationConcourse(kit,px,pz,-yaw,w,glow,hot);
     }
     labels.push({id,name,px,pz,origin,target,selected,built,glow,degree,
@@ -153,9 +153,7 @@ function overlay(ctx, labels, view, district, {badges,occupied}) {
   if(status){ctx.font='10px sans-serif';ctx.fillText(status,width-12,45);}
 
   ctx.font='10px sans-serif';ctx.fillStyle='#f2f7f8';ctx.textAlign='center';
-  const credits=district.pilot?.state.active
-    ?'© OpenStreetMap contributors · Overture Maps · 대구교통공사'
-    :'© OpenStreetMap contributors';
+  const credits=district.credits();
   if(district.pilot?.state.active){
     ctx.textAlign='left';
     ctx.fillText(credits,47,height-9,Math.max(115,width-181));

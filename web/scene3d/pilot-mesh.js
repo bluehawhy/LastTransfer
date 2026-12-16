@@ -63,10 +63,10 @@ export function browning(mat,tag){
         diffuseColor.rgb*=.73+.27*smoothstep(.004,.026,joint);
       `:''}
     `).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      ${tag==='pilot-asphalt'?`
+      ${tag.startsWith('pilot-asphalt')?`
         float wet=.5+.32*sin(vWeather.x*.92+sin(vWeather.z*.44))+
             .18*sin(vWeather.z*1.6-vWeather.x*.57);
-        roughnessFactor*=mix(1.07,.64,smoothstep(.56,.82,wet));
+        roughnessFactor*=mix(1.07,${tag==='pilot-asphalt-gwangju'?'.83':'.64'},smoothstep(.56,.82,wet));
       `:''}
     `);
   };

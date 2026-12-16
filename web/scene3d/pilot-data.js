@@ -1,6 +1,17 @@
 // Optional localized data, isolated from the campaign graph and the regional
 // 640 m tile transport. Importing this module never fetches by itself.
-export const BANWOLDANG = Object.freeze({id:'반월당',lon:128.5934097,lat:35.8655108});
+export const BANWOLDANG = Object.freeze({
+  id:'반월당',region:'daegu',slug:'banwoldang',lon:128.5934097,lat:35.8655108,
+  projection:'EPSG:3857-center-scale',underground:true,observerRef:'18',
+  credit:'대구교통공사',notice:'18번 출구 · 더현대 대구 1층 연결',
+});
+export const HWAJEONG = Object.freeze({
+  id:'화정',region:'gwangju',slug:'gwangju-hwajeong',lon:126.8768469,lat:35.1519537,
+  projection:'regional-linear',underground:true,observerRef:'2',keepStreetOnFallback:true,
+  credit:'광주교통공사',notice:'광주 도시철도 1호선 · 지하역',
+});
+export const PROFILES=Object.freeze({daegu:BANWOLDANG,gwangju:HWAJEONG});
+export const profileFor=world=>PROFILES[world.region]??null;
 const A=6378137, R=Math.PI/180;
 const webY=lat=>Math.asinh(Math.tan(lat*R));
 const point = p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<=850);
@@ -10,18 +21,24 @@ const number = (p,min,max)=>Number.isFinite(p)&&p>=min&&p<=max;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist2=(x,z,a,b)=>(x-a)**2+(z-b)**2;
 
-export function pilotCenter(world){
-  if(world.region!=='daegu')return null;
-  return world.stations.find(s=>s[0]===BANWOLDANG.id)??null;
+export function pilotCenter(world,profile=BANWOLDANG){
+  if(!profile||world.region!==profile.region)return null;
+  return world.stations.find(s=>s[0]===profile.id)??null;
 }
 
 // Daegu registers to the existing Web Mercator tile export (zoom 14, art
 // units distinct from CSS px). Translate local true metres to this exact grid.
-export function projection(world,station,center) {
+export function projection(world,station,center,profile=BANWOLDANG) {
+  if(profile.projection==='regional-linear'){
+    // The Gwangju exporter already uses the same exact fixed regional
+    // longitude/latitude scales as Flutter and the existing 640m tiles.
+    return {x:station[2]*world.meters,z:station[3]*world.meters,groundScale:1,
+      toLocal:([e,n])=>[e,-n]};
+  }
   const reference=(world.width??1672)*world.meters/40960*16384*2048/(2*Math.PI);
   const groundScale=reference/(A*Math.cos(center.lat*R));
-  const x=station[2]*world.meters+(center.lon-BANWOLDANG.lon)*R*reference;
-  const z=station[3]*world.meters-(webY(center.lat)-webY(BANWOLDANG.lat))*reference;
+  const x=station[2]*world.meters+(center.lon-profile.lon)*R*reference;
+  const z=station[3]*world.meters-(webY(center.lat)-webY(profile.lat))*reference;
   return {x,z,groundScale,toLocal:([e,n])=>[e*groundScale,-n*groundScale]};
 }
 function site(entry){
@@ -31,16 +48,17 @@ function site(entry){
     heading:number(entry.heading,-2*Math.PI,2*Math.PI)?entry.heading:null};
 }
 
-export function readPilot(data, world) {
-  const station=pilotCenter(world);
-  if(!station||data?.schema!==1||data.projection!=='EPSG:3857-center-scale'||
-     !data.center||!number(data.center.lon,128.587,128.601)||!number(data.center.lat,35.859,35.873)||
+export function readPilot(data,world,profile=BANWOLDANG) {
+  const station=pilotCenter(world,profile);
+  if(!station||data?.schema!==1||data.region!==profile.region||data.projection!==profile.projection||
+     !data.center||!number(data.center.lon,profile.lon-.000009,profile.lon+.000009)||
+     !number(data.center.lat,profile.lat-.000009,profile.lat+.000009)||
      !number(data.radiusMeters,450,550)||
      !number(data.metersPerGameUnit,world.meters*.999,world.meters*1.001)||
      !Array.isArray(data.gameCenter)||!data.gameCenter.every(Number.isFinite)||data.gameCenter.length!==2||
      !Array.isArray(data.buildings)||data.buildings.length>2400||
      !Array.isArray(data.roads)||data.roads.length>2400) return null;
-  const transform=projection(world,station,data.center);
+  const transform=projection(world,station,data.center,profile);
   const pos=transform.toLocal;
   const {x,z}=transform;
   // Runtime game metres and the pack's locally grounded metres differ by
@@ -61,10 +79,14 @@ export function readPilot(data, world) {
   if(buildings.length<12||roads.length<8)return null;
   const features=name=>(Array.isArray(data[name])?data[name]:[]).slice(0,240)
     .map(site).filter(Boolean).map(o=>({...o,p:pos(o.p)}));
+  const greens=(Array.isArray(data.greens)?data.greens:[]).slice(0,30)
+    .filter(g=>g&&Array.isArray(g.rings)&&g.rings.length>0&&g.rings.length<=10&&g.rings.every(r=>line(r,3)))
+    .map(g=>({id:short(String(g.id??'')),name:short(g.name),kind:short(g.kind),source:short(g.source),
+      rings:g.rings.map(r=>r.map(pos))}));
   return {...transform,anchor:[station[2]*world.meters,station[3]*world.meters],
     radius:data.radiusMeters*transform.groundScale, buildings,roads,
-    signals:features('signals'),crossings:features('crossings'),exits:features('exits'),
-    provenance:data.provenance??{},station,connections:data.connections??[]};
+    signals:features('signals'),crossings:features('crossings'),exits:features('exits'),greens,
+    provenance:data.provenance??{},station,profile,connections:data.connections??[]};
 }
 
 export function segmentNear(x,z,a,b){

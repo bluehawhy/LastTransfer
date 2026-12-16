@@ -4,18 +4,18 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {BANWOLDANG,pilotCenter,projection,readPilot,roadIndex} from '../../web/scene3d/pilot-data.js';
 import {buildingIndex,insideRing,buildingStyle} from '../../web/scene3d/pilot-buildings.js';
-import {banwoldang,banwoldangLens,makeMeasuredBlock} from '../../web/scene3d/banwoldang.js';
+import {districtPilot,pilotLens,makeMeasuredBlock} from '../../web/scene3d/city-pilot.js';
 
 const data=JSON.parse(gunzipSync(readFileSync(new URL('../../web/scene3d/pilot/banwoldang.json.gz',import.meta.url))));
 const world={region:'daegu',width:1672,meters:23.70631509492055,
   stations:[['반월당','반월당',704.6608063146617,528.5312121168583,0,4]]};
 
-test('one spatially registered pilot; no requests or impact in seven other regions',()=>{
+test('Banwoldang projection is independently registered and never applies to another region',()=>{
   for(const region of ['gwangju','daejeon','busan-city','incheon','seoul-city','busan','capital']){
     const w={...world,region};
     assert.equal(pilotCenter(w),null);
     assert.equal(readPilot(data,w),null);
-    assert.equal(banwoldang(w,()=>assert.fail()),null);
+    assert.equal(districtPilot(w,()=>assert.fail(),null,BANWOLDANG),null);
   }
   const p=projection(world,world.stations[0],BANWOLDANG);
   assert.ok(Math.abs(p.x-16704.911110)<.02);
@@ -69,11 +69,11 @@ test('chunk-batched buildings and ground scene stay within a mobile render budge
   assert.ok(objects<65,objects);
   assert.ok(tris<130000,tris);
   assert.ok(b.metrics.close<=54);
-  const start=banwoldangLens(b,[0,0,1],412,630);
-  const landmark=banwoldangLens(b,[0,0,1,1],412,630);
+  const start=pilotLens(b,[0,0,1],412,630);
+  const landmark=pilotLens(b,[0,0,1,1],412,630);
   assert.equal(start.atExit,false);assert.equal(landmark.atExit,true);
   assert.ok(Math.hypot(landmark.targetX,landmark.targetZ)>220);
   assert.ok(!b.ownsBuilding(b.data.anchor[0]+landmark.x,b.data.anchor[1]+landmark.z));
-  assert.ok(banwoldangLens(b,[0,0,1.42,1],412,630).fov<landmark.fov);
+  assert.ok(pilotLens(b,[0,0,1.42,1],412,630).fov<landmark.fov);
   b.dispose();b.dispose();
 });
