@@ -125,7 +125,9 @@ export function tower(k, x,z,size,name,time,level,hp,pulse,heading=0,hurt=0,stat
     } else k.shape(type,color,x+(X*C+Z*S)*size,Y*size,z+(Z*C-X*S)*size,
       w*size,h*size,d*size,yaw+fixed,pitch,roll);
   };
-  drawTowerModel(p,on=>{crown=on;},name,light,size>=32);
+  const turn=on=>{crown=on;};
+  if(size>=32&&k.detailTower&&Object.hasOwn(towerArt,name))k.detailTower(p,turn,name,light);
+  else drawTowerModel(p,turn,name,light,size>=32);
   if(hurt>.1&&size<=115)p('ring',ember,0,.18,0,1.26-hurt*.2,1.26-hurt*.2,1,0,Math.PI/2);
   if(hp<.45&&size>115){
     for(let i=0;i<8;i++){

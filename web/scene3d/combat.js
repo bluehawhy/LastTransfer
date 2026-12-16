@@ -1,3 +1,4 @@
+import {towerBatches} from './tower-detail.js';
 import * as T from './vendor/three.module.min.js';
 import {clamp, Kit, TAU, texture} from './shapes.js';
 import {crowns, lamps, tower, zombie} from './actors.js';
@@ -16,7 +17,7 @@ export const towerPixels=ppm=>zoom(ppm,59,18,102);
 
 // All flashes share two unlit batches. No light sources or texture uploads
 // per actor, and no full-screen bloom pass on mobile.
-export function actorKit() {
+export function actorKit(invalidate) {
   const halo=texture(64,(ctx,n)=>{
     const r=n/2, g=ctx.createRadialGradient(r,r,0,r,r,r);
     for(const [p,a] of [[0,1],[.17,.65],[.43,.24],[.76,.06],[1,0]])
@@ -39,6 +40,7 @@ export function actorKit() {
     .add('spark',n.spark,new T.BoxGeometry(),new T.MeshBasicMaterial(overlay))
     .add('halo',n.halo,new T.PlaneGeometry(),new T.MeshBasicMaterial({
       ...overlay, map:halo, blending:T.AdditiveBlending, opacity:.85}));
+  kit.detailTower=towerBatches(kit,invalidate);
   kit.characters=new CharacterPool(kit.scene);
   return kit;
 }

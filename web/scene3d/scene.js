@@ -179,7 +179,7 @@ export async function createCity(host,world,fail) {
   const rails=new Kit().init(16000)
     .add('subway',4600,new T.BoxGeometry(),new T.MeshLambertMaterial({
       transparent:true, opacity:.38,depthWrite:false}));
-  const stops=new Kit().init(3000), actors=actorKit();
+  const stops=new Kit().init(3000), actors=actorKit(invalidate);
   const colors = new Map();
   for(const [name] of world.routes)if(!colors.has(name))colors.set(name,swatches[colors.size%swatches.length]);
   const combat=new Combat(world,sample);
