@@ -83,7 +83,7 @@ export function readPilot(data,world,profile=BANWOLDANG) {
     .filter(g=>g&&Array.isArray(g.rings)&&g.rings.length>0&&g.rings.length<=10&&g.rings.every(r=>line(r,3)))
     .map(g=>({id:short(String(g.id??'')),name:short(g.name),kind:short(g.kind),source:short(g.source),
       rings:g.rings.map(r=>r.map(pos))}));
-  return {...transform,anchor:[station[2]*world.meters,station[3]*world.meters],
+  return {...transform,metersPerUnit:world.meters,anchor:[station[2]*world.meters,station[3]*world.meters],
     radius:data.radiusMeters*transform.groundScale, buildings,roads,
     signals:features('signals'),crossings:features('crossings'),exits:features('exits'),greens,
     provenance:data.provenance??{},station,profile,connections:data.connections??[]};

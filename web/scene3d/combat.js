@@ -104,7 +104,7 @@ function streak(k,source,u,t,name,color) {
   burst(k,x,y,z,size*.78,t,color);
 }
 
-function layout(row,previous,fraction,view,ppm,dead=false) {
+export function layout(row,previous,fraction,view,ppm,dead=false,stage=null) {
   const [id,kind,ux,uz,heading,phase,hp,lane,station]=row;
   const size=(view.field?1.68*FIELD_UNITS:zoom(ppm,48,11,85))*(kind===2?1.48:1);
   const move=previous&&phase<0&&previous[5]<0?1-fraction:0;
@@ -126,7 +126,22 @@ function layout(row,previous,fraction,view,ppm,dead=false) {
     x-=Math.sin(yaw)*d;
     z-=Math.cos(yaw)*d;
   }
-  return {id,kind,station,x,z,yaw,contact,size,hp,dead,hit:0};
+  const walking=stage?.(row,previous,fraction);
+  if(walking){
+    x=walking.x*FIELD_UNITS;z=walking.z*FIELD_UNITS;yaw=walking.yaw;
+  }else if(stage&&phase>=0&&previous?.[5]<0&&fraction<1&&!dead){
+    // Cross-fade positions, not visibility or time: the same rig takes
+    // the familiar attack fan without a visible jump when contact begins.
+    const lead=stage(previous,null,1);
+    if(lead?.inbound&&lead.distance<8){
+      const w=fraction*fraction*(3-2*fraction);
+      x=lead.x*FIELD_UNITS+(x-lead.x*FIELD_UNITS)*w;
+      z=lead.z*FIELD_UNITS+(z-lead.z*FIELD_UNITS)*w;
+      const turn=Math.atan2(Math.sin(yaw-lead.yaw),Math.cos(yaw-lead.yaw));
+      yaw=lead.yaw+turn*w;
+    }
+  }
+  return {id,kind,station,x,z,yaw,contact,size,hp,dead,staged:Boolean(walking),hit:0};
 }
 
 function icon(k,x,z,size,kind,yaw) {
@@ -170,13 +185,17 @@ export class Combat {
     }
   }
 
-  draw(k,current,previous,fraction,view,time) {
+  draw(k,current,previous,fraction,view,time,street=null) {
     const ppm=view.scale/this.meters, size=view.field?FIELD_TOWER:towerPixels(ppm);
     const detail=ppm>=.47, badges=[], occupied=[];
     const visible=view.field?(x,z)=>Math.abs(x)<22*FIELD_UNITS&&Math.abs(z)<22*FIELD_UNITS:
       (x,z)=>Math.abs(x)<view.width/2+145&&Math.abs(z)<view.height/2+195;
+    const visibleUnit=u=>u.staged||visible(u.x,u.z);
+    const station=current.selected;
+    const placed=Boolean(street&&current.towers.some(t=>t[0]===station));
+    const project=street ? (row,before,weight)=>street.project(row,before,weight,this.byId,placed) : null;
     const units=new Map();
-    const add=(row,dead)=>units.set(row[0],layout(row,previous.get(row[0]),fraction,view,ppm,dead));
+    const add=(row,dead)=>units.set(row[0],layout(row,previous.get(row[0]),fraction,view,ppm,dead,project));
     for(const row of current.units)add(row,false);
     for(const row of current.defeated??[])add(row,true);
     const active=[], pulses=new Map();
@@ -207,10 +226,10 @@ export class Combat {
       if(hp<1)badges.push(view.field?[x,z,hp,39,hp<.3?0xef6139:0x9ae998,size*((towerArt[name]?.height??1.18)+.16)]:
         [x,z+size*.68,hp,33,hp<.3?0xef6139:0x9ae998]);
     }
-    const priority=k.characters?.select([...units.values()].filter(u=>visible(u.x,u.z)),view.width,!!view.field);
+    const priority=k.characters?.select([...units.values()].filter(visibleUnit),view.width,!!view.field);
     for(const u of units.values()){
       const {x,z,yaw,size,kind,id,hp,contact,hit,dead}=u;
-      if(!visible(x,z))continue;
+      if(!visibleUnit(u))continue;
       if(dead){
         if(detail&&hit>0)burst(k,x,size*.45,z,size,1-hit,kind===2?0xffaa46:ember,true);
         continue;
@@ -233,7 +252,7 @@ export class Combat {
         const base=towers.get(station), s=this.byId.get(station);
         if(!s)continue;
         const [x,z]=center(s);
-        if(!visible(x,z)&&!visible(u.x,u.z))continue;
+        if(!visible(x,z)&&!visibleUnit(u))continue;
         const yaw=base?.yaw??Math.atan2(u.x-x,u.z-z);
         const name=style??base?.name;
         const [height,radius,left=0]=crowns[name]??[.73,.24];

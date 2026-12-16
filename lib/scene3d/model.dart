@@ -18,6 +18,10 @@ class SceneModel {
   int _nextId = 0;
   int _id(Zombie z) => _ids[z] ??= ++_nextId;
 
+  late final List<String> _firstRoute = battle.origins.isEmpty
+      ? const []
+      : battle.pathFrom(battle.origins.first);
+
   late final String world = jsonEncode({
     'region': region,
     'shotDuration': BattleShot.duration,
@@ -26,6 +30,8 @@ class SceneModel {
     'height': DaeguMapGeometry.mapHeight,
     'target': battle.targetStationId,
     'origins': battle.origins,
+    if (_firstRoute.length > 1)
+      'primaryApproach': _firstRoute[_firstRoute.length - 2],
     'stations': [
       for (final s in geometry.stationPoints.entries)
         [
@@ -86,7 +92,7 @@ class SceneModel {
     );
   }
 
-  List<Object> _unit(Zombie z, int lane) {
+  List<Object> _unit(Zombie z, int lane, {String? fieldStation}) {
     final p = pose(z);
     return [
       _id(z),
@@ -100,10 +106,30 @@ class SceneModel {
       (z.hp / z.maxHp).clamp(0.0, 1.0),
       lane,
       z.attackingTower ?? '',
+      if (fieldStation != null &&
+          z.attackingTower == null &&
+          z.edge + 1 < z.path.length &&
+          (z.path[z.edge] == fieldStation ||
+              z.path[z.edge + 1] == fieldStation))
+        _approachEdge(z),
     ];
   }
 
-  String frame(String selected, {required bool paused, List<double>? fieldCamera}) {
+  // Optional draw-only metadata. Keep the normal tactical coordinates,
+  // authoritative target ID, and hit payload identical. Hidden crawlers
+  // are still filtered out before any following road art can see them.
+  List<Object> _approachEdge(Zombie z) {
+    final from = z.path[z.edge], to = z.path[z.edge + 1];
+    final length = battle.distance(from, to) * 1000;
+    return [from, to, (length - z.progress * 1000).clamp(0.0, length), length];
+  }
+
+  String frame(
+    String selected, {
+    required bool paused,
+    List<double>? fieldCamera,
+  }) {
+    final fieldStation = fieldCamera == null ? null : selected;
     final units = <List<Object>>[];
     final attackers = <String, int>{};
     for (final z in battle.zombies) {
@@ -113,7 +139,7 @@ class SceneModel {
           ? 0
           : attackers.update(station, (n) => n + 1, ifAbsent: () => 0);
       _lanes[z] = lane;
-      units.add(_unit(z, lane));
+      units.add(_unit(z, lane, fieldStation: fieldStation));
     }
     // A lethal hit removes its target from zombies before the next frame.
     // Keep just the final pose for the lifetime of the real visual event.
@@ -128,7 +154,10 @@ class SceneModel {
       if (fieldCamera != null) 'field': fieldCamera,
       'units': units,
       if (defeated.isNotEmpty)
-        'defeated': [for (final z in defeated) _unit(z, _lanes[z] ?? 0)],
+        'defeated': [
+          for (final z in defeated)
+            _unit(z, _lanes[z] ?? 0, fieldStation: fieldStation),
+        ],
       'towers': [
         for (final t in battle.placements.entries)
           [

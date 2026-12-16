@@ -179,7 +179,11 @@ export class StationView{
   drawMeasured(r,ctx,current,previous,fraction,view,time,s,dirty,block){
     const pilot=this.district.pilot,profile=pilot.profile;
     const legacy=block?null:fieldLens(s,current.field,view.width,view.height);
-    const lens=block?pilotLens(block,current.field,view.width,view.height):{
+    // The initial street lens looks down the real first ingress instead of
+    // behind it. Manual orbit and the separately documented exit still work.
+    const first=s[0]===this.world.target&&this.combat.byId.get(this.world.primaryApproach);
+    const approach=first&&block?.approach.routeFor(first);
+    const lens=block?pilotLens(block,current.field,view.width,view.height,approach):{
       ratio:legacy.aspect,atExit:false,fov:legacy.fov,x:legacy.x*1.9,z:legacy.z*1.9,y:legacy.y+.32,
       targetX:0,targetZ:0,targetY:legacy.focus};
     const eye=this.eye;
@@ -196,7 +200,7 @@ export class StationView{
     this.actors.scene.position.y=actorLift;
     this.actors.eyeYaw=Math.atan2(lens.x-lens.targetX,lens.z-lens.targetZ);
     const {badges}=this.combat.draw(this.actors,current,previous,fraction,
-      fieldFrame(s,view,this.world.meters),time);
+      fieldFrame(s,view,this.world.meters),time,block?.approach);
     eye.aspect=lens.ratio;eye.fov=lens.fov;eye.near=.13;eye.far=540;
     eye.position.set(lens.x,lens.y,lens.z);eye.lookAt(lens.targetX,lens.targetY,lens.targetZ);
     eye.updateProjectionMatrix();

@@ -4,6 +4,7 @@ import {BANWOLDANG,profileFor,pilotCenter,readPilot,roadIndex} from './pilot-dat
 import {measuredBuildings,buildingIndex} from './pilot-buildings.js';
 import {isCarriageway,measuredStreets} from './pilot-streets.js';
 import {measuredGreens} from './pilot-greens.js';
+import {streetApproaches} from './pilot-approach.js';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const tall=(o)=>o.h>=18;
@@ -160,7 +161,9 @@ export function makeMeasuredBlock(data,surfaces){
   const metrics={...buildings.metrics,...streets.metrics,parks:greens.parkCount,parkTrees:greens.treeCount,
     exits:data.exits.length,modelTriangles:exit.meshCount};
   let closed=false;
-  return {root,metrics,data,profile,heading,landmark,observed,exitHeading,signAnchor:exit.signAnchor,ownsBuilding,ownsRoad,roadSegment,details:buildings.details,
+  const approach=streetApproaches(data,binding,index,isCarriageway);
+  return {root,metrics,data,profile,heading,landmark,observed,exitHeading,signAnchor:exit.signAnchor,
+    ownsBuilding,ownsRoad,roadSegment,approach,details:buildings.details,
     dispose(){
       if(closed)return;closed=true;
       const geometries=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);});
@@ -216,11 +219,15 @@ export function districtPilot(world,invalidate,surfaces,profile=profileFor(world
   dispose(){controller.abort();state.block?.dispose();group.clear();}};
 }
 
-export function pilotLens(block,[orbit,lift,zoom,observer],width,height){
+export function pilotLens(block,[orbit,lift,zoom,observer],width,height,approach){
   const ratio=width/height, atExit=observer===1&&Boolean(block.observed);
   const daegu=block.profile===BANWOLDANG;
   const range=clamp((atExit?23.1:daegu?15.8:16.9)/Math.sqrt(zoom),9.6,26);
-  const yaw=(atExit?block.exitHeading:block.heading)+Math.PI+(atExit?-.61:daegu?-.51:-.63)+orbit;
+  const facing=atExit?block.exitHeading:approach?.heading??block.heading;
+  // View from the side of the ingress so the foreground checkpoint
+  // does not hide a distant silhouette directly behind its own roof.
+  const sight=approach&&!atExit;
+  const yaw=facing+Math.PI+(atExit?-.61:sight?.31:daegu?-.51:-.63)+orbit;
   const [ax,az]=block.data.anchor;
   const [ox,oz]=atExit?[block.data.x+block.observed.p[0]-ax,block.data.z+block.observed.p[1]-az]:[0,0];
   let x,z;
@@ -235,7 +242,9 @@ export function pilotLens(block,[orbit,lift,zoom,observer],width,height){
   const k=atExit&&block.signAnchor?(ratio<1?(daegu?.47:.61):.22):0;
   const shiftX=k?(block.signAnchor[0]-block.observed.p[0])*k:0;
   const shiftZ=k?(block.signAnchor[1]-block.observed.p[1])*k:0;
+  const aimX=sight?6.4*Math.sin(facing):.7*Math.sin(yaw+Math.PI);
+  const aimZ=sight?6.4*Math.cos(facing):.7*Math.cos(yaw+Math.PI);
   return {ratio,atExit,fov:clamp((ratio>1.2?56:atExit?70:67)/Math.sqrt(zoom),46,76),
-    x,z,y:(daegu?2.35:2.54)+lift*.65,targetX:ox+.7*Math.sin(yaw+Math.PI)+shiftX,targetZ:oz+.7*Math.cos(yaw+Math.PI)+shiftZ,
+    x,z,y:(daegu?2.35:2.54)+lift*.65,targetX:ox+aimX+shiftX,targetZ:oz+aimZ+shiftZ,
     targetY:(atExit?(daegu?2.7:2.47):daegu?1.58:1.25)+lift*.54};
 }
