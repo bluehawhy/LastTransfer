@@ -3,6 +3,7 @@ import {FIELD_UNITS} from './combat.js';
 import {stationSet} from './station-set.js';
 import {clamp} from './shapes.js';
 import {weatherTowerSurface} from './checkpoint-tower.js';
+import {banwoldangLens,pilotArtDescription,verifiedConnection} from './banwoldang.js';
 
 export function fieldLens(station,[orbit,lift,zoom],width,height){
   const aspect=width/height,v=clamp(1/aspect,.68,1.68),yaw=orbit-station[4]-.32;
@@ -42,6 +43,15 @@ export class StationView{
     this.eye=new T.PerspectiveCamera();
     this.scene=new T.Scene();this.scene.fog=new T.FogExp2(0x7b929c,.028);
     this.haze=new T.FogExp2(0x90a4ab,.009);
+    this.pilotHaze=new T.FogExp2(0x6c818b,.0048);this.shadowTick=0;
+    this.pilotSun=new T.DirectionalLight(0xedf1f1,1.25);
+    this.pilotSun.position.set(-60,88,-56);
+    this.pilotSun.castShadow=true;this.pilotSun.visible=false;
+    Object.assign(this.pilotSun.shadow.camera,{left:-48,right:48,top:53,bottom:-53,near:4,far:209});
+    this.pilotSun.shadow.camera.updateProjectionMatrix();
+    this.pilotSun.shadow.mapSize.set(1024,1024);
+    this.pilotSun.shadow.normalBias=.195;this.pilotSun.shadow.bias=-.0003;
+    this.scene.add(this.pilotSun,this.pilotSun.target);
     this.sky=new T.Color(0x92a0ab);surfaces.fetch('sky',map=>{this.sky=map;});
     this.set=stationSet(surfaces);this.scene.add(this.set.root);
     this.wet=mirror(this.set.road);this.backdrop=new T.WebGLRenderTarget(1,1);
@@ -93,6 +103,7 @@ export class StationView{
   leave(r){
     if(!this.saved)return;
     const s=this.saved;
+    this.leaveMeasured();
     for(const [l,old] of s.lights)l.visible=old;
     for(const [b,m,c,rec] of s.batches){b.material=m;b.castShadow=c;b.receiveShadow=rec;}
     this.actors.scene.removeFromParent();this.actors.scene.scale.setScalar(1);
@@ -105,7 +116,16 @@ export class StationView{
     if(moved){
       this.station=s;this.offset=0;this.lastTime=time;this.set.set(s,this.district);
     }
-    if(moved||dirty)this.district.update({x:s[2],z:s[3],width:720,height:720,scale:this.world.meters,field:true});
+    if(moved||dirty){
+      const span=s[0]==='반월당'&&this.district.pilot?.state.status==='ready'?980:720;
+      this.district.update({x:s[2],z:s[3],width:span,height:span,
+        scale:this.world.meters,field:true,station:s[0]});
+    }
+    if(this.district.pilot?.isField(s[0])){
+      this.drawMeasured(r,ctx,current,previous,fraction,view,time,s,moved||dirty);
+      return;
+    }
+    this.leaveMeasured();
     const lens=fieldLens(s,current.field,width,height),eye=this.eye;
     const contacts=current.units.filter(u=>u[8]===s[0]), actor=contacts.find(u=>u[1]===2)??contacts[0];
     const offset=actor?-Math.sin(actor[4]+s[4])*(actor[1]===2?1.06:.81):0;
@@ -139,14 +159,58 @@ export class StationView{
     this.set.ground.visible=true;this.scene.background=this.backdrop.texture;
     eye.position.y=lens.y;eye.lookAt(x,lens.focus,z);
     r.clear();r.shadowMap.autoUpdate=false;r.render(this.scene,eye);r.shadowMap.autoUpdate=true;
-    overlay(ctx,view,eye,badges,s,this.district);
+    overlay(ctx,view,eye,badges,s,this.district,
+      s[0]==='반월당'&&this.district.pilot?.state.status==='unavailable'?'상세 데이터 없음 · 기본 현장':'',
+      current.field[3]===1?'18번 출구 보기 불가':'');
+  }
+  leaveMeasured(){
+    if(!this.measured)return;
+    this.measured=false;
+    this.district.scene.removeFromParent();
+    this.district.measuredLight?.(false);
+    this.set.root.visible=true;
+    this.pilotSun.visible=false;
+    this.scene.fog=new T.FogExp2(0x7b929c,.028);
+    this.scene.background=null;
+  }
+  drawMeasured(r,ctx,current,previous,fraction,view,time,s,dirty){
+    const block=this.district.pilot.state.block;
+    const lens=banwoldangLens(block,current.field,view.width,view.height),eye=this.eye;
+    if(!this.measured){
+      this.measured=true;this.scene.add(this.district.scene);
+      this.set.root.visible=false;this.pilotSun.visible=true;
+      this.district.measuredLight?.(true);
+      this.scene.fog=this.pilotHaze;
+    }
+    this.scene.background=this.sky;
+    this.actors.eyeYaw=Math.atan2(lens.x-lens.targetX,lens.z-lens.targetZ);
+    const {badges}=this.combat.draw(this.actors,current,previous,fraction,
+      fieldFrame(s,view,this.world.meters),time);
+    eye.aspect=lens.ratio;eye.fov=lens.fov;eye.near=.13;eye.far=540;
+    eye.position.set(lens.x,lens.y,lens.z);eye.lookAt(lens.targetX,lens.targetY,lens.targetZ);
+    eye.updateProjectionMatrix();
+    // Move the one shadow frustum to the selected point; recompute only
+    // on lens changes or every third drawn combat image, never per prop.
+    const {x,z}=this.pilotSun.target.position;
+    if(x!==lens.targetX||z!==lens.targetZ){
+      this.pilotSun.target.position.set(lens.targetX,0,lens.targetZ);
+      this.pilotSun.position.set(lens.targetX-60,88,lens.targetZ-56);
+    }
+    r.shadowMap.autoUpdate=dirty||(++this.shadowTick%3===0);
+    r.toneMappingExposure=.98;
+    r.clear();r.render(this.scene,eye);
+    r.shadowMap.autoUpdate=true;r.toneMappingExposure=1.13;
+    overlay(ctx,view,eye,badges,s,this.district,lens.atExit?'연결통로 위치 주변':pilotArtDescription,
+      lens.atExit?verifiedConnection:'');
+    const ax=block.data.x-block.data.anchor[0],az=block.data.z-block.data.anchor[1];
+    exitOverlay(ctx,view,eye,block.data.exits,ax,az,lens.atExit);
   }
   dispose(r){
-    this.leave(r);this.sun.shadow.dispose();this.wet.target.dispose();this.backdrop.dispose();
+    this.leave(r);this.pilotSun.shadow.dispose();this.sun.shadow.dispose();this.wet.target.dispose();this.backdrop.dispose();
     this.steel.dispose();this.set.dispose();this.scene.clear();
   }
 }
-function overlay(ctx,{width:w,height:h},eye,badges,station,district){
+function overlay(ctx,{width:w,height:h},eye,badges,station,district,mode='',note=''){
   ctx.clearRect(0,0,w,h);ctx.save();
   const fade=ctx.createRadialGradient(.5*w,.47*h,Math.min(w,h)*.28,.5*w,.49*h,Math.hypot(w,h)*.58);
   fade.addColorStop(0,'#08152500');fade.addColorStop(1,'#07152180');
@@ -161,7 +225,41 @@ function overlay(ctx,{width:w,height:h},eye,badges,station,district){
   ctx.textAlign='right';ctx.font='bold 14px sans-serif';ctx.fillStyle='#f2f8fa';
   if(w>312)ctx.fillText(station[1],w-13,25,Math.min(220,w-180));
   ctx.fillStyle='#'+district.accent.toString(16).padStart(6,'0');ctx.font='bold 11px sans-serif';
-  if(w>312)ctx.fillText(district.title+' / 현장',w-13,42);
+  if(w>306)ctx.fillText(mode||district.title+' / 현장',w-13,42,Math.max(130,w-125));
+  if(note&&w>306)ctx.fillText(note,w-13,57,Math.max(130,w-125));
   ctx.textAlign='center';ctx.font='10px sans-serif';ctx.fillStyle='#f1f8f8';
-  ctx.fillText('© OpenStreetMap contributors',w/2,h-7);ctx.restore();
+  const attribution=district.pilot?.state.active
+    ?'© OpenStreetMap contributors · Overture Maps · 대구교통공사'
+    :'© OpenStreetMap contributors';
+  ctx.fillText(attribution,w/2,h-7,w-18);ctx.restore();
+}
+
+// GIS waypoint only. Not an assertion that this label/hardware exists on
+// the sidewalk or that the underground access is a freestanding staircase.
+function exitOverlay(ctx,{width,height},eye,exits,ax,az,visited){
+  const labels=[];
+  for(const e of exits){
+    if(!/^\d{1,2}$/.test(e.ref))continue;
+    const x=ax+e.p[0],z=az+e.p[1];
+    const primary=visited&&e.ref==='18'&&e.usesAsPassage;
+    const distance=Math.hypot(x-eye.position.x,z-eye.position.z);
+    if(distance>82||(visited&&!primary&&distance>35))continue;
+    const p=new T.Vector3(x,primary?2.1:1.36,z).project(eye);
+    if(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))>=1)continue;
+    labels.push({e,x:(p.x+1)*width*.5,z:(1-p.y)*height*.5,distance,primary});
+  }
+  labels.sort((a,b)=>Number(b.primary)-Number(a.primary)||a.distance-b.distance);
+  ctx.save();
+  const taken=[];
+  for(const {e,x,z,primary} of labels.slice(0,4)){
+    if(x<34||x>width-34||z<65||z>height-152||
+      taken.some(([a,b])=>Math.abs(x-a)<72&&Math.abs(z-b)<25))continue;
+    const label=e.ref+'번 출구',w=68;
+    ctx.fillStyle=primary?'#efbd74':'#101d21e8';
+    ctx.beginPath();ctx.roundRect(x-w/2,z-11,w,22,4);ctx.fill();
+    ctx.fillStyle=primary?'#202826':'#e9e4ce';
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 11px sans-serif';ctx.fillText(label,x,z+.6);
+    taken.push([x,z]);
+  }
+  ctx.restore();
 }

@@ -172,14 +172,24 @@ function building(faces, shadows, row, overview, trim, roofDetail) {
   }
 }
 
-function tileMesh(rows,materials,overview,near,closeRoad,decorate) {
+function tileMesh(rows,materials,overview,near,closeRoad,decorate,pilot,gx,gz) {
   const [roads, buildings]=rows;
   const streets=streetGroup(decorate),blocks=new Faces(),shadows=new Faces(),glow=new Faces();
   const close=new Faces(),trim=new Faces();
-  for(const row of roads)road(streets,glow,row,overview,closeRoad);
+  for(const row of roads){
+    if(pilot?.roadSegment(gx+row[2],gz+row[3],gx+row[4],gz+row[5]))continue;
+    road(streets,glow,row,overview,closeRoad);
+  }
   const detailed=near?new Set(buildings.map(row=>[(row[3]-near[0])**2+(row[4]-near[1])**2,row])
     .filter(([d])=>d<154**2).sort((a,b)=>a[0]-b[0]).slice(0,17).map(pair=>pair[1])):null;
   for(const row of buildings){
+    if(pilot){
+      const [l,t,r,b]=extent(row,3);
+      let x=0,z=0;
+      const a=(row.length-3)/2;
+      for(let i=3;i+1<row.length;i+=2){x+=row[i]/a;z+=row[i+1]/a;}
+      if(pilot.ownsBuilding(gx+x,gz+z)||pilot.ownsBuilding(gx+(l+r)/2,gz+(t+b)/2))continue;
+    }
     // The stage's fictional train/apron can overlap the real-world atlas
     // close to its starting point. Omit only those foreground conflicts
     // from this cinematic pass (never from the tactical map).
@@ -247,7 +257,7 @@ function onScreen(bounds,frame){
   return l<=frame[2]&&r>=frame[0]&&t<=frame[3]&&b>=frame[1];
 }
 
-function infrastructureMesh(data,materials,box,close){
+function infrastructureMesh(data,materials,box,close,pilot){
   const physical=new Faces(),markings=new Faces();
   const x=(box[0]+box[2])*.5,z=(box[1]+box[3])*.5;
   const distance=([l,t,r,b])=>Math.hypot(Math.max(l-x,x-r,0),Math.max(t-z,z-b,0));
@@ -256,7 +266,7 @@ function infrastructureMesh(data,materials,box,close){
   for(const [,row] of visible)railShape(physical,row,box,close);
   if(close)for(const row of data.crossings.filter(([u,v])=>onScreen([u,v,u,v],box))
     .sort((a,b)=>(a[0]-x)**2+(a[1]-z)**2-(b[0]-x)**2-(b[1]-z)**2).slice(0,96)){
-    crossingShape(markings,row);
+    if(!pilot?.ownsRoad(row[0],row[1]))crossingShape(markings,row);
   }
   const result=new T.Group();
   const rails=physical.mesh(materials.rail),crossings=markings.mesh(materials.paint);
@@ -405,7 +415,7 @@ export function mapTiles(world,invalidate,surfaces,noise) {
   function drop(group) {
     for(const mesh of group.children)mesh.geometry.dispose();
   }
-  function update({x,z,width,height,scale,field}){
+  function update({x,z,width,height,scale,field,pilot}){
     const ppm=scale/world.meters;
     root.position.set(-x*scale,0,-z*scale);root.scale.setScalar(ppm);
     root.clear();active.clear();
@@ -416,10 +426,10 @@ export function mapTiles(world,invalidate,surfaces,noise) {
       const box=[Math.floor((mx-radiusX)/bucket)*bucket,Math.floor((mz-radiusZ)/bucket)*bucket,
         Math.ceil((mx+radiusX)/bucket)*bucket,Math.ceil((mz+radiusZ)/bucket)*bucket];
       const close=field||ppm>=INFRA_MIN_DETAIL;
-      const key=box.join(',')+'@'+close;
+      const key=box.join(',')+'@'+close+Boolean(pilot);
       let mesh=infrastructureMeshes.get(key);
       if(mesh)infrastructureMeshes.delete(key);
-      else mesh=infrastructureMesh(infrastructure,materials,box,close);
+      else mesh=infrastructureMesh(infrastructure,materials,box,close,pilot);
       infrastructureMeshes.set(key,mesh);root.add(mesh);
       if(infrastructureMeshes.size>3){
         const prune=infrastructureMeshes.keys().next().value;
@@ -473,10 +483,12 @@ export function mapTiles(world,invalidate,surfaces,noise) {
       const near=field&&Math.hypot((i+.5)*t-mx,(j+.5)*t-mz)<t*.72+154;
       const sx=Math.round(mx/64)*64,sz=Math.round(mz/64)*64;
       const closeRoad=field||ppm>=.45;
-      const k=key+'@'+overview+(closeRoad?(field?'-field':'-near'):'')+(near?'|'+Math.round(mx)+','+Math.round(mz):'');
+      const pilotTile=pilot&&pilot.data.x>i*t-680&&pilot.data.x<(i+1)*t+680&&
+        pilot.data.z>j*t-680&&pilot.data.z<(j+1)*t+680?pilot:null;
+      const k=key+'@'+overview+(pilotTile?'-pilot':'')+(closeRoad?(field?'-field':'-near'):'')+(near?'|'+Math.round(mx)+','+Math.round(mz):'');
       let entry=cached.get(k);
       if(!entry){
-        entry=tileMesh(all.get(key),materials,overview,near?[sx-i*t,sz-j*t,mx-i*t,mz-j*t]:null,closeRoad,closeRoad&&!field);
+        entry=tileMesh(all.get(key),materials,overview,near?[sx-i*t,sz-j*t,mx-i*t,mz-j*t]:null,closeRoad,closeRoad&&!field,pilotTile,i*t,j*t);
         entry.position.set(i*t,0,j*t);
       }else cached.delete(k);
       cached.set(k,entry);

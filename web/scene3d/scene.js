@@ -65,7 +65,7 @@ function railway(kit, world, view, colors, physical) {
   kit.end();
 }
 
-function stations(kit, world, live, view) {
+function stations(kit, world, live, view, district) {
   const {width,height,x,z,scale}=view;
   const labels=[];
   const ppm=scale/world.meters, size=clamp(46*ppm,8,102);
@@ -86,7 +86,8 @@ function stations(kit, world, live, view) {
     if (size<11&&!built) {
       kit.shape('light',glow,px,2,pz,hot?7:3,1,hot?7:3,Math.PI/4);
     } else if(!built) {
-      stationConcourse(kit,px,pz,-yaw,w,glow,hot);
+      if(id==='반월당'&&district.pilot?.state.active)kit.shape('light',glow,px,2,pz,8,1.2,8,Math.PI/4);
+      else stationConcourse(kit,px,pz,-yaw,w,glow,hot);
     }
     labels.push({id,name,px,pz,origin,target,selected,built,glow,degree,
       rank:selected?6:target?5:built?4:origin?3:degree>2?2:1,
@@ -152,7 +153,13 @@ function overlay(ctx, labels, view, district, {badges,occupied}) {
   if(status){ctx.font='10px sans-serif';ctx.fillText(status,width-12,45);}
 
   ctx.font='10px sans-serif';ctx.fillStyle='#f2f7f8';ctx.textAlign='center';
-  ctx.fillText('© OpenStreetMap contributors',width/2,height-10);
+  const credits=district.pilot?.state.active
+    ?'© OpenStreetMap contributors · Overture Maps · 대구교통공사'
+    :'© OpenStreetMap contributors';
+  if(district.pilot?.state.active){
+    ctx.textAlign='left';
+    ctx.fillText(credits,47,height-9,Math.max(115,width-181));
+  }else ctx.fillText(credits,width/2,height-10,Math.max(80,width-32));
   ctx.shadowBlur=0;
 }
 
@@ -242,7 +249,7 @@ export async function createCity(host,world,fail) {
       railway(rails,world,view,colors,district.hasInfrastructure());
     }
     if(dirty||stationKey!==key){
-      labels=stations(stops,world,current,view);
+      labels=stations(stops,world,current,view,district);
       stationKey=key;
     }
     dirty=false;

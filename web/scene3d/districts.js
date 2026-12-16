@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {mapTiles} from './city-tiles.js';
 import {aerial} from './aerial.js';
+import {banwoldang} from './banwoldang.js';
 
 export const districts = {
   gwangju:      ['광주',        0xffd595, 0x50584f, 0xffd7a6, 0xcde1ed],
@@ -25,11 +26,20 @@ export function makeDistrict(world,invalidate,surfaces) {
   scene.add(ground.floor);
   const atlas=mapTiles(world,invalidate,surfaces,ground.texture);
   scene.add(atlas.root);
+  const pilot=banwoldang(world,invalidate,surfaces);
+  if(pilot)scene.add(pilot.group);
   function update(view){
     ground.update(view);
-    return atlas.update(view);
+    const measured=pilot?.prepare(view);
+    // Eliminate the legacy theatrical relief under a coherent street-level
+    // frame; otherwise the ground behind a 12 cm curb drops by 55 cm.
+    if(view.field&&measured)ground.floor.position.y=-.028;
+    return atlas.update({...view,pilot:measured});
   }
-  return {title,accent,scene,update,hasInfrastructure:atlas.hasInfrastructure,dispose(){
-    atlas.dispose();ground.dispose();scene.clear();
+  return {title,accent,scene,pilot,update,hasInfrastructure:atlas.hasInfrastructure,
+    measuredLight(active){
+      sun.color.set(active?0xdeecf4:warm);sun.intensity=active?2.42:4.85;
+    },dispose(){
+    pilot?.dispose();atlas.dispose();ground.dispose();scene.clear();
   }};
 }

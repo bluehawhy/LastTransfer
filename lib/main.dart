@@ -491,6 +491,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   final mapViewportKey = GlobalKey();
   SceneModel? _city;
   bool _field = false;
+  bool _landmarkView = false;
+  bool get _banwoldangField =>
+      _field && selected == '반월당' && stageMapKey(operationStage) == 'daegu';
   double _orbit = 0, _lift = 0, _lens = 1, _pinch = 1;
 
   double _lastGestureScale = 1;
@@ -503,6 +506,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       _lastFieldSwitch = watch.elapsedMilliseconds;
       _tracking = null;
       _field = !_field;
+      _landmarkView = false;
       _orbit = _lift = 0;
       _lens = 1;
     });
@@ -592,6 +596,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   void _watchFight(String station) {
     setState(() {
       selected = station;
+      _landmarkView = false;
       _orbit = _lift = 0;
       _lens = 1;
     });
@@ -637,7 +642,9 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       model: model,
       transform: transform,
       selected: selected,
-      fieldCamera: _field ? [_orbit, _lift, _lens] : null,
+      fieldCamera: _field
+          ? [_orbit, _lift, _lens, if (_banwoldangField && _landmarkView) 1]
+          : null,
       paused: _suspended,
       onReady: () => _cityStatus(model, ready: true),
       onFailure: () => _cityStatus(model, ready: false),
@@ -2023,6 +2030,16 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                         if (_nearbyFight(b) case final String station)
                                           if (station != selected)
                                             _viewButton('교전 이동', Icons.gps_fixed, () => _watchFight(station)),
+                                      if (_banwoldangField)
+                                        _viewButton(
+                                          _landmarkView ? '역 중심' : '18번 출구 주변',
+                                          Icons.place_outlined,
+                                          () => setState(() {
+                                            _landmarkView = !_landmarkView;
+                                            _orbit = _lift = 0;
+                                            _lens = 1;
+                                          }),
+                                        ),
                                       _viewButton(
                                         _field ? '전술 지도' : '현장 시점',
                                         _field ? Icons.map_outlined : Icons.videocam_outlined,
