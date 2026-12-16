@@ -11,6 +11,7 @@ import 'daegu_tile_map.dart';
 import 'surface/region_surface.dart';
 import 'ui/game_style.dart';
 import 'ui/battle_view_state.dart';
+import 'ui/field_zoom.dart';
 import 'ui/global_banner.dart';
 
 import 'battle.dart';
@@ -19,6 +20,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/game.dart' hide Matrix4;
+import 'package:flutter/gestures.dart' show PointerScrollEvent, PointerScaleEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -486,9 +488,14 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
   bool _field = false;
   double _orbit = 0, _lift = 0, _lens = 1, _pinch = 1;
 
-  void _toggleField() {
+  double _lastGestureScale = 1;
+  int _lastFieldSwitch = -1000;
+
+  void _toggleField({String? station}) {
     if (!_cityReady) return;
     setState(() {
+      if (station != null) selected = station;
+      _lastFieldSwitch = watch.elapsedMilliseconds;
       _tracking = null;
       _field = !_field;
       _orbit = _lift = 0;
@@ -503,19 +510,77 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         targets.firstOrNull)?.attackingTower;
   }
 
+  void _zoomToField(double oldScale, Offset focus) {
+    if (!_cityReady || _field || _suspended || report != null ||
+        battle?.status != 'playing' || watch.elapsedMilliseconds - _lastFieldSwitch < 240) {
+      return;
+    }
+    final layout = _mapLayout();
+    if (layout == null) return;
+    final scale = transform.value.getMaxScaleOnAxis();
+    final ratio = layout.image.width / mapGeometry!.widthMeters;
+    final center = layout.mapAt(transform.value, layout.center);
+    final station = zoomStation(
+      previous: oldScale * ratio,
+      current: scale * ratio,
+      maxPixelsPerMeter: _maxMapScale * ratio,
+      width: layout.viewport.width,
+      height: layout.viewport.height,
+      focusX: focus.dx,
+      focusY: focus.dy,
+      selected: selected,
+      stations: mapGeometry!.stationPoints.entries.map((entry) {
+        final p = (entry.value - center) * (layout.fit * scale) + layout.center;
+        return (id: entry.key, x: p.dx, y: p.dy);
+      }),
+    );
+    if (station != null) _toggleField(station: station);
+  }
+
+  void _fieldScroll(double factor) {
+    if (_suspended || !_field || factor == 1 ||
+        watch.elapsedMilliseconds - _lastFieldSwitch < 175) return;
+    if (factor < 1 && _lens <= .75001) {
+      _toggleField();
+      // Center the station just inspected: an off-center wheel entry
+      // must not leave it beyond the cursor on the next approach.
+      final layout = _mapLayout();
+      if (layout == null) return;
+      final ratio = layout.image.width / mapGeometry!.widthMeters;
+      final ppm = transform.value.getMaxScaleOnAxis() * ratio;
+      final back = fieldThreshold(_maxMapScale * ratio) * .72;
+      if (ppm > back) _focusStation(metersPerPixel: 1 / back);
+    } else {
+      _changeZoom(factor);
+    }
+  }
+
   Widget _fieldControls() => Positioned.fill(
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _suspended ? null : showStationSheet,
-      onScaleStart: (_) => _pinch = _lens,
-      onScaleUpdate: (event) {
-        if (_suspended) return;
-        setState(() {
-          _orbit -= event.focalPointDelta.dx * .009;
-          _lift = (_lift + event.focalPointDelta.dy * .009).clamp(-.7, 3).toDouble();
-          _lens = (_pinch * event.scale).clamp(.75, 1.65).toDouble();
-        });
+    child: Listener(
+      onPointerSignal: (event) {
+        if (event is PointerScrollEvent) {
+          _fieldScroll(math.exp(-event.scrollDelta.dy / 285));
+        } else if (event is PointerScaleEvent) {
+          _fieldScroll(event.scale);
+        }
       },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _suspended ? null : showStationSheet,
+        onScaleStart: (_) => _pinch = _lens,
+        onScaleUpdate: (event) {
+          if (_suspended) return;
+          if (event.pointerCount >= 2 && _pinch * event.scale < .62) {
+            _fieldScroll(event.scale);
+            return;
+          }
+          setState(() {
+            _orbit -= event.focalPointDelta.dx * .009;
+            _lift = (_lift + event.focalPointDelta.dy * .009).clamp(-.7, 3).toDouble();
+            _lens = (_pinch * event.scale).clamp(.75, 1.65).toDouble();
+          });
+        },
+      ),
     ),
   );
 
@@ -579,8 +644,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       BattleMapDisplay.flat => ('평면 지도', '3D 보기로 바꿀 수 있습니다.'),
       BattleMapDisplay.loading3d => ('3D 로딩', '준비되는 동안 평면 지도를 표시합니다.'),
       BattleMapDisplay.city3d => _field
-          ? ('현장 시점', '드래그로 시점을 돌리고, 화면을 눌러 선택한 역의 타워를 관리하세요.')
-          : ('3D 지도', '역을 선택한 뒤 현장 시점을 누르면 지상에서 교전을 볼 수 있어요.'),
+          ? ('현장 시점', '드래그로 회전 · 스크롤로 확대하거나 축소해 전술 지도로 복귀 · 눌러서 역 관리')
+          : ('3D 지도', '역 위에서 스크롤이나 두 손가락으로 계속 확대하면 현장 시점으로 전환돼요.'),
       BattleMapDisplay.unavailable3d => (
         '3D 불가 · 평면',
         '3D를 표시하지 못해 평면으로 전환했습니다. 지도에서 다시 시도할 수 있습니다.',
@@ -918,10 +983,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
     }
     final layout = _mapLayout();
     if (layout == null) return;
-    final zoom = (transform.value.getMaxScaleOnAxis() * factor).clamp(1.0, _maxMapScale).toDouble();
+    final oldScale = transform.value.getMaxScaleOnAxis();
+    final zoom = (oldScale * factor).clamp(1.0, _maxMapScale).toDouble();
     _tracking = null;
     transform.value = zoom == 1 ? Matrix4.identity() :
         layout.centered(layout.mapAt(transform.value, layout.center), zoom);
+    if (factor > 1) _zoomToField(oldScale, layout.center);
   }
 
   bool _mapKeys(KeyEvent event) {
@@ -1880,7 +1947,17 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                               Positioned.fill(
                                 child: InteractiveViewer(
                                   transformationController: transform,
-                                  onInteractionStart: (_) => _tracking = null,
+                                  onInteractionStart: (_) {
+                                    _tracking = null;
+                                    _lastGestureScale = transform.value.getMaxScaleOnAxis();
+                                  },
+                                  onInteractionUpdate: (event) {
+                                    final next = transform.value.getMaxScaleOnAxis();
+                                    if (next > _lastGestureScale) {
+                                      _zoomToField(_lastGestureScale, event.localFocalPoint);
+                                    }
+                                    _lastGestureScale = next;
+                                  },
                                   minScale: 1,
                                   maxScale: _maxMapScale,
                                   boundaryMargin: const EdgeInsets.all(80),

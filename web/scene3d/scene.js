@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js';
+import {stationConcourse} from './urban-props.js';
 import {Kit, clamp} from './shapes.js';
 import {makeDistrict} from './districts.js';
 import {motionKernel} from './actors.js';
@@ -67,7 +68,7 @@ function railway(kit, world, view, colors, physical) {
 function stations(kit, world, live, view) {
   const {width,height,x,z,scale}=view;
   const labels=[];
-  const ppm=scale/world.meters, size=clamp(36*ppm,8,76);
+  const ppm=scale/world.meters, size=clamp(46*ppm,8,102);
   const towerIds=new Map(live.towers.map(([id,name])=>[id,name]));
   kit.start();
   for(const [id,name,sx,sz,yaw,degree] of world.stations) {
@@ -85,18 +86,11 @@ function stations(kit, world, live, view) {
     if (size<11&&!built) {
       kit.shape('light',glow,px,2,pz,hot?7:3,1,hot?7:3,Math.PI/4);
     } else if(!built) {
-      kit.shape('box',0x555f61,px,w*.042,pz,w,w*.085,w*.58,yaw);
-      kit.shape('box',0x172b31,px,w*.164,pz,w*.73,w*.26,w*.41,yaw);
-      kit.shape('box',0xb8bdb3,px,w*.305,pz,w*.94,w*.065,w*.57,yaw);
-      kit.shape('light',glow,px,w*.254,pz,w*.875,w*.035,w*.537,yaw);
-      for(let a=-1;a<=1;a++) {
-        kit.shape('box',0x718285,px+Math.cos(yaw)*a*w*.29,w*.355,
-          pz-Math.sin(yaw)*a*w*.29,w*.12,w*.038,w*.38,yaw);
-      }
+      stationConcourse(kit,px,pz,-yaw,w,glow,hot);
     }
     labels.push({id,name,px,pz,origin,target,selected,built,glow,degree,
       rank:selected?6:target?5:built?4:origin?3:degree>2?2:1,
-      lift:built?Math.max(towerPixels(ppm)*(towerArt[towerIds.get(id)]?.height??1.23),32):w*.46});
+      lift:built?Math.max(towerPixels(ppm)*(towerArt[towerIds.get(id)]?.height??1.23),32):w*.57});
   }
   kit.end();
   return labels.sort((a,b)=>b.rank-a.rank);
@@ -105,9 +99,13 @@ function stations(kit, world, live, view) {
 function overlay(ctx, labels, view, district, {badges,occupied}) {
   const {width,height}=view;
   ctx.clearRect(0,0,width,height);
+  const air=ctx.createLinearGradient(width*.21,0,width*.54,height);
+  air.addColorStop(0,'#ffd29724');air.addColorStop(.5,'#c7dfef04');
+  air.addColorStop(1,'#14294029');
+  ctx.fillStyle=air;ctx.fillRect(0,0,width,height);
   const fade=ctx.createRadialGradient(width*.49,height*.47,width*.11,width*.51,height*.46,
     Math.hypot(width,height)*.63);
-  fade.addColorStop(0,'#08121b00');fade.addColorStop(1,'#0412199d');
+  fade.addColorStop(0,'#08121b00');fade.addColorStop(1,'#0412198a');
   ctx.fillStyle=fade;ctx.fillRect(0,0,width,height);
   const forbidden=[[0,0,266,57],[0,height-55,65,height],[width-51,height-149,width,height],[width-116,height-48,width,height]];
   ctx.textBaseline='middle';ctx.textAlign='center';
@@ -189,6 +187,12 @@ export async function createCity(host,world,fail) {
   const tilt=.80;
   eye.position.set(0,8000*Math.cos(tilt),8000*Math.sin(tilt));
   eye.lookAt(0,0,0);
+  // Cache static urban lighting and geometry. Zombies, tower animations,
+  // targeting and the HUD remain live. Do not allocate a max-DPR target
+  // on large monitors; the size cap also bounds GPU memory.
+  const plate=new T.WebGLRenderTarget(1,1,{samples:2,colorSpace:T.SRGBColorSpace});
+  const background=new T.Scene();
+  background.background=plate.texture;
   const view={x:0,z:0,scale:0,width:0,height:0};
   let prev, current, previousPositions=new Map(), received=0;
   let dirty=true, stationKey='', labels=[], raf, ready, disposed=false, lastDraw=-Infinity;
@@ -229,6 +233,12 @@ export async function createCity(host,world,fail) {
     if(inField){stationView.leave(renderer);dirty=true;inField=false;}
     if(dirty) {
       district.status=district.update(view);
+      const ratio=Math.min(renderer.getPixelRatio(),1720/Math.max(width,height),Math.sqrt(1474560/(width*height)));
+      plate.setSize(Math.ceil(width*ratio),Math.ceil(height*ratio));
+      renderer.setRenderTarget(plate);
+      renderer.clear();
+      renderer.render(district.scene,eye);
+      renderer.setRenderTarget(null);
       railway(rails,world,view,colors,district.hasInfrastructure());
     }
     if(dirty||stationKey!==key){
@@ -238,7 +248,7 @@ export async function createCity(host,world,fail) {
     dirty=false;
     const encounter=combat.draw(actors,current,previousPositions,fraction,view,time);
     renderer.clear();
-    renderer.render(district.scene,eye);
+    renderer.render(background,eye);
     // Gameplay objects remain readable, even where a game rail chord runs
     // through a real OSM building and when a tower is behind an apartment.
     for(const k of [rails,stops,actors]){
@@ -264,6 +274,7 @@ export async function createCity(host,world,fail) {
       disposed=true;cancelAnimationFrame(raf);
       canvas.removeEventListener('webglcontextlost',lost);
       stationView?.dispose(renderer);surfaces.dispose();
+      plate.dispose();background.background=null;
       district.dispose();actors.characters.dispose();
       for(const k of [rails,stops,actors])k.dispose();
       renderer.dispose();

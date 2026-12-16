@@ -1,4 +1,6 @@
 import * as T from './vendor/three.module.min.js';
+import {foliage,streetscape} from './urban-props.js';
+import {skyline,waterways} from './aerial.js';
 import {facadeTrim,facadeSurface} from './facades.js';
 import {streetMeshes,streetSection,streetPaint,apartmentRoof} from './street-details.js';
 import {railShape,crossingShape,readInfrastructure,INFRA_MIN_DETAIL} from './track-details.js';
@@ -58,14 +60,28 @@ const walls = [
   [0xcac4b6,0xb8bec2,0xaf9b93,0xb1b7ad],
   [0x9eafb5,0x7d929e,0xa5a3a6,0xa9b2a7],
 ].map(r=>r.map(c));
-const roofs = [0x808681,0xa5a8a1,0x6a808b].map(c);
-const shade = c(0x1c2730);
-const light = c(0xd4b584);
+const roofs = [
+  [0x83837b,0x638283,0x86817c,0x8c7d72,0x62747f,0x618075,0x93938c],
+  [0x949995,0xa3a59e,0x809590,0xbab9af,0x9b9b8e,0x91a39b,0x828b86],
+  [0x829297,0x617884,0x768e8b,0x9c938a,0x979c99,0x7c8694,0x6b8276],
+].map(r=>r.map(c));
+const shade = c(0x0f2032);
 
 function road(out,glow,row,overview,close=false){
   streetMeshes(out,row,overview,close);
   const info=streetSection(row,overview);
   if(overview||!info)return;
+  if(close){
+    // The regional major-road pass is larger than the 640m street tiles.
+    // Budget each cell independently so the start of a pack cannot consume
+    // the budget of a distant station in the same frustum.
+    if(out.cells){
+      const key=Math.floor(info.x/640)+','+Math.floor(info.z/640);
+      out.count=out.cells.get(key)??0;
+      streetscape(out,info);
+      out.cells.set(key,out.count);
+    }else streetscape(out,info);
+  }
   const {type,half,x,z,ux,uz,length:n}=info;
   if(type>=2&&n>31&&((Math.abs(x+z+(x+ux*n)+(z+uz*n))|0)%3===0)){
     const px=x+ux*n*.5+uz*(half+1),pz=z+uz*n*.5-ux*(half+1);
@@ -77,8 +93,9 @@ function road(out,glow,row,overview,close=false){
     out.walk.quad([px-.59,5.84,pz],[px+.59,5.84,pz],[px+.59,6.18,pz],[px-.59,6.18,pz],bulbColor);
   }
 }
-function streetGroup(){
-  return {asphalt:new Faces(8),walk:new Faces(4),paint:new Faces()};
+function streetGroup(decorate=false){
+  return {asphalt:new Faces(8),walk:new Faces(4),paint:new Faces(),
+    ...(decorate?{props:new Faces(),shade:new Faces(),trees:new Faces(),count:0}:{})};
 }
 function districtPaving(mat,surfaces,name){
   if(!surfaces)return;
@@ -87,7 +104,10 @@ function districtPaving(mat,surfaces,name){
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
       vec3 actual=texture2D(map,vMapUv).rgb;
       float luminance=dot(actual,vec3(.24,.67,.09));
-      diffuseColor.rgb *= clamp(.75 + 1.8*luminance,.77,1.61);
+      float puddle=smoothstep(.49,.73,.5+.16*sin(vMapUv.x*2.+vMapUv.y*.5)
+        +.13*sin(vMapUv.y*2.9+1.6*sin(vMapUv.x*.84)));
+      diffuseColor.rgb *= clamp(.61 + 2.3*luminance,.68,1.54);
+      diffuseColor.rgb += vec3(.004,.013,.027)*puddle;
       #endif`);
   };
   mat.customProgramCacheKey=()=>name+'-metres';
@@ -110,15 +130,27 @@ function building(faces, shadows, row, overview, trim, roofDetail) {
   // with Earcut rather than spanning L-shaped blocks with a rectangle.
   const tris=T.ShapeUtils.triangulateShape(ring,[]);
   if(!tris.length)return;
-  const [sx,sz]=[h*.37,-h*.44];
+  const [sx,sz]=[h*1.08,h*.52];
+  const roof=roofs[type][Math.abs(path[0]*5+path[1]*17)%7];
   const p=(v,y)=>[v.x,y,v.y];
   const shadow=v=>[v.x+sx,.21,v.y+sz];
   for(const [i,j,k] of tris){
     const [a,b,c]=[ring[i],ring[j],ring[k]];
-    faces.triangle(p(c,h),p(b,h),p(a,h),roofs[type]);
+    faces.triangle(p(c,h),p(b,h),p(a,h),roof);
     shadows.triangle(shadow(c),shadow(b),shadow(a),shade);
   }
-  if(type===1&&roofDetail)apartmentRoof(roofDetail,ring,h,Boolean(trim));
+  if(roofDetail){
+    if(type===1||h>8)apartmentRoof(roofDetail,ring,h,Boolean(trim));
+    // Light-catching parapets use the actual polygon, including recesses.
+    for(let i=0;i<ring.length;i++){
+      const a=ring[i],b=ring[(i+1)%ring.length],w=a.distanceTo(b);
+      if(w<1.9)continue;
+      const nx=(b.y-a.y)*.42/w*orientation,nz=(a.x-b.x)*.42/w*orientation;
+      const lip=v=>[v.x-nx,h+.35,v.y-nz];
+      roofDetail.quad(p(a,h+.35),p(b,h+.35),lip(b),lip(a),roofs[1][3]);
+      roofDetail.quad(p(a,h),p(b,h),p(b,h+.35),p(a,h+.35),shade);
+    }
+  }
   for(let i=0;i<ring.length;i++){
     const a=ring[i],b=ring[(i+1)%ring.length];
     const w=a.distanceTo(b);
@@ -135,14 +167,14 @@ function building(faces, shadows, row, overview, trim, roofDetail) {
       wall(p(a,0),p(b,h),p(a,h),[0,-v],[w,-h-v],[0,-h-v]);
       facadeTrim(trim,a,b,h,orientation,Math.abs(Math.round(path[0]*31+path[1]*11+i*7)),type);
     }else faces.quad(p(a,0),p(b,0),p(b,h),p(a,h),tint,overview?null:[w,h]);
-    if((b.x-a.x)*sz-(b.y-a.y)*sx>0)
+    if(orientation*((b.x-a.x)*sz-(b.y-a.y)*sx)<0)
       shadows.quad(p(a,.21),p(b,.21),shadow(b),shadow(a),shade);
   }
 }
 
-function tileMesh(rows,materials,overview,near,closeRoad) {
+function tileMesh(rows,materials,overview,near,closeRoad,decorate) {
   const [roads, buildings]=rows;
-  const streets=streetGroup(),blocks=new Faces(),shadows=new Faces(),glow=new Faces();
+  const streets=streetGroup(decorate),blocks=new Faces(),shadows=new Faces(),glow=new Faces();
   const close=new Faces(),trim=new Faces();
   for(const row of roads)road(streets,glow,row,overview,closeRoad);
   const detailed=near?new Set(buildings.map(row=>[(row[3]-near[0])**2+(row[4]-near[1])**2,row])
@@ -164,31 +196,12 @@ function tileMesh(rows,materials,overview,near,closeRoad) {
   const group=new T.Group();
   for(const mesh of [streets.asphalt.mesh(materials.street),streets.walk.mesh(materials.walk),
     streets.paint.mesh(materials.paint),shadows.mesh(materials.shadow),glow.mesh(materials.glow),
-    blocks.mesh(materials.blocks),close.mesh(materials.facade),trim.mesh(materials.trim)]) {
+    streets.shade?.mesh(materials.shadow),streets.props?.mesh(materials.trim),
+    streets.trees?.mesh(materials.trees),blocks.mesh(materials.blocks),close.mesh(materials.facade),trim.mesh(materials.trim)]) {
     if(!mesh)continue;
     group.add(mesh);
   }
   return group;
-}
-
-function lights(mesh) {
-  mesh.onBeforeCompile = shader => {
-    shader.vertexShader='varying vec2 facade;\n'+shader.vertexShader
-      .replace('#include <uv_vertex>','#include <uv_vertex>\nfacade = uv;');
-    shader.fragmentShader='varying vec2 facade;\n'+shader.fragmentShader.replace(
-      '#include <color_fragment>',`#include <color_fragment>
-      if (facade.y < -0.03) {
-        vec2 xy = vec2(facade.x / 3.1, -facade.y / 2.95);
-        vec2 cell = floor(xy);
-        vec2 pane = fract(xy);
-        float interior = smoothstep(0.12,0.17,pane.x)*(1.0-smoothstep(0.77,0.82,pane.x))*
-                         smoothstep(0.31,0.40,pane.y)*(1.0-smoothstep(0.78,0.82,pane.y));
-        float bulb=step(0.81,fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453));
-        float detail = 1.0-smoothstep(0.12,0.58,max(fwidth(xy.x),fwidth(xy.y)));
-        diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(0.022,0.039,0.055),vec3(0.67,0.40,0.16),bulb),interior*0.84*detail);
-        diffuseColor.rgb*=0.9+0.1*smoothstep(0.03,0.16,pane.y);
-      }`);
-  };
 }
 
 // Shared raw geography: the public Flutter asset is also bundled in native
@@ -252,8 +265,9 @@ function infrastructureMesh(data,materials,box,close){
   return result;
 }
 
-function vectorSurface(data, materials, distant, frame) {
-  const water=new Faces(), streets=streetGroup(), lighting=new Faces();
+function vectorSurface(data, materials, distant, frame, majorDetail) {
+  const water=new Faces(), streets=streetGroup(majorDetail), lighting=new Faces();
+  if(majorDetail)streets.cells=new Map();
   const river=c(0x497b87), stream=c(0x64939d);
   const visible=([l,t,r,b])=>l<frame[2]&&r>frame[0]&&t<frame[3]&&b>frame[1];
   for(const [bounds,loops] of data.water){
@@ -283,9 +297,12 @@ function vectorSurface(data, materials, distant, frame) {
   for(const [bounds,row] of data.roads){
     if(!visible(bounds))continue;
     const [type,width,...path]=row;
-    for(let i=2;i<path.length;i+=2)
+    for(let i=2;i<path.length;i+=2){
+      const x=path[i-2],z=path[i-1],u=path[i],v=path[i+1];
+      if(!onScreen([Math.min(x,u),Math.min(z,v),Math.max(x,u),Math.max(z,v)],frame))continue;
       road(streets,lighting,[type,distant?Math.max(width,type===3?78:54):width,
-        path[i-2],path[i-1],path[i],path[i+1]],true);
+        x,z,u,v],!majorDetail,majorDetail);
+    }
   }
   const result=new T.Group();
   const waterMesh=water.mesh(materials.water), streetMesh=streets.asphalt.mesh(materials.street);
@@ -293,22 +310,27 @@ function vectorSurface(data, materials, distant, frame) {
   if(streetMesh){
     // Detailed streets have their own lane marks and lighting; keep this
     // context surface just below them rather than rendering coplanar geometry.
-    streetMesh.position.y=-.13;
+    if(!majorDetail)streetMesh.position.y=-.13;
     result.add(streetMesh);
+    if(majorDetail)for(const mesh of [streets.walk.mesh(materials.walk),
+        streets.paint.mesh(materials.paint),lighting.mesh(materials.glow),
+        streets.shade.mesh(materials.shadow),streets.props.mesh(materials.trim),streets.trees.mesh(materials.trees)]){
+      if(mesh)result.add(mesh);
+    }
   }
   return result;
 }
 
-export function mapTiles(world,invalidate,surfaces) {
+export function mapTiles(world,invalidate,surfaces,noise) {
   const root=new T.Group(), controller=new AbortController();
   const materials={
     street:new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.82}),
     walk:new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.91}),
-    paint:material(),rail:material(),blocks:material(),trim:material(),
+    trees:foliage(),paint:material(),rail:material(),blocks:material(),trim:material(),
     facade:new T.MeshStandardMaterial({vertexColors:true,roughness:.87}),
     water:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),
     shadow:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,depthWrite:false,
-      transparent:true,opacity:.18}),
+      transparent:true,opacity:.46}),
     glow:new T.ShaderMaterial({side:T.DoubleSide,depthWrite:false,transparent:true,
       blending:T.AdditiveBlending,
       vertexShader:`varying vec2 vUV;
@@ -318,7 +340,8 @@ export function mapTiles(world,invalidate,surfaces) {
           gl_FragColor=vec4(1.0,0.69,0.34,0.54*r*r);}`,
     }),
   };
-  lights(materials.blocks);
+  skyline(materials.blocks,noise);
+  waterways(materials.water,noise);
   districtPaving(materials.street,surfaces,'asphalt');
   districtPaving(materials.walk,surfaces,'pavers');
   streetPaint(materials.paint);
@@ -412,10 +435,13 @@ export function mapTiles(world,invalidate,surfaces) {
         Math.ceil((mx+width/2/ppm+150)/size)*size,
         Math.ceil((mz+height/2/ppm+150)/size)*size,
       ];
-      const key=frame.join(',')+'@'+distant;
+      // Gwangju's embedded tiles omit major roads; their only source is
+      // this regional layer. Do not leave it at overview quality up close.
+      const detailed=embedded&&!field&&ppm>=.45;
+      const key=frame.join(',')+'@'+distant+'@'+detailed;
       let mesh=surfaceMeshes.get(key);
       if(mesh)surfaceMeshes.delete(key);
-      else mesh=vectorSurface(surface,materials,distant,frame);
+      else mesh=vectorSurface(surface,materials,distant,frame,detailed);
       surfaceMeshes.set(key,mesh);
       root.add(mesh);
       if(surfaceMeshes.size>3){
@@ -447,10 +473,10 @@ export function mapTiles(world,invalidate,surfaces) {
       const near=field&&Math.hypot((i+.5)*t-mx,(j+.5)*t-mz)<t*.72+154;
       const sx=Math.round(mx/64)*64,sz=Math.round(mz/64)*64;
       const closeRoad=field||ppm>=.45;
-      const k=key+'@'+overview+(closeRoad?'-near':'')+(near?'|'+Math.round(mx)+','+Math.round(mz):'');
+      const k=key+'@'+overview+(closeRoad?(field?'-field':'-near'):'')+(near?'|'+Math.round(mx)+','+Math.round(mz):'');
       let entry=cached.get(k);
       if(!entry){
-        entry=tileMesh(all.get(key),materials,overview,near?[sx-i*t,sz-j*t,mx-i*t,mz-j*t]:null,closeRoad);
+        entry=tileMesh(all.get(key),materials,overview,near?[sx-i*t,sz-j*t,mx-i*t,mz-j*t]:null,closeRoad,closeRoad&&!field);
         entry.position.set(i*t,0,j*t);
       }else cached.delete(k);
       cached.set(k,entry);
@@ -473,6 +499,7 @@ export function mapTiles(world,invalidate,surfaces) {
     for(const mesh of infrastructureMeshes.values())drop(mesh);
     surfaceMeshes.clear();
     infrastructureMeshes.clear();
+    materials.trees.map.dispose();
     for(const material of Object.values(materials))material.dispose();
     active.clear();cached.clear();all.clear();
   }};
