@@ -2,12 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-const ink = Color(0xff222719);
-const panel = Color(0xfff9edd7);
-const line = Color(0xffc9bea7);
-const signal = Color(0xff1b4025);
-const mist = Color(0xff615c4d);
-const danger = Color(0xff993e13);
+const coal = Color(0xff141816);
+const ink = Color(0xfff0eade);
+const panel = Color(0xff282c27);
+const line = Color(0xff60645a);
+const signal = Color(0xfff7c275);
+const mist = Color(0xffbfc3b7);
+const danger = Color(0xffffad90);
 
 class StageEnvironment {
   const StageEnvironment({
@@ -189,9 +190,9 @@ class StageBackdrop extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  ink.withValues(alpha: (darken * .35).clamp(0, .55)),
-                  ink.withValues(alpha: (darken * .55).clamp(0, .75)),
-                  ink.withValues(alpha: (darken * .7).clamp(0, .85)),
+                  coal.withValues(alpha: (darken * .35).clamp(0, .55)),
+                  coal.withValues(alpha: (darken * .55).clamp(0, .75)),
+                  coal.withValues(alpha: (darken * .7).clamp(0, .85)),
                 ],
                 stops: const [0, .42, 1],
               ),
@@ -207,18 +208,22 @@ class StageBackdrop extends StatelessWidget {
 ThemeData gameTheme() => ThemeData(
   fontFamily: 'Rail UI',
   fontFamilyFallback: const ['Rail UI'],
-  brightness: Brightness.light,
+  brightness: Brightness.dark,
   useMaterial3: true,
-  scaffoldBackgroundColor: const Color(0xfff4e6ce),
-  colorScheme: const ColorScheme.light(
+  scaffoldBackgroundColor: coal,
+  colorScheme: const ColorScheme.dark(
     primary: signal,
-    onPrimary: Color(0xfff7f2e7),
-    secondary: Color(0xffb9794d),
+    onPrimary: coal,
+    secondary: Color(0xffa8c4ae),
     surface: panel,
+    onSurface: ink,
+    onSurfaceVariant: mist,
+    outline: line,
     error: danger,
   ),
   appBarTheme: const AppBarTheme(
-    backgroundColor: Color(0xfff4e6ce),
+    backgroundColor: coal,
+    surfaceTintColor: Colors.transparent,
     foregroundColor: ink,
     centerTitle: false,
     elevation: 0,

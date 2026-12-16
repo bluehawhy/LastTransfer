@@ -37,6 +37,7 @@ flutter:
     - prototype/daegu-terrain.png
     - prototype/landmarks.json
     - assets/ui/campaign.webp
+    - assets/ui/ruins/
     - assets/stages/
     - assets/towers/
     - assets/zombies/

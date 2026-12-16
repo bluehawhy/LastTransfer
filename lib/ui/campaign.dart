@@ -1,8 +1,8 @@
 part of '../main.dart';
 
-const _cream = Color(0xfffff4db);
-const _print = Color(0xff191d12);
-const _rule = Color(0xffbca98b);
+const _cream = ink;
+const _print = ink;
+const _rule = line;
 const _tiers = ['노멀', '중급', '고급', '하드코어'];
 String _num(int n) => n.toString().padLeft(2, '0');
 String _amount(int n) => n.toString().replaceAllMapped(
@@ -103,40 +103,29 @@ class _PrintArt extends CustomPainter {
       old.source != source || old.image != image || old.fit != fit;
 }
 
-class _Paper extends CustomPainter {
-  const _Paper();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const RadialGradient(
-          radius: .78,
-          colors: [Color(0xfffff4de), Color(0xfff4e6d0), Color(0xffe4ccb1)],
-        ).createShader(rect),
-    );
-    final grain = math.Random(83);
-    for (final color in [0x11905a21, 0x26fffceb]) {
-      final points = List<Offset>.generate(
-        (size.width * size.height / 10).floor(),
-        (_) => Offset(
-          grain.nextDouble() * size.width,
-          grain.nextDouble() * size.height,
-        ),
-      );
-      canvas.drawPoints(
-        ui.PointMode.points,
-        points,
-        Paint()
-          ..color = Color(color)
-          ..strokeWidth = 1.25,
-      );
-    }
-  }
+class _RuinsBackdrop extends StatelessWidget {
+  const _RuinsBackdrop({this.illustrate = true});
+  final bool illustrate;
 
   @override
-  bool shouldRepaint(_Paper old) => false;
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      const ColoredBox(color: coal),
+      if (illustrate)
+        const Opacity(opacity: .34, child: RuinsImage(RuinsArt.command)),
+      const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x55151918), Color(0xca151918), coal],
+            stops: [0, .51, 1],
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 class _Page extends StatelessWidget {
@@ -144,43 +133,46 @@ class _Page extends StatelessWidget {
   final Widget Function(double height) content;
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xff213123),
-    body: SafeArea(
-      child: Center(
-        child: LayoutBuilder(
-          builder: (context, box) {
-            // Preserve the portrait proportions while allowing short devices to scroll.
-            final width = math.min(
-              box.maxWidth,
-              math.min(520.0, math.max(400.0, box.maxHeight * .60)),
-            );
-            final height = (box.maxHeight * 414 / width)
-                .clamp(576.0, 890.0)
-                .toDouble();
-            return SizedBox(
-              width: width,
-              child: SingleChildScrollView(
-                child: FittedBox(
-                  fit: BoxFit.fitWidth,
-                  child: SizedBox(
-                    width: 414,
-                    height: height,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        const RepaintBoundary(
-                          child: CustomPaint(painter: _Paper()),
+    body: Stack(
+      fit: StackFit.expand,
+      children: [
+        const _RuinsBackdrop(),
+        SafeArea(
+          child: Center(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // Preserve the portrait proportions while allowing short devices to scroll.
+                final width = math.min(
+                  box.maxWidth,
+                  math.min(520.0, math.max(400.0, box.maxHeight * .60)),
+                );
+                final height = (box.maxHeight * 414 / width)
+                    .clamp(576.0, 890.0)
+                    .toDouble();
+                return SizedBox(
+                  width: width,
+                  child: SingleChildScrollView(
+                    child: FittedBox(
+                      fit: BoxFit.fitWidth,
+                      child: SizedBox(
+                        width: 414,
+                        height: height,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            const _RuinsBackdrop(illustrate: false),
+                            content(height),
+                          ],
                         ),
-                        content(height),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            );
-          },
+                );
+              },
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -193,196 +185,177 @@ Widget _panel(
 }) => Container(
   padding: EdgeInsets.all(pad),
   decoration: BoxDecoration(
-    color: const Color(0x86fff2dc),
+    color: panel,
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(color: _rule),
     boxShadow: [
-      const BoxShadow(
-        color: Color(0x99fff9e6),
-        offset: Offset(0, 1),
-        blurRadius: 1,
-      ),
       if (raised)
         const BoxShadow(
-          color: Color(0x30291600),
-          blurRadius: 8,
-          offset: Offset(2, 5),
+          color: Color(0x66000000),
+          blurRadius: 10,
+          offset: Offset(1, 4),
         ),
     ],
   ),
   child: child,
 );
 
-// The art board has cream ink on green buttons and dark ink on paper.
-// Use the red channel as coverage to avoid drawing a rectangle around each glyph.
-class _MenuGlyph extends StatelessWidget {
-  const _MenuGlyph(this.region, {this.light = false, this.size = 26});
-  final Rect region;
-  final bool light;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final mask = light
-        ? const ColorFilter.matrix([
-            0,
-            0,
-            0,
-            0,
-            255,
-            0,
-            0,
-            0,
-            0,
-            244,
-            0,
-            0,
-            0,
-            0,
-            219,
-            1.5,
-            0,
-            0,
-            0,
-            -90,
-          ])
-        : const ColorFilter.matrix([
-            0,
-            0,
-            0,
-            0,
-            34,
-            0,
-            0,
-            0,
-            0,
-            39,
-            0,
-            0,
-            0,
-            0,
-            25,
-            -1.5,
-            0,
-            0,
-            1.294,
-            0,
-          ]);
-    return SizedBox.square(
-      dimension: size,
-      child: ColorFiltered(
-        colorFilter: mask,
-        child: _Art(region, fit: BoxFit.contain),
-      ),
-    );
-  }
-}
-
 Widget _action(
   String title,
-  Widget icon,
+  RuinsArt? art,
   VoidCallback? press, {
-  bool green = false,
+  bool primary = false,
   bool arrow = false,
   double size = 16,
-  double height = 46,
-}) => Semantics(
-  button: true,
-  enabled: press != null,
-  child: SizedBox(
-  height: height,
-  child: DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: press == null
-            ? const [Color(0xffcfc4af), Color(0xffb9ae97)]
-            : green
-            ? const [Color(0xff43613b), Color(0xff1a4023), Color(0xff11361d)]
-            : const [Color(0xfffcf0db), Color(0xffeee0c6)],
-      ),
-      border: Border.all(color: green ? _cream : _rule, width: green ? 2 : 1),
-      borderRadius: BorderRadius.circular(green ? 13 : 9),
-      boxShadow: [
-        BoxShadow(
-          color: const Color(0x4c44331a),
-          offset: const Offset(0, 2),
-          blurRadius: green ? 5 : 2,
-        ),
-      ],
-    ),
-    child: Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: press,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 7),
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: IconTheme(
-                data: IconThemeData(
-                  size: size * 1.35,
-                  color: green ? _cream : ink,
+  double height = 54,
+}) {
+  final shape = BorderRadius.circular(8);
+  return SizedBox(
+    height: height,
+    child: Semantics(
+      container: true,
+      button: true,
+      enabled: press != null,
+      label: title,
+      onTap: press,
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: shape,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const ColoredBox(color: panel),
+            if (art != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: FractionallySizedBox(
+                  widthFactor: .66,
+                  heightFactor: 1,
+                  child: Opacity(
+                    opacity: press == null ? .34 : 1,
+                    child: RuinsImage(art),
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    icon,
-                    SizedBox(width: size * .4),
-                    _label(
-                      title,
-                      size,
-                      color: green ? _cream : _print,
-                      weight: FontWeight.w900,
-                    ),
-                    if (arrow) ...[
-                      const SizedBox(width: 7),
-                      const Icon(Icons.keyboard_double_arrow_right_rounded),
-                    ],
+              ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: shape,
+                border: Border.all(
+                  color: primary && press != null ? signal : line,
+                ),
+                gradient: const LinearGradient(
+                  colors: [
+                    Color(0xff1c211e),
+                    Color(0xf01c211e),
+                    Color(0x30141816),
                   ],
+                  stops: [0, .47, 1],
                 ),
               ),
             ),
-          ),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: press,
+                borderRadius: shape,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: arrow ? 14 : 9),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _label(
+                          title,
+                          size,
+                          color: press == null
+                              ? mist
+                              : primary
+                              ? signal
+                              : ink,
+                          weight: FontWeight.w900,
+                        ),
+                      ),
+                      if (arrow)
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: press == null ? mist : signal,
+                          size: 25,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     ),
-  ),
+  );
+}
+
+RuinsArt _subjectArt(String title) => switch (title) {
+  '설정' || '사운드 설정' => RuinsArt.radio,
+  '작전 기록' => RuinsArt.archive,
+  '업적' => RuinsArt.medal,
+  '통계' => RuinsArt.signalBox,
+  '보급' => RuinsArt.supply,
+  '대원' => RuinsArt.crew,
+  '타워 연구' || '타워 무기고' => RuinsArt.arsenal,
+  _ => RuinsArt.command,
+};
+
+Widget _settings(BuildContext context, Progression p) => SizedBox(
+  width: 93,
+  child: _action(
+    '설정',
+    RuinsArt.radio,
+    () => _push(context, SettingsScreen(progress: p)),
+    height: 58,
+    size: 14,
   ),
 );
 
-Widget _settings(BuildContext context, Progression p) => SizedBox(
-  width: 88,
-  child: _action(
-    '설정',
-    const Icon(Icons.settings),
-    () => _push(context, SettingsScreen(progress: p)),
-    height: 39,
-    size: 15,
-  ),
-);
 Widget _heading(
   BuildContext context,
   String title,
   String sub, [
   Progression? p,
+  VoidCallback? goBack,
 ]) => Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 18),
+  padding: const EdgeInsets.symmetric(horizontal: 14),
   child: Row(
     children: [
-      const Icon(Icons.train_rounded, size: 44, color: signal),
+      if (goBack != null)
+        IconButton(
+          tooltip: '뒤로',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: goBack,
+          style: IconButton.styleFrom(
+            fixedSize: const Size.square(48),
+            foregroundColor: signal,
+            backgroundColor: panel,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        )
+      else
+        const SizedBox(
+          width: 58,
+          height: 48,
+          child: RuinsBanner(RuinsArt.command, height: 48),
+        ),
       const SizedBox(width: 10),
       Expanded(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _label(title, 24, weight: FontWeight.w900),
+            Semantics(
+              header: true,
+              child: _label(title, 24, weight: FontWeight.w900),
+            ),
             const SizedBox(height: 3),
-            _label(sub, 14, weight: FontWeight.w600),
+            _label(sub, 13, color: mist, weight: FontWeight.w600),
           ],
         ),
       ),
@@ -392,43 +365,34 @@ Widget _heading(
 );
 
 Widget _station(int n) => ClipRRect(
-  borderRadius: BorderRadius.circular(9),
+  borderRadius: BorderRadius.circular(8),
   child: Stack(
     fit: StackFit.expand,
     children: [
-      const _Art(Rect.fromLTRB(975, 182, 1242, 322)),
-      if (_target(n) != '화정역')
-        Positioned.fill(
-          child: LayoutBuilder(
-            builder: (context, c) => Stack(
-              children: [
-                Positioned(
-                  left: c.maxWidth * .416,
-                  top: c.maxHeight * .10,
-                  width: c.maxWidth * .40,
-                  height: c.maxHeight * .39,
-                  child: Transform.rotate(
-                    angle: -.19,
-                    child: ColoredBox(
-                      color: const Color(0xff1b293a),
-                      child: Padding(
-                        padding: const EdgeInsets.all(3),
-                        child: Center(
-                          child: _label(_target(n), 22, color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      const RuinsImage(
+        RuinsArt.terminal,
+        fallback: _Art(Rect.fromLTRB(975, 182, 1242, 322), fit: BoxFit.cover),
+      ),
+      const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Color(0xd0101614)],
+            stops: [.45, 1],
           ),
         ),
+      ),
+      Positioned(
+        left: 8,
+        right: 8,
+        bottom: 7,
+        child: _label(_target(n), 17, color: ink),
+      ),
     ],
   ),
 );
 Widget _line(
-  IconData icon,
   String name,
   String value, {
   double font = 15,
@@ -440,13 +404,11 @@ Widget _line(
   ),
   child: Row(
     children: [
-      Icon(icon, size: font * 1.42, color: ink),
-      const SizedBox(width: 7),
       SizedBox(
-        width: split - font * 1.42 - 7,
+        width: split,
         child: Align(
           alignment: Alignment.centerLeft,
-          child: _label(name, font),
+          child: _label(name, font, color: mist),
         ),
       ),
       Expanded(
@@ -463,12 +425,15 @@ Widget _line(
     ],
   ),
 );
-Widget _section(IconData icon, String text, [String? note]) => Row(
+Widget _section(String text, [String? note]) => Row(
   children: [
-    Icon(icon, size: 25, color: signal),
-    const SizedBox(width: 7),
-    _label(text, 20),
-    if (note != null) ...[const SizedBox(width: 6), _label(note, 13)],
+    Container(width: 3, height: 17, color: signal),
+    const SizedBox(width: 8),
+    Flexible(child: Semantics(header: true, child: _label(text, 20))),
+    if (note != null) ...[
+      const SizedBox(width: 6),
+      Flexible(child: _label(note, 13, color: mist)),
+    ],
   ],
 );
 
@@ -482,89 +447,127 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final progress = Progression();
   @override
   Widget build(BuildContext context) => _Page((h) {
-    final compact = h < 725;
-    final margin = compact ? 17.0 : 29.0;
-    final foot = compact ? 126.0 : 167.0;
-    final top = compact ? 48.0 : 60.0;
-    final logo = math.min(195.0, (h - foot - top) * .39);
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned(
-          top: top,
-          left: 0,
-          right: 0,
-          height: logo,
-          child: Semantics(
-            header: true,
-            label: '최후의 환승역 · 전국 지하철 생존 방어',
-            child: const _Art(Rect.fromLTRB(20, 76, 431, 271)),
-          ),
+        const RuinsImage(
+          RuinsArt.entrance,
+          alignment: Alignment(0, -.15),
+          fallback: _Art(Rect.fromLTRB(20, 271, 431, 677), fit: BoxFit.cover),
         ),
-        Positioned(
-          top: top + logo - .5,
-          bottom: foot - 58,
-          left: 0,
-          right: 0,
-          child: const _Art(Rect.fromLTRB(20, 271, 431, 677)),
-        ),
-        Positioned(
-          bottom: foot - 73,
-          left: 0,
-          right: 0,
-          height: 104,
-          child: const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Color(0xfff4e6d0)],
-                stops: [0, .85],
-              ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xcc101714),
+                Color(0x55101513),
+                Colors.transparent,
+                Color(0xe5141816),
+                coal,
+              ],
+              stops: [0, .23, .45, .80, 1],
             ),
           ),
         ),
         Positioned(
-          top: compact ? 7 : 17,
-          right: 23,
-          child: _settings(context, progress),
-        ),
-        Positioned(
-          bottom: foot - (compact ? 48 : 54),
-          left: 31,
-          right: 31,
-          child: _action(
-            '방어 작전 시작',
-            const Icon(Icons.train_rounded),
-            () => _push(context, MainMenu(progress: progress)),
-            green: true,
-            arrow: true,
-            size: 29,
-            height: compact ? 59 : 74,
+          top: 10,
+          left: 22,
+          right: 16,
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'LAST TRANSFER  /  01',
+                  style: TextStyle(
+                    color: signal,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ),
+              _settings(context, progress),
+            ],
           ),
         ),
         Positioned(
-          bottom: margin,
-          left: 19,
-          right: 19,
-          child: Row(
-            children: [
-              for (final item in [
-                (Icons.menu_book, '작전 기록'),
-                (Icons.military_tech, '업적'),
-                (Icons.bar_chart, '통계'),
-              ])
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: _action(
-                      item.$2,
-                      Icon(item.$1),
-                      () => _info(context, progress, item.$2),
-                      size: 16,
-                    ),
+          top: math.max(61, h * .12),
+          left: 22,
+          right: 16,
+          child: Semantics(
+            header: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '최후의 환승역',
+                  style: TextStyle(
+                    color: ink,
+                    fontFamily: 'BlackHanSans',
+                    fontSize: h < 660 ? 49 : 56,
+                    height: 1.06,
+                    shadows: const [
+                      Shadow(
+                        color: Colors.black,
+                        blurRadius: 14,
+                        offset: Offset(0, 3),
+                      ),
+                    ],
                   ),
                 ),
+                const SizedBox(height: 7),
+                const Text(
+                  '끊긴 도시, 남겨진 지하철 방어선.',
+                  style: TextStyle(
+                    color: Color(0xfff0ddba),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 18,
+          left: 16,
+          right: 16,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 7),
+                child: _label('전국 8개 권역  /  160개 방어 작전', 13, color: mist),
+              ),
+              _action(
+                '방어 작전 시작',
+                RuinsArt.terminal,
+                () => _push(context, MainMenu(progress: progress)),
+                primary: true,
+                arrow: true,
+                size: 25,
+                height: 67,
+              ),
+              const SizedBox(height: 11),
+              Row(
+                children: [
+                  for (final item in ['작전 기록', '업적', '통계']) ...[
+                    if (item != '작전 기록') const SizedBox(width: 7),
+                    Expanded(
+                      child: _action(
+                        item,
+                        _subjectArt(item),
+                        () => _info(context, progress, item),
+                        size: 15,
+                        height: 58,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
         ),
@@ -621,7 +624,13 @@ class _MainMenuState extends State<MainMenu> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _heading(context, '작전 본부', '지하철 방어 작전을 총괄하는 작전 사령실', p),
+            _heading(
+              context,
+              '작전 본부',
+              '전국 지하철 방어망',
+              p,
+              () => Navigator.pop(context),
+            ),
             SizedBox(height: short ? 7 : 19),
             Expanded(
               child: Padding(
@@ -641,10 +650,10 @@ class _MainMenuState extends State<MainMenu> {
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
                                   const SizedBox(
-                                    width: 29,
-                                    height: 27,
-                                    child: _Art(
-                                      Rect.fromLTRB(486, 116, 516, 144),
+                                    width: 36,
+                                    child: RuinsBanner(
+                                      RuinsArt.supply,
+                                      height: 27,
                                     ),
                                   ),
                                   _label('코인', 16),
@@ -678,10 +687,10 @@ class _MainMenuState extends State<MainMenu> {
                                       MainAxisAlignment.spaceEvenly,
                                   children: [
                                     const SizedBox(
-                                      width: 32,
-                                      height: 26,
-                                      child: _Art(
-                                        Rect.fromLTRB(667, 115, 701, 144),
+                                      width: 36,
+                                      child: RuinsBanner(
+                                        RuinsArt.archive,
+                                        height: 26,
                                       ),
                                     ),
                                     _label('도전권', 16),
@@ -708,25 +717,22 @@ class _MainMenuState extends State<MainMenu> {
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
-                            const ColoredBox(color: _print),
+                            const ColoredBox(color: coal),
                             const Align(
                               alignment: Alignment.centerRight,
                               child: FractionallySizedBox(
                                 widthFactor: .68,
                                 heightFactor: 1,
-                                child: _Art(
-                                  Rect.fromLTRB(653, 168, 863, 312),
-                                  fit: BoxFit.cover,
-                                ),
+                                child: RuinsImage(RuinsArt.command),
                               ),
                             ),
                             const DecoratedBox(
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    Color(0xff22261f),
-                                    Color(0xff22261f),
-                                    Colors.transparent,
+                                    Color(0xff151918),
+                                    Color(0xf5151918),
+                                    Color(0x19151918),
                                   ],
                                   stops: [0, .32, .63],
                                 ),
@@ -787,95 +793,107 @@ class _MainMenuState extends State<MainMenu> {
                     gap,
                     Expanded(
                       flex: 224,
-                      child: GestureDetector(
-                        onTap: prepare,
-                        child: _panel(
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _section(
-                                Icons.gps_fixed,
-                                p.complete ? '최종 작전' : '다음 작전',
-                                p.complete ? '(완료)' : '(현재 스테이지)',
-                              ),
-                              const Divider(height: 10, color: line),
-                              Expanded(
-                                child: Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Expanded(
-                                      flex: 41,
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(9),
-                                        child: FittedBox(
-                                          fit: BoxFit.cover,
-                                          alignment: const Alignment(.42, -.5),
-                                          child: SizedBox(
-                                            width: 267,
-                                            height: 140,
-                                            child: _station(n),
+                      child: Semantics(
+                        button: true,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: prepare,
+                            borderRadius: BorderRadius.circular(8),
+                            child: _panel(
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _section(
+                                    p.complete ? '최종 작전' : '다음 작전',
+                                    p.complete ? '(완료)' : '(현재 스테이지)',
+                                  ),
+                                  const Divider(height: 10, color: line),
+                                  Expanded(
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        Expanded(
+                                          flex: 41,
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              9,
+                                            ),
+                                            child: FittedBox(
+                                              fit: BoxFit.cover,
+                                              alignment: const Alignment(
+                                                .42,
+                                                -.5,
+                                              ),
+                                              child: SizedBox(
+                                                width: 267,
+                                                height: 140,
+                                                child: _station(n),
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                      ),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          flex: 59,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: _label(
+                                                  '${_place(n)} 방어',
+                                                  21,
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: _line(
+                                                  '목표 역',
+                                                  _target(n),
+                                                  split: 82,
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: _line(
+                                                  '진입 방향',
+                                                  _approach(n),
+                                                  split: 82,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      flex: 59,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Expanded(
-                                            child: _label(
-                                              '${_place(n)} 방어',
-                                              21,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: _line(
-                                              Icons.train,
-                                              '목표 역',
-                                              _target(n),
-                                              split: 82,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: _line(
-                                              Icons.swap_horiz,
-                                              '진입 방향',
-                                              _approach(n),
-                                              split: 82,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(height: short ? 4 : 11),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _label('${_tiers[tier]} 진행도', 15),
                                   ),
-                                  _label('$index / 40', 16),
+                                  SizedBox(height: short ? 4 : 11),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _label(
+                                          '${_tiers[tier]} 진행도',
+                                          15,
+                                        ),
+                                      ),
+                                      _label('$index / 40', 16),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 5),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(9),
+                                    child: LinearProgressIndicator(
+                                      value: index / 40,
+                                      minHeight: short ? 8 : 14,
+                                      color: signal,
+                                      backgroundColor: line,
+                                    ),
+                                  ),
                                 ],
                               ),
-                              const SizedBox(height: 5),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(9),
-                                child: LinearProgressIndicator(
-                                  value: index / 40,
-                                  minHeight: short ? 8 : 14,
-                                  color: signal,
-                                  backgroundColor: line,
-                                ),
-                              ),
-                            ],
+                              pad: short ? 7 : 12,
+                            ),
                           ),
-                          pad: short ? 7 : 12,
                         ),
                       ),
                     ),
@@ -885,13 +903,9 @@ class _MainMenuState extends State<MainMenu> {
                         Expanded(
                           child: _action(
                             '작전 준비',
-                            const _MenuGlyph(
-                              Rect.fromLTRB(500, 706, 539, 743),
-                              light: true,
-                              size: 39,
-                            ),
+                            RuinsArt.terminal,
                             prepare,
-                            green: true,
+                            primary: true,
                             size: 21,
                             height: short ? 58 : 70,
                           ),
@@ -900,13 +914,9 @@ class _MainMenuState extends State<MainMenu> {
                         Expanded(
                           child: _action(
                             '타워 무기고',
-                            const _MenuGlyph(
-                              Rect.fromLTRB(700, 706, 739, 743),
-                              light: true,
-                              size: 39,
-                            ),
+                            RuinsArt.arsenal,
                             arsenal,
-                            green: true,
+                            primary: true,
                             size: 21,
                             height: short ? 58 : 70,
                           ),
@@ -922,64 +932,26 @@ class _MainMenuState extends State<MainMenu> {
                           child: Row(
                             children: [
                               for (final item in [
-                                (
-                                  const Icon(
-                                    Icons.home,
-                                    size: 24,
-                                    color: _cream,
-                                  ),
-                                  '작전 본부',
-                                ),
-                                (
-                                  const _MenuGlyph(
-                                    Rect.fromLTRB(608, 792, 635, 820),
-                                  ),
-                                  '타워 연구',
-                                ),
-                                (
-                                  const _MenuGlyph(
-                                    Rect.fromLTRB(701, 793, 730, 820),
-                                  ),
-                                  '보급',
-                                ),
-                                (
-                                  const Icon(
-                                    Icons.groups,
-                                    size: 24,
-                                    color: ink,
-                                  ),
-                                  '대원',
-                                ),
-                              ])
+                                '작전 본부',
+                                '타워 연구',
+                                '보급',
+                                '대원',
+                              ]) ...[
+                                if (item != '작전 본부') const SizedBox(width: 4),
                                 Expanded(
-                                  child: Material(
-                                    color: item.$2 == '작전 본부'
-                                        ? signal
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(8),
-                                    child: InkWell(
-                                      onTap: item.$2 == '작전 본부'
-                                          ? null
-                                          : item.$2 == '타워 연구'
-                                          ? arsenal
-                                          : () => _info(context, p, item.$2),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          item.$1,
-                                          _label(
-                                            item.$2,
-                                            13,
-                                            color: item.$2 == '작전 본부'
-                                                ? _cream
-                                                : ink,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                                  child: _action(
+                                    item,
+                                    _subjectArt(item),
+                                    item == '작전 본부'
+                                        ? null
+                                        : item == '타워 연구'
+                                        ? arsenal
+                                        : () => _info(context, p, item),
+                                    size: 13,
+                                    height: short ? 54 : 61,
                                   ),
                                 ),
+                              ],
                             ],
                           ),
                         ),
@@ -1077,7 +1049,9 @@ class _StageScreenState extends State<StageScreen> {
   }
 
   KeyEventResult _browseStages(FocusNode _, KeyEvent event) {
-    if (event is! KeyDownEvent || busy || ModalRoute.of(context)?.isCurrent != true) {
+    if (event is! KeyDownEvent ||
+        busy ||
+        ModalRoute.of(context)?.isCurrent != true) {
       return KeyEventResult.ignored;
     }
     switch (event.logicalKey) {
@@ -1098,221 +1072,215 @@ class _StageScreenState extends State<StageScreen> {
     autofocus: true,
     onKeyEvent: _browseStages,
     child: _Page((h) {
-    final compact = h < 725;
-    final active = visible == p.stage && !p.complete;
-    return Padding(
-      padding: EdgeInsets.only(
-        top: compact ? 8 : 20,
-        bottom: compact ? 10 : 28,
-      ),
-      child: Column(
-        children: [
-          _heading(context, '작전 준비', '스테이지 정보를 확인하고 출전하세요.', p),
-          SizedBox(height: compact ? 7 : 22),
-          Expanded(
-            child: PageView.builder(
-              controller: pages,
-              itemCount: 162,
-              onPageChanged: (i) {
-                if (i == 0 || i == 161) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted && pages.hasClients) change(i == 0 ? 1 : 160);
-                  });
-                  return;
-                }
-                setState(() => visible = i);
-              },
-              itemBuilder: (context, i) {
-                final edge = i == 0 || i == 161;
-                final focus = i == visible;
-                final current = i == p.stage && !p.complete;
-                final cleared = i < p.stage || p.complete;
-                final n = i.clamp(1, 160).toInt();
-                return Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: focus
-                        ? 5
-                        : compact
-                        ? 30
-                        : 52,
-                  ),
-                  child: GestureDetector(
-                    onTap: focus || edge ? null : () => change(n),
-                    child: Opacity(
-                      opacity: focus ? 1 : .62,
-                      child: _panel(
-                        focus
-                            ? _brief(n, current, cleared, compact)
-                            : Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  for (var side = 0; side < 2; side++)
-                                    SizedBox(
-                                      width: 40,
-                                      child: Column(
-                                        children: [
-                                          _label('STAGE', 12),
-                                          _label(
-                                            edge
-                                                ? (i == 0 ? '이전' : '종료')
-                                                : _num(n),
-                                            18,
-                                          ),
-                                          const SizedBox(height: 10),
-                                          Expanded(
-                                            child: Opacity(
-                                              opacity: .65,
-                                              child: const _Art(
-                                                Rect.fromLTRB(
-                                                  979,
-                                                  184,
-                                                  1087,
-                                                  320,
+      final compact = h < 725;
+      final active = visible == p.stage && !p.complete;
+      return Padding(
+        padding: EdgeInsets.only(
+          top: compact ? 8 : 20,
+          bottom: compact ? 10 : 28,
+        ),
+        child: Column(
+          children: [
+            _heading(context, '작전 준비', '스테이지 정보를 확인하고 출전하세요.', p),
+            SizedBox(height: compact ? 7 : 22),
+            Expanded(
+              child: PageView.builder(
+                controller: pages,
+                itemCount: 162,
+                onPageChanged: (i) {
+                  if (i == 0 || i == 161) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted && pages.hasClients) change(i == 0 ? 1 : 160);
+                    });
+                    return;
+                  }
+                  setState(() => visible = i);
+                },
+                itemBuilder: (context, i) {
+                  final edge = i == 0 || i == 161;
+                  final focus = i == visible;
+                  final current = i == p.stage && !p.complete;
+                  final cleared = i < p.stage || p.complete;
+                  final n = i.clamp(1, 160).toInt();
+                  return Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: focus
+                          ? 5
+                          : compact
+                          ? 30
+                          : 52,
+                    ),
+                    child: GestureDetector(
+                      onTap: focus || edge ? null : () => change(n),
+                      child: Opacity(
+                        opacity: focus ? 1 : .62,
+                        child: _panel(
+                          focus
+                              ? _brief(n, current, cleared, compact)
+                              : Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    for (var side = 0; side < 2; side++)
+                                      SizedBox(
+                                        width: 40,
+                                        child: Column(
+                                          children: [
+                                            _label('STAGE', 12),
+                                            _label(
+                                              edge
+                                                  ? (i == 0 ? '이전' : '종료')
+                                                  : _num(n),
+                                              18,
+                                            ),
+                                            const SizedBox(height: 10),
+                                            Expanded(
+                                              child: Opacity(
+                                                opacity: .65,
+                                                child: const RuinsImage(
+                                                  RuinsArt.terminal,
                                                 ),
-                                                fit: BoxFit.cover,
                                               ),
                                             ),
-                                          ),
-                                          const Spacer(),
-                                          if (!edge) ...[
-                                            Icon(
-                                              cleared
-                                                  ? Icons.check_circle
-                                                  : current
-                                                  ? Icons.train
-                                                  : Icons.lock,
-                                              size: 26,
-                                            ),
-                                            _label(
-                                              cleared
-                                                  ? '완료'
-                                                  : current
-                                                  ? '현재'
-                                                  : '잠김',
-                                              14,
-                                            ),
+                                            const Spacer(),
+                                            if (!edge) ...[
+                                              Icon(
+                                                cleared
+                                                    ? Icons.check_circle
+                                                    : current
+                                                    ? Icons.train
+                                                    : Icons.lock,
+                                                size: 26,
+                                              ),
+                                              _label(
+                                                cleared
+                                                    ? '완료'
+                                                    : current
+                                                    ? '현재'
+                                                    : '잠김',
+                                                14,
+                                              ),
+                                            ],
+                                            const Spacer(),
                                           ],
-                                          const Spacer(),
-                                        ],
+                                        ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                        pad: focus ? 10 : 6,
-                        raised: true,
+                                  ],
+                                ),
+                          pad: focus ? 10 : 6,
+                          raised: true,
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                onPressed: visible == 1 ? null : () => change(visible - 1),
-                tooltip: '이전 작전',
-                icon: const Icon(Icons.chevron_left),
-              ),
-              for (int i = 0; i < 3; i++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: CircleAvatar(
-                    radius: 5,
-                    backgroundColor: i == (visible - 1) % 3 ? signal : line,
-                  ),
-                ),
-              IconButton(
-                onPressed: visible == 160 ? null : () => change(visible + 1),
-                tooltip: '다음 작전',
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
-          ),
-          if (!compact) ...[
-            const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.swipe_outlined, size: 30),
-                const SizedBox(width: 10),
-                _label('좌우로 스와이프하여 스테이지를 확인하세요.', 15),
+                IconButton(
+                  onPressed: visible == 1 ? null : () => change(visible - 1),
+                  tooltip: '이전 작전',
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                for (int i = 0; i < 3; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    child: CircleAvatar(
+                      radius: 5,
+                      backgroundColor: i == (visible - 1) % 3 ? signal : line,
+                    ),
+                  ),
+                IconButton(
+                  onPressed: visible == 160 ? null : () => change(visible + 1),
+                  tooltip: '다음 작전',
+                  icon: const Icon(Icons.chevron_right),
+                ),
               ],
             ),
-            const SizedBox(height: 15),
-          ],
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
-              children: [
-                const Icon(Icons.info_outline, color: danger, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _label(
-                        p.complete
-                            ? '전국 방어 작전을 모두 완료했습니다.'
-                            : '현재 스테이지만 출전할 수 있습니다.',
-                        14,
-                        color: danger,
-                      ),
-                      if (!p.complete)
+            if (!compact) ...[
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.swipe_outlined, size: 30),
+                  const SizedBox(width: 10),
+                  _label('좌우로 스와이프하여 스테이지를 확인하세요.', 15),
+                ],
+              ),
+              const SizedBox(height: 15),
+            ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline, color: danger, size: 22),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         _label(
-                          p.stage == 160
-                              ? '마지막 방어 작전입니다.'
-                              : '다음 스테이지(STAGE ${_num(p.stage + 1)})는 클리어 후 해제됩니다.',
-                          13,
+                          p.complete
+                              ? '전국 방어 작전을 모두 완료했습니다.'
+                              : '현재 스테이지만 출전할 수 있습니다.',
+                          14,
                           color: danger,
                         ),
-                    ],
+                        if (!p.complete)
+                          _label(
+                            p.stage == 160
+                                ? '마지막 방어 작전입니다.'
+                                : '다음 스테이지(STAGE ${_num(p.stage + 1)})는 클리어 후 해제됩니다.',
+                            13,
+                            color: danger,
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          SizedBox(height: compact ? 10 : 29),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 91,
-                  child: _action(
-                    '뒤로',
-                    const Icon(Icons.arrow_back),
-                    () => Navigator.pop(context),
-                    height: 50,
+            SizedBox(height: compact ? 10 : 29),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 91,
+                    child: _action(
+                      '뒤로',
+                      null,
+                      () => Navigator.pop(context),
+                      height: 50,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: _action(
-                    p.complete
-                        ? '작전 본부'
-                        : !active
-                        ? '현재 작전으로'
-                        : p.tickets == 0
-                        ? '도전권 확인'
-                        : '현재 작전 출전',
-                    const Icon(Icons.train),
-                    busy ? null : enter,
-                    green: true,
-                    arrow: true,
-                    size: 23,
-                    height: compact ? 52 : 61,
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: _action(
+                      p.complete
+                          ? '작전 본부'
+                          : !active
+                          ? '현재 작전으로'
+                          : p.tickets == 0
+                          ? '도전권 확인'
+                          : '현재 작전 출전',
+                      RuinsArt.terminal,
+                      busy ? null : enter,
+                      primary: true,
+                      arrow: true,
+                      size: 23,
+                      height: compact ? 52 : 61,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
     }),
   );
   Widget _brief(int n, bool current, bool cleared, bool compact) {
@@ -1332,7 +1300,7 @@ class _StageScreenState extends State<StageScreen> {
                     child: Padding(
                       padding: const EdgeInsets.only(right: 12),
                       child: Center(
-                        child: _label('STAGE ${_num(n)}', 22, color: _cream),
+                        child: _label('STAGE ${_num(n)}', 22, color: coal),
                       ),
                     ),
                   ),
@@ -1378,14 +1346,10 @@ class _StageScreenState extends State<StageScreen> {
             ),
           ),
         ),
-        Expanded(
-          flex: 10,
-          child: _line(Icons.train, '목표 역', _target(n), split: 117),
-        ),
+        Expanded(flex: 10, child: _line('목표 역', _target(n), split: 117)),
         Expanded(
           flex: 10,
           child: _line(
-            Icons.swap_horiz,
             '진입 방향',
             _approach(n) + (n % 8 == 1 || n % 8 == 2 ? ' (2개)' : ''),
             split: 117,
@@ -1393,17 +1357,11 @@ class _StageScreenState extends State<StageScreen> {
         ),
         Expanded(
           flex: 10,
-          child: _line(
-            Icons.bar_chart,
-            '난이도',
-            _tiers[stageCampaign(n) - 1],
-            split: 117,
-          ),
+          child: _line('난이도', _tiers[stageCampaign(n) - 1], split: 117),
         ),
         Expanded(
           flex: 15,
           child: _line(
-            Icons.timeline,
             '웨이브 예측',
             '보스 ${Battle.bossSpawnTimes.length}회',
             detail: '$times초',
@@ -1413,7 +1371,6 @@ class _StageScreenState extends State<StageScreen> {
         Expanded(
           flex: 15,
           child: _line(
-            Icons.cell_tower,
             '타워 조건',
             '역당 1기 · 최대 12기',
             detail: '건설 비용 30코인',
@@ -1466,19 +1423,24 @@ class _ReportPage extends StatelessWidget {
               header: true,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(11),
-                child: won
-                    ? const _Art(Rect.fromLTRB(1344, 108, 1754, 295))
-                    : Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          const _Art(
-                            Rect.fromLTRB(653, 169, 862, 310),
-                            fit: BoxFit.cover,
-                          ),
-                          const ColoredBox(color: Color(0x99280f08)),
-                          Center(child: _label('방어 실패', 46, color: _cream)),
-                        ],
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    RuinsImage(won ? RuinsArt.command : RuinsArt.entrance),
+                    ColoredBox(
+                      color: won
+                          ? const Color(0x8a151918)
+                          : const Color(0xa13a170a),
+                    ),
+                    Center(
+                      child: _label(
+                        won ? '작전 완료' : '방어 실패',
+                        42,
+                        color: won ? signal : ink,
                       ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1495,7 +1457,7 @@ class _ReportPage extends StatelessWidget {
                     child: _panel(
                       Column(
                         children: [
-                          _section(Icons.gps_fixed, '작전 보상'),
+                          _section('작전 보상'),
                           const SizedBox(height: 4),
                           Expanded(
                             child: _panel(
@@ -1504,10 +1466,10 @@ class _ReportPage extends StatelessWidget {
                                     MainAxisAlignment.spaceEvenly,
                                 children: [
                                   const SizedBox(
-                                    width: 38,
-                                    height: 38,
-                                    child: _Art(
-                                      Rect.fromLTRB(1395, 369, 1436, 410),
+                                    width: 51,
+                                    child: RuinsBanner(
+                                      RuinsArt.supply,
+                                      height: 38,
                                     ),
                                   ),
                                   _label('코인 획득', 19),
@@ -1532,7 +1494,6 @@ class _ReportPage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 7),
                     child: _section(
-                      Icons.keyboard_double_arrow_right,
                       last
                           ? '전국 작전 완료'
                           : won
@@ -1565,13 +1526,12 @@ class _ReportPage extends StatelessWidget {
                                   child: _label(
                                     'STAGE ${_num(n)}',
                                     15,
-                                    color: _cream,
+                                    color: coal,
                                   ),
                                 ),
                                 Expanded(child: _label(_place(n), 22)),
                                 Expanded(
                                   child: _line(
-                                    Icons.train,
                                     '목표 역',
                                     _target(n),
                                     split: 85,
@@ -1580,7 +1540,6 @@ class _ReportPage extends StatelessWidget {
                                 ),
                                 Expanded(
                                   child: _line(
-                                    Icons.swap_horiz,
                                     '진입 방향',
                                     _approach(n),
                                     split: 85,
@@ -1589,7 +1548,6 @@ class _ReportPage extends StatelessWidget {
                                 ),
                                 Expanded(
                                   child: _line(
-                                    Icons.bar_chart,
                                     '난이도',
                                     _tiers[stageCampaign(n) - 1],
                                     split: 85,
@@ -1617,9 +1575,9 @@ class _ReportPage extends StatelessWidget {
                   : won
                   ? '다음 스테이지'
                   : '재도전 준비',
-              const Icon(Icons.train),
+              RuinsArt.terminal,
               () => Navigator.pop(context),
-              green: true,
+              primary: true,
               arrow: true,
               size: 27,
               height: compact ? 54 : 68,
@@ -1631,7 +1589,7 @@ class _ReportPage extends StatelessWidget {
               width: 226,
               child: _action(
                 '작전 기록 보기',
-                const Icon(Icons.assignment_outlined),
+                RuinsArt.archive,
                 () => _info(context, p, '작전 기록'),
               ),
             ),
@@ -1654,13 +1612,14 @@ Future<void> _info(BuildContext context, Progression p, String name) async {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              RuinsBanner(_subjectArt(name), height: 100),
+              const SizedBox(height: 12),
               if (name == '보급')
                 _Supply(p)
               else if (name == '작전 기록') ...[
                 if (p.history.isEmpty)
                   const ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.menu_book_outlined, color: mist),
                     title: Text('아직 작전 기록이 없습니다.'),
                     subtitle: Text('첫 작전을 마치면 결과, 보스 격파 수, 보상이 표시됩니다.'),
                   ),
@@ -1671,7 +1630,9 @@ Future<void> _info(BuildContext context, Progression p, String name) async {
                       r.won ? Icons.verified : Icons.cancel,
                       color: r.won ? signal : danger,
                     ),
-                    title: Text('${r.won ? '성공' : '실패'} · ${_num(r.stage)} · ${_place(r.stage)}'),
+                    title: Text(
+                      '${r.won ? '성공' : '실패'} · ${_num(r.stage)} · ${_place(r.stage)}',
+                    ),
                     subtitle: Text(
                       '${r.reason}\n보스 ${r.bosses} · 내구도 ${r.lives}/5 · +${r.earned}코인',
                     ),
@@ -1686,13 +1647,18 @@ Future<void> _info(BuildContext context, Progression p, String name) async {
                 ])
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      p.stage > goal.$1 || p.complete
-                          ? Icons.military_tech
-                          : Icons.lock_outline,
+                    leading: SizedBox(
+                      width: 46,
+                      height: 36,
+                      child: Opacity(
+                        opacity: p.stage > goal.$1 || p.complete ? 1 : .45,
+                        child: const RuinsBanner(RuinsArt.medal, height: 36),
+                      ),
                     ),
                     title: Text(goal.$2),
-                    subtitle: Text('${p.stage > goal.$1 || p.complete ? '달성' : '미달성'} · STAGE ${_num(goal.$1)} 클리어'),
+                    subtitle: Text(
+                      '${p.stage > goal.$1 || p.complete ? '달성' : '미달성'} · STAGE ${_num(goal.$1)} 클리어',
+                    ),
                   ),
               ] else if (name == '통계') ...[
                 Text(
@@ -1709,7 +1675,11 @@ Future<void> _info(BuildContext context, Progression p, String name) async {
                 for (final e in p.levels.entries)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(towerIcon(e.key)),
+                    leading: _TransparentTowerImage(
+                      assetPath: towerAssetPath(e.key),
+                      width: 49,
+                      height: 42,
+                    ),
                     title: Text('${e.key}  Lv.${e.value}'),
                     subtitle: Text(towerRole(e.key)),
                   ),

@@ -13,6 +13,7 @@ import 'ui/game_style.dart';
 import 'ui/battle_view_state.dart';
 import 'ui/field_zoom.dart';
 import 'ui/global_banner.dart';
+import 'ui/ruins_art.dart';
 
 import 'battle.dart';
 
@@ -199,13 +200,15 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
     body: Stack(
       fit: StackFit.expand,
       children: [
-        const RepaintBoundary(child: CustomPaint(painter: _Paper())),
+        const _RuinsBackdrop(),
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 780),
             child: ListView(
               padding: const EdgeInsets.all(22),
               children: [
+                const RuinsBanner(RuinsArt.arsenal, height: 132),
+                const SizedBox(height: 16),
                 const Eyebrow('보유 타워'),
                 const SizedBox(height: 12),
                 const Text(
@@ -236,7 +239,7 @@ class _UpgradeScreenState extends State<UpgradeScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(3),
                                     decoration: BoxDecoration(
-                                      color: ink,
+                                      color: coal,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: _TransparentTowerImage(
@@ -355,13 +358,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     body: Stack(
       fit: StackFit.expand,
       children: [
-        const RepaintBoundary(child: CustomPaint(painter: _Paper())),
+        const _RuinsBackdrop(),
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 780),
             child: ListView(
               padding: const EdgeInsets.all(22),
               children: [
+                const RuinsBanner(RuinsArt.radio, height: 120),
+                const SizedBox(height: 16),
                 const Eyebrow('게임 설정'),
                 const SizedBox(height: 18),
                 GamePanel(
@@ -1165,18 +1170,14 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       barrierDismissible: !firstRun,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: panel,
-        title: Row(
-          children: [
-            const Icon(Icons.route_rounded, color: signal),
-            const SizedBox(width: 10),
-            Text(firstRun ? '첫 작전 안내' : '게임 방법'),
-          ],
-        ),
+        title: Text(firstRun ? '첫 작전 안내' : '게임 방법'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const RuinsBanner(RuinsArt.terminal, height: 86),
+              const SizedBox(height: 13),
               const Text(
                 '실시간으로 진행되는 방어 작전입니다. 준비하는 동안에는 오른쪽 위 일시정지 버튼을 눌러 멈출 수 있어요.',
                 style: TextStyle(color: mist, height: 1.5),
@@ -1203,7 +1204,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xffe9ddc5),
+                  color: coal,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: line),
                 ),
@@ -1226,12 +1227,12 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         actions: [
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              icon: Icon(
-                firstRun ? Icons.play_arrow_rounded : Icons.check_rounded,
-              ),
-              label: Text(firstRun ? '작전 시작' : '확인'),
+            child: _action(
+              firstRun ? '작전 시작' : '확인',
+              RuinsArt.terminal,
+              () => Navigator.of(dialogContext).pop(),
+              primary: true,
+              arrow: true,
             ),
           ),
         ],
@@ -1299,7 +1300,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
             onPressed: () => Navigator.of(dialogContext).pop(BossReward.coins),
             child: const Row(
               children: [
-                Icon(Icons.toll_rounded, color: signal),
+                SizedBox(width: 51, child: RuinsBanner(RuinsArt.supply, height: 42)),
                 SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1319,7 +1320,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                 Navigator.of(dialogContext).pop(BossReward.towerPower),
             child: const Row(
               children: [
-                Icon(Icons.bolt_rounded, color: danger),
+                SizedBox(width: 51, child: RuinsBanner(RuinsArt.arsenal, height: 42)),
                 SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1340,7 +1341,13 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                 : null,
             child: Row(
               children: [
-                Icon(Icons.shield_rounded, color: b.lives < 5 ? signal : mist),
+                SizedBox(
+                  width: 51,
+                  child: Opacity(
+                    opacity: b.lives < 5 ? 1 : .45,
+                    child: const RuinsBanner(RuinsArt.terminal, height: 42),
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1420,17 +1427,18 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
       builder: (context) => StatefulBuilder(
         builder: (context, modalSetState) => Dialog(
           backgroundColor: panel,
+          clipBehavior: Clip.antiAlias,
           insetPadding: const EdgeInsets.symmetric(
             horizontal: 24,
             vertical: 24,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(10),
             side: const BorderSide(color: line),
           ),
           child: SizedBox(
             width: math.min(size.width - 48, 520),
-            height: math.min(size.height * .68, 560),
+            height: math.min(size.height * .68, 380),
             child: stationControls(context, modalSetState),
           ),
         ),
@@ -1528,210 +1536,209 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         : b.coins < 30
         ? '건설까지 ${30 - b.coins}코인 부족'
         : '$tower 건설 · 30코인';
-    return Container(
-      decoration: const BoxDecoration(
-        color: panel,
-        border: Border(
-          top: BorderSide(color: line),
-          left: BorderSide(color: line),
-        ),
-      ),
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 64,
+                      height: 48,
+                      child: RuinsBanner(RuinsArt.terminal, height: 48),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            info['name'] as String,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontFamily: 'BlackHanSans',
+                            ),
+                          ),
+                          Text(
+                            '${(info['lines'] as List).join(' · ')}${selected == b.targetStationId ? ' · 방어 목표' : ''}',
+                            style: const TextStyle(color: mist, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: '지도로 돌아가기',
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    IconButton(
+                      tooltip: '다른 역 검색',
+                      icon: const Icon(Icons.search),
+                      onPressed: () async {
+                        final id = await _pickStation(context);
+                        if (id == null || !mounted || !context.mounted) return;
+                        setState(() => selected = id);
+                        _focusStation(keepZoom: true);
+                        modalSetState(() {});
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '전투 일시정지 중 · 보유 ${b.coins}코인',
+                  style: const TextStyle(color: mist),
+                ),
+                if (selected == b.targetStationId)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 8),
+                    child: Text(
+                      '목표역 타워의 공격력은 일반역의 30%입니다.',
+                      style: TextStyle(color: danger, fontSize: 11),
+                    ),
+                  ),
+                const SizedBox(height: 14),
+                if (installed != null) ...[
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: panel,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
-                          Icons.location_on_outlined,
-                          color: signal,
-                        ),
+                      _TransparentTowerImage(
+                        assetPath: towerAssetPath(installed),
+                        width: 55,
+                        height: 55,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Text('$installed · Lv.${widget.progress.levels[installed] ?? 1}'),
                             Text(
-                              info['name'] as String,
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontFamily: 'BlackHanSans',
-                              ),
-                            ),
-                            Text(
-                              '${(info['lines'] as List).join(' · ')}${selected == b.targetStationId ? ' · 방어 목표' : ''}',
-                              style: const TextStyle(color: mist, fontSize: 11),
+                              '내구도 ${b.towerHealth[selected]?.ceil() ?? 0} / ${Battle.towerMaxHealth.ceil()} · 사거리 ${b.towerRange(installed)}역',
+                              style: const TextStyle(color: mist),
                             ),
                           ],
                         ),
                       ),
-                      IconButton(
-                        tooltip: '지도로 돌아가기',
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.of(context).pop(),
-                      ),
-                      IconButton(
-                        tooltip: '다른 역 검색',
-                        icon: const Icon(Icons.search),
-                        onPressed: () async {
-                          final id = await _pickStation(context);
-                          if (id == null || !mounted || !context.mounted) return;
-                          setState(() => selected = id);
-                          _focusStation(keepZoom: true);
-                          modalSetState(() {});
-                        },
+                    ],
+                  ),
+                ] else ...[
+                  Row(
+                    children: [
+                      const Expanded(child: Eyebrow('배치할 타워')),
+                      Text(
+                        '${towers.length}종 사용 가능',
+                        style: const TextStyle(color: mist, fontSize: 10),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '전투 일시정지 중 · 보유 ${b.coins}코인',
-                    style: const TextStyle(color: mist),
-                  ),
-                  if (selected == b.targetStationId)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
-                      child: Text(
-                        '목표역 타워의 공격력은 일반역의 30%입니다.',
-                        style: TextStyle(color: danger, fontSize: 11),
-                      ),
-                    ),
-                  const SizedBox(height: 14),
-                  if (installed != null) ...[
-                    Text(
-                      '$installed · Lv.${widget.progress.levels[installed] ?? 1}',
-                    ),
-                    Text(
-                      '내구도 ${b.towerHealth[selected]?.ceil() ?? 0} / ${Battle.towerMaxHealth.ceil()} · 사거리 ${b.towerRange(installed)}역',
-                    ),
-                  ] else ...[
-                    Row(
-                      children: [
-                        const Expanded(child: Eyebrow('배치할 타워')),
-                        Text(
-                          '${towers.length}종 사용 가능',
-                          style: const TextStyle(color: mist, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: 88,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: towers.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final name = towers[index];
-                          final chosen = tower == name;
-                          return Semantics(
-                            selected: chosen,
-                            button: true,
-                            label: '$name 레벨 ${widget.progress.levels[name]}',
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(8),
-                              onTap: () {
-                                setState(() => tower = name);
-                                modalSetState(() {});
-                              },
-                              child: Container(
-                                width: 115,
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: chosen
-                                      ? signal.withValues(alpha: .08)
-                                      : ink,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: chosen ? signal : line,
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        _TransparentTowerImage(
-                                          assetPath: towerAssetPath(name),
-                                          width: 42,
-                                          height: 40,
-                                        ),
-                                        const Spacer(),
-                                        Text(
-                                          'Lv.${widget.progress.levels[name]}',
-                                          style: const TextStyle(
-                                            color: mist,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const Spacer(),
-                                    Text(
-                                      name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 88,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: towers.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final name = towers[index];
+                        final chosen = tower == name;
+                        return Semantics(
+                          selected: chosen,
+                          button: true,
+                          label: '$name 레벨 ${widget.progress.levels[name]}',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () {
+                              setState(() => tower = name);
+                              modalSetState(() {});
+                            },
+                            child: Container(
+                              width: 115,
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: chosen
+                                    ? signal.withValues(alpha: .08)
+                                    : coal,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: chosen ? signal : line,
                                 ),
                               ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      _TransparentTowerImage(
+                                        assetPath: towerAssetPath(name),
+                                        width: 42,
+                                        height: 40,
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        'Lv.${widget.progress.levels[name]}',
+                                        style: const TextStyle(
+                                          color: mist,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Spacer(),
+                                  Text(
+                                    name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      },
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      towerRole(tower),
-                      style: const TextStyle(color: mist, fontSize: 11),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    towerRole(tower),
+                    style: const TextStyle(color: mist, fontSize: 11),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: installed != null
-                    ? () => Navigator.of(context).pop()
-                    : canBuild
-                    ? () {
-                        final placed = b.place(selected, tower);
-                        if (placed) {
-                          _sound?.play('build');
-                          setState(() {});
-                          Navigator.of(context).pop();
-                        }
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+          child: SizedBox(
+            width: double.infinity,
+            child: _action(
+              installed != null ? '지도로 돌아가기' : buildLabel,
+              installed != null ? RuinsArt.terminal : RuinsArt.arsenal,
+              installed != null
+                  ? () => Navigator.of(context).pop()
+                  : canBuild
+                  ? () {
+                      final placed = b.place(selected, tower);
+                      if (placed) {
+                        _sound?.play('build');
+                        setState(() {});
+                        Navigator.of(context).pop();
                       }
-                    : null,
-                icon: Icon(
-                  placements.containsKey(selected) ? Icons.check : Icons.add,
-                ),
-                label: Text(
-                  installed != null ? '지도로 돌아가기' : buildLabel,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
+                    }
+                  : null,
+              primary: true,
+              arrow: true,
+              size: 14,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -2089,24 +2096,23 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.stretch,
                                               children: [
-                                                _section(
-                                                  Icons.pause_circle_outline,
-                                                  '작전 일시정지',
-                                                ),
+                                                const RuinsBanner(RuinsArt.command, height: 75),
+                                                const SizedBox(height: 13),
+                                                _section('작전 일시정지'),
                                                 const SizedBox(height: 18),
                                                 _action(
                                                   '전투 재개',
-                                                  const Icon(Icons.play_arrow),
+                                                  RuinsArt.terminal,
                                                   () => setState(
                                                     () => paused = false,
                                                   ),
-                                                  green: true,
+                                                  primary: true,
                                                 ),
                                                 const SizedBox(height: 10),
                                                 if (audioAvailable) ...[
                                                   _action(
                                                     '사운드 설정',
-                                                    const Icon(Icons.volume_up_outlined),
+                                                    RuinsArt.radio,
                                                     () => Navigator.of(context).push(
                                                       MaterialPageRoute<void>(
                                                         builder: (_) => SettingsScreen(progress: widget.progress),
@@ -2117,7 +2123,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                                                 ],
                                                 _action(
                                                   '작전 나가기',
-                                                  const Icon(Icons.arrow_back),
+                                                  RuinsArt.entrance,
                                                   _confirmLeave,
                                                 ),
                                               ],
@@ -2160,6 +2166,11 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
 }
 
 class DaeguGame extends FlameGame {
+  static const mapInk = Color(0xff222719);
+  static const mapSignal = Color(0xff1b4025);
+  static const mapMist = Color(0xff615c4d);
+  static const mapDanger = Color(0xff993e13);
+
   DaeguGame(
     this.network,
     this.geometry,
@@ -2645,13 +2656,13 @@ class DaeguGame extends FlameGame {
         ..lineTo(p.dx - 7, p.dy - 39)
         ..lineTo(p.dx + 7, p.dy - 39)
         ..close();
-      canvas.drawPath(triangle, Paint()..color = danger);
+      canvas.drawPath(triangle, Paint()..color = mapDanger);
     }
     final zombieOverlayRects = <Rect>[];
     for (final zombie in battle.zombies) {
       if (battle.isHidden(zombie)) continue;
       final p = zombiePoint(zombie);
-      final body = zombie.boss ? danger : const Color(0xffd9edaa);
+      final body = zombie.boss ? mapDanger : const Color(0xffd9edaa);
       final scale = (zombie.boss ? 2.6 : 2.0) * .7;
       final phase =
           battle.elapsed * (zombie.crawler ? 15 : 10) +
@@ -2692,7 +2703,7 @@ class DaeguGame extends FlameGame {
           width: 16 + math.sin(phase).abs() * 4,
           height: 5,
         ),
-        Paint()..color = mist.withValues(alpha: .13),
+        Paint()..color = mapMist.withValues(alpha: .13),
       );
       canvas.save();
       final spriteX = p.dx + stride * .5;
@@ -2729,11 +2740,11 @@ class DaeguGame extends FlameGame {
         canvas.drawCircle(const Offset(0, -20), 5, Paint()..color = body);
         canvas.drawRect(
           const Rect.fromLTWH(-3, -22, 2, 2),
-          Paint()..color = ink,
+          Paint()..color = mapInk,
         );
         canvas.drawRect(
           const Rect.fromLTWH(1, -22, 2, 2),
-          Paint()..color = ink,
+          Paint()..color = mapInk,
         );
       }
       canvas.restore();
@@ -2785,7 +2796,7 @@ class DaeguGame extends FlameGame {
         start,
         2 + muzzle * 4,
         Paint()
-          ..color = (shot.tower == '조명탄 발사대' ? const Color(0xffffa34c) : signal)
+          ..color = (shot.tower == '조명탄 발사대' ? const Color(0xffffa34c) : mapSignal)
               .withValues(alpha: .7 * muzzle),
       );
 
@@ -2913,7 +2924,7 @@ class DaeguGame extends FlameGame {
             start,
             projectile,
             Paint()
-              ..color = signal.withValues(alpha: .48 * fade)
+              ..color = mapSignal.withValues(alpha: .48 * fade)
               ..strokeWidth = 2
               ..strokeCap = StrokeCap.round,
           );
@@ -2932,7 +2943,7 @@ class DaeguGame extends FlameGame {
           5 + (1 - impact) * 12,
           Paint()
             ..color =
-                (shot.tower == '전자기 교란기' ? const Color(0xff79e8ff) : signal)
+                (shot.tower == '전자기 교란기' ? const Color(0xff79e8ff) : mapSignal)
                     .withValues(alpha: .7 * impact)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2,
@@ -3001,13 +3012,13 @@ class DaeguGame extends FlameGame {
         canvas.drawCircle(
           p,
           pulse,
-          Paint()..color = signal.withValues(alpha: .08),
+          Paint()..color = mapSignal.withValues(alpha: .08),
         );
         canvas.drawCircle(
           p,
           pulse,
           Paint()
-            ..color = signal.withValues(alpha: .6)
+            ..color = mapSignal.withValues(alpha: .6)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5,
         );
@@ -3063,7 +3074,7 @@ class DaeguGame extends FlameGame {
             p + const Offset(0, -15),
             10,
             Paint()
-              ..color = signal
+              ..color = mapSignal
               ..style = PaintingStyle.stroke
               ..strokeWidth = 3,
           );
@@ -3074,10 +3085,10 @@ class DaeguGame extends FlameGame {
         final healthRatio = health / Battle.towerMaxHealth;
         final healthRect = Rect.fromLTWH(p.dx - 19, p.dy + 6, 38, 5);
         final healthColor = healthRatio > .6
-            ? signal
+            ? mapSignal
             : healthRatio > .3
             ? const Color(0xffffc857)
-            : danger;
+            : mapDanger;
         canvas.drawRRect(
           RRect.fromRectAndRadius(healthRect, const Radius.circular(3)),
           Paint()..color = const Color(0xe6101720),

@@ -32,7 +32,7 @@ class GlobalBannerSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: ink,
+    color: coal,
     child: DecoratedBox(
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: line)),
