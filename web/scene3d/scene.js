@@ -10,7 +10,7 @@ import {towerArt} from './checkpoint-tower.js';
 const swatches = [0x79aee4,0x8ad588,0xf19854,0x89cddd,0xbd97ea,0xc9c178,0xf39497];
 const css = value => '#'+value.toString(16).padStart(6,'0');
 
-function railway(kit, world, view, colors) {
+function railway(kit, world, view, colors, physical) {
   kit.start();
   const {x,z,scale,width,height}=view;
   const halfW=width/2+60, halfH=height/2+60;
@@ -27,6 +27,15 @@ function railway(kit, world, view, colors) {
       if (Math.min(ax,bx)<halfW && Math.max(ax,bx)>-halfW &&
           Math.min(az,bz)<halfH && Math.max(az,bz)>-halfH && len>.0001){
         const yaw=Math.atan2(dx,dz), mx=(ax+bx)/2, mz=(az+bz)/2;
+        // Line-color guidance remains gameplay data, not a claim that every
+        // straight chord lies on a surveyed rail. Physical steel/ballast is
+        // in the OSM scene beneath this separate interaction overlay.
+        if(physical){
+          if(tunnel)kit.shape('subway',0x182b35,mx,1,mz,Math.min(bed,4),.35,len+.28,yaw);
+          kit.shape('light',color,mx,1.3,mz,tunnel?.92:1.24,.16,len+.32,yaw);
+          ax=bx;az=bz;
+          continue;
+        }
         kit.shape(tunnel?'subway':'box',tunnel?0x132932:0x373d3e,mx,top, mz,bed,1.7,len+.6,yaw);
         if(bed>5&&!tunnel) {
           for (const side of [-1,1]) {
@@ -220,7 +229,7 @@ export async function createCity(host,world,fail) {
     if(inField){stationView.leave(renderer);dirty=true;inField=false;}
     if(dirty) {
       district.status=district.update(view);
-      railway(rails,world,view,colors);
+      railway(rails,world,view,colors,district.hasInfrastructure());
     }
     if(dirty||stationKey!==key){
       labels=stations(stops,world,current,view);

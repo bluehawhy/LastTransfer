@@ -43,7 +43,7 @@ export function makeDistrict(world,invalidate,surfaces) {
     map.repeat.set(size/185,size/185);
     return atlas.update(view);
   }
-  return {title,accent,scene,update,dispose(){
+  return {title,accent,scene,update,hasInfrastructure:atlas.hasInfrastructure,dispose(){
     atlas.dispose();floor.geometry.dispose();mat.dispose();map.dispose();scene.clear();
   }};
 }

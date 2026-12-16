@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {facadeTrim,facadeSurface} from './facades.js';
+import {streetMeshes,streetSection,streetPaint,apartmentRoof} from './street-details.js';
+import {railShape,crossingShape,readInfrastructure,INFRA_MIN_DETAIL} from './track-details.js';
 
 const MIN_DETAIL = 0.115;
 const MAX_CHUNKS = 36;
@@ -21,11 +23,12 @@ function material(options) {
 }
 
 class Faces {
-  constructor() {this.p=[];this.c=[];this.uv=[];}
-  triangle(a,b,c,color,ua=[0,0],ub=[0,0],uc=[0,0]){
+  constructor(uvMetres=0) {this.p=[];this.c=[];this.uv=[];this.unit=uvMetres;}
+  triangle(a,b,c,color,ua,ub,uc){
     this.p.push(...a,...b,...c);
     for(let i=0;i<3;i++)this.c.push(color.r,color.g,color.b);
-    this.uv.push(...ua,...ub,...uc);
+    for(const [p,v] of [[a,ua],[b,ub],[c,uc]])this.uv.push(...(v??
+      (this.unit?[p[0]/this.unit,-p[2]/this.unit]:[0,0])));
   }
   quad(a,b,c,d,color,side){
     if(side){
@@ -49,9 +52,7 @@ class Faces {
 }
 
 const c = n => new T.Color(n);
-const curb = [0x636565,0x797778,0x96928b,0xa49d91].map(c);
-const asphalt = [0x41474b,0x41454b,0x474c52,0x535a61].map(c);
-const paint = c(0xa9a282), pole = c(0x565950), bulbColor = c(0xffd699);
+const bulbColor=c(0xffd699);
 const walls = [
   [0xa9a49b,0xa6afb0,0x999089,0xb3aa94],
   [0xcac4b6,0xb8bec2,0xaf9b93,0xb1b7ad],
@@ -61,39 +62,38 @@ const roofs = [0x808681,0xa5a8a1,0x6a808b].map(c);
 const shade = c(0x1c2730);
 const light = c(0xd4b584);
 
-function road(faces, glow, row, overview) {
-  const [type,halfMeters,x,z,u,v]=row, width=halfMeters/2;
-  if(overview && type<2)return;
-  const dx=u-x,dz=v-z,n=Math.hypot(dx,dz);
-  if(n<.9)return;
-  const fx=dx/n, fz=dz/n, ex=fz, ez=-fx;
-  // One extra metre at ends closes small cracks. Asphalt is a separate depth
-  // layer above all sidewalks, so junctions don't contain intersecting curbs.
-  const strip=(half,y,color)=>faces.quad(
-    [x-ex*half-fx*.8,y,z-ez*half-fz*.8],[u-ex*half+fx*.8,y,v-ez*half+fz*.8],
-    [u+ex*half+fx*.8,y,v+ez*half+fz*.8],[x+ex*half-fx*.8,y,z+ez*half-fz*.8],color);
-  strip(width/2+(type===0?.3:1.3),.02,curb[type]);
-  strip(width/2,.09+type*.011,asphalt[type]);
-  if(!overview&&type>=2&&n>3) {
-    for(let m=0;m<n-2;m+=14){
-      const end=Math.min(m+5,n);
-      faces.quad([x+fx*m-ex*.14,.19,z+fz*m-ez*.14],[x+fx*end-ex*.14,.19,z+fz*end-ez*.14],
-        [x+fx*end+ex*.14,.19,z+fz*end+ez*.14],[x+fx*m+ex*.14,.19,z+fz*m+ez*.14],paint);
-    }
-    if(n>31&&((Math.abs(x+z+u+v)|0)%3===0)){
-      const px=(x+u)*.5+ex*(width*.5+1), pz=(z+v)*.5+ez*(width*.5+1);
-      const r=type===3?13:10;
-      glow.triangle([px-r,.25,pz-r],[px-r,.25,pz+r],[px+r,.25,pz+r],bulbColor,
-        [0,0],[0,1],[1,1]);
-      glow.triangle([px-r,.25,pz-r],[px+r,.25,pz+r],[px+r,.25,pz-r],bulbColor,
-        [0,0],[1,1],[1,0]);
-      faces.quad([px-.28,.2,pz],[px+.28,.2,pz],[px+.28,6,pz],[px-.28,6,pz],pole);
-      faces.quad([px-.70,5.74,pz],[px+.70,5.74,pz],[px+.70,6.24,pz],[px-.70,6.24,pz],bulbColor);
-    }
+function road(out,glow,row,overview,close=false){
+  streetMeshes(out,row,overview,close);
+  const info=streetSection(row,overview);
+  if(overview||!info)return;
+  const {type,half,x,z,ux,uz,length:n}=info;
+  if(type>=2&&n>31&&((Math.abs(x+z+(x+ux*n)+(z+uz*n))|0)%3===0)){
+    const px=x+ux*n*.5+uz*(half+1),pz=z+uz*n*.5-ux*(half+1);
+    const r=type===3?13:10;
+    glow.triangle([px-r,.25,pz-r],[px-r,.25,pz+r],[px+r,.25,pz+r],bulbColor,[0,0],[0,1],[1,1]);
+    glow.triangle([px-r,.25,pz-r],[px+r,.25,pz+r],[px+r,.25,pz-r],bulbColor,[0,0],[1,1],[1,0]);
+    const pole=c(0x565950);
+    out.walk.quad([px-.18,.2,pz],[px+.18,.2,pz],[px+.18,6,pz],[px-.18,6,pz],pole);
+    out.walk.quad([px-.59,5.84,pz],[px+.59,5.84,pz],[px+.59,6.18,pz],[px-.59,6.18,pz],bulbColor);
   }
 }
+function streetGroup(){
+  return {asphalt:new Faces(8),walk:new Faces(4),paint:new Faces()};
+}
+function districtPaving(mat,surfaces,name){
+  if(!surfaces)return;
+  surfaces.apply(mat,name,0xffffff,name==='asphalt'?.29:.23);
+  mat.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+      vec3 actual=texture2D(map,vMapUv).rgb;
+      float luminance=dot(actual,vec3(.24,.67,.09));
+      diffuseColor.rgb *= clamp(.75 + 1.8*luminance,.77,1.61);
+      #endif`);
+  };
+  mat.customProgramCacheKey=()=>name+'-metres';
+}
 
-function building(faces, shadows, row, overview, trim) {
+function building(faces, shadows, row, overview, trim, roofDetail) {
   const [type,height,source,...path]=row;
   const h=height<270?height*.5:135+Math.sqrt(height*.5-135);
   if(overview && type===0 && h<9)return;
@@ -118,6 +118,7 @@ function building(faces, shadows, row, overview, trim) {
     faces.triangle(p(c,h),p(b,h),p(a,h),roofs[type]);
     shadows.triangle(shadow(c),shadow(b),shadow(a),shade);
   }
+  if(type===1&&roofDetail)apartmentRoof(roofDetail,ring,h,Boolean(trim));
   for(let i=0;i<ring.length;i++){
     const a=ring[i],b=ring[(i+1)%ring.length];
     const w=a.distanceTo(b);
@@ -139,11 +140,11 @@ function building(faces, shadows, row, overview, trim) {
   }
 }
 
-function tileMesh(rows,materials,overview,near) {
+function tileMesh(rows,materials,overview,near,closeRoad) {
   const [roads, buildings]=rows;
-  const asphalt=new Faces(),blocks=new Faces(),shadows=new Faces(),glow=new Faces();
+  const streets=streetGroup(),blocks=new Faces(),shadows=new Faces(),glow=new Faces();
   const close=new Faces(),trim=new Faces();
-  for(const row of roads)road(asphalt,glow,row,overview);
+  for(const row of roads)road(streets,glow,row,overview,closeRoad);
   const detailed=near?new Set(buildings.map(row=>[(row[3]-near[0])**2+(row[4]-near[1])**2,row])
     .filter(([d])=>d<154**2).sort((a,b)=>a[0]-b[0]).slice(0,17).map(pair=>pair[1])):null;
   for(const row of buildings){
@@ -153,13 +154,16 @@ function tileMesh(rows,materials,overview,near) {
     if(near){
       const [l,u,r,b]=extent(row,3);
       const d=Math.hypot(Math.max(l-near[2],near[2]-r,0),Math.max(u-near[3],near[3]-b,0));
-      if(d<23)continue;
+      // The lens orbits by at most 8.2m and the city pass keeps a 16m
+      // near plane. A margin also excludes protruding sills on that plane.
+      if(d<28)continue;
     }
-    if(detailed?.has(row))building(close,shadows,row,false,trim);
-    else building(blocks,shadows,row,overview);
+    if(detailed?.has(row))building(close,shadows,row,false,trim,trim);
+    else building(blocks,shadows,row,overview,null,closeRoad?trim:null);
   }
   const group=new T.Group();
-  for(const mesh of [asphalt.mesh(materials.street),shadows.mesh(materials.shadow),glow.mesh(materials.glow),
+  for(const mesh of [streets.asphalt.mesh(materials.street),streets.walk.mesh(materials.walk),
+    streets.paint.mesh(materials.paint),shadows.mesh(materials.shadow),glow.mesh(materials.glow),
     blocks.mesh(materials.blocks),close.mesh(materials.facade),trim.mesh(materials.trim)]) {
     if(!mesh)continue;
     group.add(mesh);
@@ -190,6 +194,7 @@ function lights(mesh) {
 // Shared raw geography: the public Flutter asset is also bundled in native
 // builds. document.baseURI retains the app's configured web subpath.
 const overviewAsset = region => new URL('assets/assets/maps/surface/'+region+'.json.gz', document.baseURI);
+const railAsset = region => new URL('./infrastructure/'+region+'.json.gz',import.meta.url);
 
 async function readPack(res) {
   // Some hosts decode these assets in transit, so accept both representations.
@@ -224,8 +229,31 @@ function surfaceExtents(data){
   };
 }
 
+function onScreen(bounds,frame){
+  const [l,t,r,b]=bounds;
+  return l<=frame[2]&&r>=frame[0]&&t<=frame[3]&&b>=frame[1];
+}
+
+function infrastructureMesh(data,materials,box,close){
+  const physical=new Faces(),markings=new Faces();
+  const x=(box[0]+box[2])*.5,z=(box[1]+box[3])*.5;
+  const distance=([l,t,r,b])=>Math.hypot(Math.max(l-x,x-r,0),Math.max(t-z,z-b,0));
+  const visible=data.rails.filter(([bounds,row])=>row[0]!==2&&onScreen(bounds,box))
+    .sort((a,b)=>distance(a[0])-distance(b[0])).slice(0,close?112:220);
+  for(const [,row] of visible)railShape(physical,row,box,close);
+  if(close)for(const row of data.crossings.filter(([u,v])=>onScreen([u,v,u,v],box))
+    .sort((a,b)=>(a[0]-x)**2+(a[1]-z)**2-(b[0]-x)**2-(b[1]-z)**2).slice(0,96)){
+    crossingShape(markings,row);
+  }
+  const result=new T.Group();
+  const rails=physical.mesh(materials.rail),crossings=markings.mesh(materials.paint);
+  if(rails)result.add(rails);
+  if(crossings)result.add(crossings);
+  return result;
+}
+
 function vectorSurface(data, materials, distant, frame) {
-  const water=new Faces(), streets=new Faces(), lighting=new Faces();
+  const water=new Faces(), streets=streetGroup(), lighting=new Faces();
   const river=c(0x497b87), stream=c(0x64939d);
   const visible=([l,t,r,b])=>l<frame[2]&&r>frame[0]&&t<frame[3]&&b>frame[1];
   for(const [bounds,loops] of data.water){
@@ -260,7 +288,7 @@ function vectorSurface(data, materials, distant, frame) {
         path[i-2],path[i-1],path[i],path[i+1]],true);
   }
   const result=new T.Group();
-  const waterMesh=water.mesh(materials.water), streetMesh=streets.mesh(materials.street);
+  const waterMesh=water.mesh(materials.water), streetMesh=streets.asphalt.mesh(materials.street);
   if(waterMesh)result.add(waterMesh);
   if(streetMesh){
     // Detailed streets have their own lane marks and lighting; keep this
@@ -274,7 +302,9 @@ function vectorSurface(data, materials, distant, frame) {
 export function mapTiles(world,invalidate,surfaces) {
   const root=new T.Group(), controller=new AbortController();
   const materials={
-    street:material(), blocks:material(),trim:material(),
+    street:new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.82}),
+    walk:new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.91}),
+    paint:material(),rail:material(),blocks:material(),trim:material(),
     facade:new T.MeshStandardMaterial({vertexColors:true,roughness:.87}),
     water:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),
     shadow:new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true,depthWrite:false,
@@ -289,11 +319,14 @@ export function mapTiles(world,invalidate,surfaces) {
     }),
   };
   lights(materials.blocks);
+  districtPaving(materials.street,surfaces,'asphalt');
+  districtPaving(materials.walk,surfaces,'pavers');
+  streetPaint(materials.paint);
   facadeSurface(materials.facade,surfaces);
   const all=new Map(), cached=new Map(), active=new Map(), requested=new Set(), unavailable=new Set();
   let manifest,spec,working=0,wanted=[],closed=false,state='loading';
-  const surfaceMeshes=new Map();
-  let surface, embedded=false;
+  const surfaceMeshes=new Map(), infrastructureMeshes=new Map();
+  let surface, infrastructure, embedded=false;
   let detailMinimum=MIN_DETAIL;
   function loadNext(){
     if(!spec||closed||embedded)return;
@@ -322,6 +355,12 @@ export function mapTiles(world,invalidate,surfaces) {
     }).catch(()=>{if(!closed){state='unavailable';invalidate();}});
   }
   if(world.region!=='gwangju')basicAtlas();
+  json(railAsset(world.region),controller.signal).then(readPack).then(data=>{
+    if(closed)return;
+    const {rails,crossings}=readInfrastructure(data,world);
+    infrastructure={rails:rails.map(row=>[extent(row,1),row]),crossings};
+    invalidate();
+  }).catch(()=>{}); // The tactical trace remains if the optional pack fails.
   json(overviewAsset(world.region),controller.signal).then(readPack).then(data=>{
     if(closed)return;
     if(data.version!==1||!Array.isArray(data.water)||!Array.isArray(data.roads)
@@ -347,6 +386,23 @@ export function mapTiles(world,invalidate,surfaces) {
     const ppm=scale/world.meters;
     root.position.set(-x*scale,0,-z*scale);root.scale.setScalar(ppm);
     root.clear();active.clear();
+    if(infrastructure&&ppm>=detailMinimum){
+      const mx=x*world.meters,mz=z*world.meters, bucket=320;
+      const radiusX=field?460:Math.min(1750,width/2/ppm+70);
+      const radiusZ=field?460:Math.min(1750,height/2/ppm+70);
+      const box=[Math.floor((mx-radiusX)/bucket)*bucket,Math.floor((mz-radiusZ)/bucket)*bucket,
+        Math.ceil((mx+radiusX)/bucket)*bucket,Math.ceil((mz+radiusZ)/bucket)*bucket];
+      const close=field||ppm>=INFRA_MIN_DETAIL;
+      const key=box.join(',')+'@'+close;
+      let mesh=infrastructureMeshes.get(key);
+      if(mesh)infrastructureMeshes.delete(key);
+      else mesh=infrastructureMesh(infrastructure,materials,box,close);
+      infrastructureMeshes.set(key,mesh);root.add(mesh);
+      if(infrastructureMeshes.size>3){
+        const prune=infrastructureMeshes.keys().next().value;
+        drop(infrastructureMeshes.get(prune));infrastructureMeshes.delete(prune);
+      }
+    }
     if(surface){
       const distant=ppm<detailMinimum;
       const size=distant?3840:1280, mx=x*world.meters, mz=z*world.meters;
@@ -390,10 +446,11 @@ export function mapTiles(world,invalidate,surfaces) {
       if(!all.has(key))continue;
       const near=field&&Math.hypot((i+.5)*t-mx,(j+.5)*t-mz)<t*.72+154;
       const sx=Math.round(mx/64)*64,sz=Math.round(mz/64)*64;
-      const k=key+'@'+overview+(near?'|'+Math.round(mx)+','+Math.round(mz):'');
+      const closeRoad=field||ppm>=.45;
+      const k=key+'@'+overview+(closeRoad?'-near':'')+(near?'|'+Math.round(mx)+','+Math.round(mz):'');
       let entry=cached.get(k);
       if(!entry){
-        entry=tileMesh(all.get(key),materials,overview,near?[sx-i*t,sz-j*t,mx-i*t,mz-j*t]:null);
+        entry=tileMesh(all.get(key),materials,overview,near?[sx-i*t,sz-j*t,mx-i*t,mz-j*t]:null,closeRoad);
         entry.position.set(i*t,0,j*t);
       }else cached.delete(k);
       cached.set(k,entry);
@@ -409,11 +466,13 @@ export function mapTiles(world,invalidate,surfaces) {
     if(wanted.length)return wanted.every(id=>unavailable.has(id))?'unavailable':'loading';
     return 'outside';
   }
-  return {root,update,dispose(){
+  return {root,update,hasInfrastructure:()=>Boolean(infrastructure),dispose(){
     closed=true;controller.abort();root.clear();
     for(const group of cached.values())drop(group);
     for(const mesh of surfaceMeshes.values())drop(mesh);
+    for(const mesh of infrastructureMeshes.values())drop(mesh);
     surfaceMeshes.clear();
+    infrastructureMeshes.clear();
     for(const material of Object.values(materials))material.dispose();
     active.clear();cached.clear();all.clear();
   }};
